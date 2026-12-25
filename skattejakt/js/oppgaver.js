@@ -1,0 +1,66 @@
+// Øyene, kodeordene og alle oppgavene. Nye gåter legges rett inn i listene: [svar, gåte]. Staveoppgaver: [tegning, før, mangler, etter, [feil, feil]].
+const OYER = [
+  { id: 'fyr', navn: 'Fyrøya', kode: 'LAMPE', bokstaver: 'PALEM', spor: 'Den lyser i toppen av fyret', skatt: 'kompass', skattnavn: 'Kompass', fant: 'Du fant kompasset!',
+    gater: [
+      ['SOL', 'Jeg er gul og varm. Jeg står opp hver morgen, men har aldri ligget i en seng. Hva er jeg?'],
+      ['BOK', 'Jeg har mange blader, men er ikke et tre. Jeg har rygg, men ingen mage. Hva er jeg?'],
+      ['KAM', 'Jeg har mange tenner, men kan ikke bite. Jeg liker håret ditt. Hva er jeg?'],
+      ['BÅT', 'Jeg flyter på vannet og tar deg med over fjorden. Får jeg hull, blir du våt. Hva er jeg?'],
+      ['SKO', 'Vi er alltid to. Vi har tunge, men kan ikke snakke. Hva er vi?'],
+      ['EGG', 'Jeg er et hus uten dører og vinduer. Kyllingen må knekke veggen for å komme ut. Hva er jeg?'],
+    ],
+    staving: [['katt', 'KA', 'TT', '', ['T', 'DT']], ['hval', '', 'HV', 'AL', ['V', 'F']], ['stjerne', '', 'STJ', 'ERNE', ['SJ', 'KJ']], ['ball', 'BA', 'LL', '', ['L', 'LD']]] },
+  { id: 'palme', navn: 'Palmeøya', kode: 'KOKOS', bokstaver: 'OSKKO', spor: 'Nøtten i palmen heter …nøtt', skatt: 'nokkel', skattnavn: 'Gullnøkkel', fant: 'Du fant gullnøkkelen!',
+    gater: [
+      ['HÅND', 'Jeg har én tommel og fire fingre til. Jeg kan vinke til deg. Hva er jeg?'],
+      ['SPEIL', 'Når du smiler til meg, smiler jeg tilbake. Når du går, er jeg tom. Hva er jeg?'],
+      ['BANAN', 'Jeg er gul og krum. Du må ta av meg jakka før du spiser meg. Hva er jeg?'],
+      ['STOL', 'Jeg har fire bein og en rygg, men jeg kan ikke gå. Du kan sitte på meg. Hva er jeg?'],
+      ['SENG', 'Jeg har bein og pute, men det er du som sover. Hva er jeg?'],
+      ['NESE', 'Jeg har ingen bein, men kan likevel renne. Jeg sitter midt i ansiktet. Hva er jeg?'],
+    ],
+    staving: [['nokkel', 'NØ', 'KK', 'EL', ['K', 'G']], ['krabbe', 'KRA', 'BB', 'E', ['B', 'PP']], ['sommerfugl', 'SO', 'MM', 'ERFUGL', ['M', 'NN']], ['hatt', 'HA', 'TT', '', ['T', 'DD']]] },
+  { id: 'skilp', navn: 'Skilpaddeøya', kode: 'PERLE', bokstaver: 'LERPE', spor: 'Den er rund og blank og bor i et skjell', skatt: 'perle', skattnavn: 'Perle', fant: 'Du fant perlen!',
+    gater: [
+      ['FLASKE', 'Jeg har hals, men ikke noe hode. Jeg har bunn, men ingen bukse. Hva er jeg?'],
+      ['PARAPLY', 'Når det regner, åpner jeg meg. Når sola kommer, lukker jeg meg. Hva er jeg?'],
+      ['FISK', 'Jeg bader hele dagen, men har aldri på meg badetøy. Jeg har finner. Hva er jeg?'],
+      ['SKYGGE', 'Jeg følger deg når sola skinner og gjør alt du gjør. I mørket er jeg borte. Hva er jeg?'],
+      ['KLOKKE', 'Jeg har visere, men ingen øyne. Jeg går hele dagen uten å flytte meg. Hva er jeg?'],
+      ['TRAPP', 'Jeg går både opp og ned, men jeg står helt stille. Hva er jeg?'],
+    ],
+    staving: [['skilpadde', 'SKILPA', 'DD', 'E', ['D', 'TT']], ['skjell', '', 'SKJ', 'ELL', ['SJ', 'KJ']], ['flagg', 'FLA', 'GG', '', ['G', 'KK']], ['hjerte', '', 'HJ', 'ERTE', ['J', 'GJ']]] },
+  { id: 'gran', navn: 'Granholmen', kode: 'KVIST', bokstaver: 'TIKSV', spor: 'En tynn, liten grein på et tre', skatt: 'kikkert', skattnavn: 'Kikkert', fant: 'Du fant kikkerten!',
+    gater: [
+      ['MAUR', 'Jeg er bitte liten, men veldig sterk. Jeg bor i en tue sammen med hele familien. Hva er jeg?'],
+      ['ELG', 'Folk kaller meg skogens konge, men jeg har gevir i stedet for krone. Hva er jeg?'],
+      ['REV', 'Jeg har rød pels og buskete hale. Alle sier at jeg er lur. Hva er jeg?'],
+      ['BLÅBÆR', 'Jeg vokser på lyng i skogen. Når du spiser meg, skifter tunga di farge. Hva er jeg?'],
+      ['EKORN', 'Jeg hopper fra tre til tre og gjemmer mat til vinteren. Hva er jeg?'],
+      ['BEKK', 'Jeg er smal og renner gjennom skogen dag og natt, men blir aldri sliten. Hva er jeg?'],
+    ],
+    staving: [['bjorn', 'BJØ', 'RN', '', ['N', 'NN']], ['pinnsvin', 'PI', 'NN', 'SVIN', ['N', 'ND']], ['kongle', 'KO', 'NG', 'LE', ['N', 'GN']], ['telt', 'TE', 'LT', '', ['LLT', 'LTT']]] },
+  { id: 'vulkan', navn: 'Vulkanøya', kode: 'STEIN', bokstaver: 'IETNS', spor: 'Det blir lava til når den blir kald', skatt: 'ring', skattnavn: 'Ring', fant: 'Du fant ringen!',
+    gater: [
+      ['EKKO', 'Jeg svarer når du roper i fjellet, men jeg har ingen munn. Hva er jeg?'],
+      ['LYS', 'Når jeg er ny, er jeg lang. Når jeg er gammel, er jeg kort. Flammen gjør meg mindre. Hva er jeg?'],
+      ['TORDEN', 'Du kan høre meg, men aldri se meg. Jeg buldrer når lynet har blinket. Hva er jeg?'],
+      ['TANN', 'Jeg er hvit og bor i munnen din. Når jeg er løs, kan jeg vippe. Hva er jeg?'],
+      ['HULL', 'Jo mer du graver bort av meg, desto større blir jeg. Hva er jeg?'],
+      ['NAVN', 'Jeg er ditt, men andre bruker meg mer enn du gjør. Hva er jeg?'],
+    ],
+    staving: [['vulkan', 'VUL', 'K', 'AN', ['KK', 'G']], ['rakett', 'RAKE', 'TT', '', ['T', 'DT']], ['lyn', 'LY', 'N', '', ['NN', 'ND']], ['kompass', 'KOMPA', 'SS', '', ['S', 'SK']]] },
+  { id: 'fjell', navn: 'Snøtoppen', kode: 'KRONE', bokstaver: 'NOKER', spor: 'Dronningen har den på hodet', skatt: 'krone', skattnavn: 'Krone', fant: 'Du fant krona!',
+    gater: [
+      ['ISTAPP', 'Jeg henger fra taket om vinteren. Når jeg drypper, blir jeg mindre. Hva er jeg?'],
+      ['SKI', 'Vi er to lange søsken som elsker snø. Vi glir alltid side om side. Hva er vi?'],
+      ['NISSE', 'Jeg har skjegg og rød lue, og i jula vil jeg ha grøt. Hva er jeg?'],
+      ['VIND', 'Du kan ikke se meg, men jeg kan ta lua di og løpe av sted med den. Hva er jeg?'],
+      ['SNØ', 'Jeg faller uten å slå meg. Når jeg blir varm, blir jeg til vann. Hva er jeg?'],
+      ['KAKAO', 'Jeg er varm og brun og smaker best etter skituren, gjerne med krem. Hva er jeg?'],
+    ],
+    staving: [['snomann', 'SNØMA', 'NN', '', ['N', 'ND']], ['vott', 'VO', 'TT', '', ['T', 'DT']], ['skjerf', '', 'SKJ', 'ERF', ['SJ', 'KJ']], ['iglo', 'I', 'GL', 'O', ['GGL', 'KL']]] },
+];
+const REKKE = 'GSGGS'; // G = gåte, S = staveoppgave
+// Seil til båten: [id, navn, farge, stripe, stjerner som trengs]
+const SEIL = [['rod', 'Rødt', '#FFFFFF', '#E5484D', 0], ['bla', 'Blått', '#FFFFFF', '#2A6FD0', 3], ['gull', 'Gull', '#FFCB3D', '#E39A1C', 6], ['natt', 'Mørkt', '#1D3468', '#FF7F4D', 9], ['rosa', 'Rosa', '#F7A9B4', '#B9566C', 13], ['gronn', 'Grønt', '#7CCB7F', '#1E6E4C', 18]];
