@@ -26,8 +26,11 @@ main{max-width:1180px;margin:auto;padding:26px 40px 48px}
 .hjem{display:grid;gap:34px}.hjem section>h2{margin-bottom:14px}
 .helt{display:grid;grid-template-columns:minmax(0,560fr) minmax(0,492fr);gap:44px}
 .helt .bilde{align-self:start;box-shadow:0 14px 30px rgba(4,14,45,.45)}.helt canvas{width:100%;aspect-ratio:4/3}
-.side{display:flex;flex-direction:column;justify-content:space-between;gap:24px}.om{display:grid;gap:14px}.om h1{font-size:clamp(34px,4.4vw,50px);overflow-wrap:anywhere}.om p{font-size:20px;color:var(--dus)}
-.eget{display:grid;gap:14px;padding:24px;border-radius:22px;background:var(--lys);color:var(--blekk)}.eget p{font-size:15px;color:#3B5583}
+.side{display:flex;flex-direction:column;justify-content:center;gap:24px}.om{display:grid;gap:14px}.om h1{font-size:clamp(34px,4.4vw,50px);overflow-wrap:anywhere}.om p{font-size:20px;color:var(--dus)}
+.eget{display:flex;flex-wrap:wrap;gap:16px 20px;align-items:center;padding:18px 22px;border-radius:22px;background:var(--lys);color:var(--blekk)}.eget>div:nth-child(2){flex:1 1 260px}.eget h2{margin:0!important;font-size:24px}.eget p{margin-top:4px;font-size:16px;color:#3B5583}
+.merke{display:grid;place-items:center;flex:none;width:64px;height:64px;border-radius:18px;background:var(--loft);color:#fff}
+.nytt{display:grid;place-items:center;width:100%;aspect-ratio:4/3;border:3px dashed #7FAEF0;border-radius:14px;background:var(--dyp)}
+.skjult{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 .rutenett{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(196px,46%),1fr));gap:22px 20px}
 .kort{position:relative}.flate{display:grid;gap:9px;width:100%;text-align:left}.kort canvas{width:100%;aspect-ratio:4/3;filter:drop-shadow(0 4px 6px rgba(4,14,45,.4));transition:transform .15s}
 .kt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.kt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kt span{flex:none;font-size:15px;color:var(--dus)}.ks{display:flex;gap:3px;margin-top:-4px}
@@ -85,7 +88,7 @@ body[data-skjerm=spill][data-bord=skifer] .skuff{background:linear-gradient(180d
 .merker .har{background:var(--lys);color:var(--blekk)}.merker .har p,.merker .har small{color:#3B5583}.merker .har .ik{color:#1653B3}.merker .har .bar i{background:#1653B3}
 dialog{width:min(420px,calc(100vw - 32px));padding:26px;border:0;border-radius:22px;background:var(--lys);color:var(--blekk)}dialog::backdrop{background:rgba(4,14,45,.6)}dialog p{margin:10px 0 22px;color:#3B5583}dialog .rad{justify-content:flex-end}
 /* mindre skjermer */
-@media(max-width:900px){.topp,main{padding-inline:20px}.helt{gap:26px}.eget{padding:18px}.oppsett{gap:24px;grid-template-columns:minmax(0,1fr) 270px}.under{grid-template-columns:1fr 1fr}.under .knapp{grid-column:1/-1}.ferdig{gap:32px}.stige{grid-template-columns:repeat(3,minmax(0,1fr))}.stige>div:nth-child(3)::before{width:50%}.stige>div:nth-child(4)::before{left:50%;width:50%}}
+@media(max-width:900px){.topp,main{padding-inline:20px}.helt{gap:26px}.eget{padding:16px}.oppsett{gap:24px;grid-template-columns:minmax(0,1fr) 270px}.under{grid-template-columns:1fr 1fr}.under .knapp{grid-column:1/-1}.ferdig{gap:32px}.stige{grid-template-columns:repeat(3,minmax(0,1fr))}.stige>div:nth-child(3)::before{width:50%}.stige>div:nth-child(4)::before{left:50%;width:50%}}
 @media(max-width:700px){.helt,.oppsett,.ferdig{grid-template-columns:minmax(0,1fr)}.topp{flex-wrap:wrap;gap:12px;padding-top:18px}.topp .logo{flex:1}.topp nav{order:3;flex-basis:100%}.topp.smal{flex-wrap:nowrap}main{padding-top:18px}.om h1{font-size:30px}.hjem{gap:28px}.eget .rad{gap:8px;flex-wrap:nowrap}.eget .knapp{flex:1 1 auto;padding-inline:10px;font-size:16px;gap:7px;white-space:nowrap}
 .nivaer{gap:7px}.nivaer button{min-height:56px}.nivaer svg{width:44px;height:44px}.stor{position:sticky;bottom:12px;box-shadow:0 8px 24px rgba(4,14,45,.5)}.ferdig{padding-top:20px}.aapnet{flex-wrap:wrap}.aapnet>div{flex:1 1 140px}.aapnet .prove{margin:-14px}.aapnet .knapp{flex:1}.ramme{margin-top:14px}}
 /* stående iPad og telefon */
@@ -93,3 +96,4 @@ dialog{width:min(420px,calc(100vw - 32px));padding:26px;border:0;border-radius:2
 @media(max-width:700px) and (orientation:portrait){.spill{grid-template:60px 46px minmax(0,1fr) 88px calc(clamp(150px,25vh,220px) + var(--mer,0px))/minmax(0,1fr)}.spill header{padding:10px 14px 0}.spill header h1{font-size:20px}.klokke{display:block}.status{grid-area:2/1;flex-direction:row;justify-content:space-between;align-items:center;padding:0 16px}.teller{display:flex;align-items:baseline;gap:6px}.teller b{font-size:28px}.mal{display:flex;gap:4px}.mal span{display:none}.feltet{grid-area:3/1}.verktoy{grid-area:4/1;flex-direction:row;gap:0;justify-content:space-around;padding:4px 8px}.verktoy span{width:50px;height:50px;border-radius:15px}.verktoy button{width:80px;gap:4px}.skuff{grid-area:5/1}}
 @media(max-height:560px) and (orientation:landscape){.spill{grid-template:52px minmax(0,1fr) calc(76px + var(--mer,0px))/76px minmax(0,1fr) 128px}.spill header{padding:6px 12px 0}.ikon{width:44px;height:44px}.verktoy{gap:4px;padding-left:8px;overflow:visible}.verktoy button{font-size:0;gap:0;width:60px}.verktoy span{width:46px;height:46px;border-radius:14px}.status{gap:8px;padding:0 8px}.teller b{font-size:32px}.mal{gap:6px}.mal small{display:none}}
 .helt canvas,.kort canvas{object-fit:cover}.lerret.bred canvas,.ramme.bred canvas{aspect-ratio:16/9}
+@media(max-width:700px){.merke{display:none}.eget .rad{flex:1 1 100%}}

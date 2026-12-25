@@ -7,6 +7,7 @@ const IK = {
   tilbake: 'M15 5l-7 7 7 7', frem: 'M9 5l7 7-7 7', opp: 'M12 16V4M7 9l5-5 5 5M4 16v4h16v-4', kamera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4',
   oye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6', hint: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.1.9 1.9h5.4c0-.8.3-1.400.9-1.900A6 6 0 0 0 12 3z',
   kant: 'M4 4h16v16H4zM8.5 8.5h7v7h-7z', zoom: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L21 21M10.500 8v5M8 10.500h5', pause: 'M8 5v14M16 5v14',
+  pluss: 'M12 5v14M5 12h14', bilder: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01',
   hake: 'M5 12.500l4.500 4.500L19 7.500', laas: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', pil: 'M5 12h14M13 6l6 6-6 6', slett: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', lyd: 'M4 9.500v5h4l5 4v-13l-5 4zM16.500 9a4.500 4.500 0 0 1 0 6', stille: 'M4 9.500v5h4l5 4v-13l-5 4zM17 9.500l4 5M21 9.500l-4 5',
 };
 const ik = (n, s = 24) => `<svg class="ik" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IK[n]}"/></svg>`;
@@ -60,28 +61,39 @@ async function malPuslespill(c, { bilde, utsnitt: u = startUtsnitt(bilde), nivaa
     g.save(); g.translate(dpr * 0.7, dpr * 0.7); g.strokeStyle = 'rgba(255,255,255,0.3)'; g.stroke(p); g.restore(); g.strokeStyle = 'rgba(4,14,45,0.62)'; g.stroke(p);
   }
 }
-async function mottaBilde(fil) {
-  if (!fil) return;
+async function lesBilde(fil, nr) {
   const url = URL.createObjectURL(fil);
   try {
     const im = await new Promise((ok, feil) => { const i = new Image(); i.onload = () => ok(i); i.onerror = feil; i.src = url; });
-    if (Math.min(im.naturalWidth, im.naturalHeight) < 200) return beskjed('Bildet er for lite', 'Velg et bilde som er minst 200 piksler høyt og bredt.');
+    if (Math.min(im.naturalWidth, im.naturalHeight) < 200) throw new Error('lite');
     const f = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
     c.width = Math.round(im.naturalWidth * f); c.height = Math.round(im.naturalHeight * f); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-    const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.9));
+    const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.9)); c.width = c.height = 0; // Safari frigir ikke minnet av seg selv
     if (!blob) throw new Error('tomt');
     // Lagres som ArrayBuffer, fordi Safari ikke alltid kan lagre Blob i IndexedDB
-    const b = { id: 'eget-' + Date.now(), navn: 'Mitt bilde', data: await blob.arrayBuffer(), laget: Date.now() };
-    S.egne.unshift(b); lagreBilde(b);
-    visOppsett(b.id);
-  } catch { beskjed('Bildet kunne ikke åpnes', 'Prøv et bilde i formatet JPG eller PNG.'); } finally { URL.revokeObjectURL(url); }
+    const laget = Date.now() + nr;
+    return { id: 'eget-' + laget, navn: 'Mitt bilde', data: await blob.arrayBuffer(), laget, bred: im.naturalWidth / im.naturalHeight >= 1.6 };
+  } finally { URL.revokeObjectURL(url); }
+}
+// Ett bilde går rett til valg av vanskelighetsgrad. Flere bilder legges i «Mine bilder».
+async function mottaBilder(filer) {
+  if (!filer.length) return;
+  const nye = []; let lite = false;
+  for (const [i, fil] of filer.entries()) {
+    henter(filer.length > 1 ? `Henter bilde ${i + 1} av ${filer.length}` : 'Henter bildet');
+    try { const b = await lesBilde(fil, i); nye.push(b); S.egne.unshift(b); lagreBilde(b); } catch (e) { lite ||= e.message === 'lite'; }
+  }
+  dlg.close();
+  if (nye.length === 1) visOppsett(nye[0].id); else if (nye.length) { visHjem(); $('#mine').scrollIntoView({ block: 'center' }); }
+  const feil = filer.length - nye.length;
+  if (feil) beskjed(feil === 1 ? 'Ett bilde kunne ikke brukes' : `${feil} bilder kunne ikke brukes`, lite ? 'Bilder må være minst 200 piksler høye og brede.' : 'Prøv et annet bilde.');
 }
 
 // ---- lagring
 async function lagreTrygt(hvor, v) {
   try { await Lager.lagre(hvor, v); } catch { if (S.varig) { S.varig = false; beskjed('Lagringen er full', 'Slett noen puslespill for å få plass. Det du gjør nå, blir ikke husket.'); } }
 }
-const lagreBilde = ({ id, navn, data, laget }) => lagreTrygt('bilder', { id, navn, data, laget });
+const lagreBilde = ({ id, navn, data, laget, bred }) => lagreTrygt('bilder', { id, navn, data, laget, bred });
 const lagreKv = (id, verdi) => lagreTrygt('kv', { id, verdi });
 let venter = null;
 function lagreSpill(spill, straks) {
@@ -110,6 +122,7 @@ function lyd(type) {
 
 // ---- dialoger
 function beskjed(tittel, tekst) { dlg.innerHTML = `<h2>${esc(tittel)}</h2><p>${esc(tekst)}</p><div class="rad"><button class="knapp" data-gjor="lukk">Greit</button></div>`; if (!dlg.open) dlg.showModal(); }
+function henter(tekst) { dlg.innerHTML = `<h2>${esc(tekst)} …</h2>`; if (!dlg.open) dlg.showModal(); }
 function spor(tittel, tekst, ja, svar) {
   dlg.innerHTML = `<h2>${esc(tittel)}</h2><p>${esc(tekst)}</p><div class="rad"><button class="knapp stille" data-gjor="lukk">Avbryt</button><button class="knapp" id="ja">${esc(ja)}</button></div>`;
   $('#ja').onclick = () => { dlg.close(); svar(); }; dlg.showModal();
@@ -142,18 +155,19 @@ if (egenSide && 'serviceWorker' in navigator) navigator.serviceWorker.register('
 function visHjem() {
   const naa = S.spill.filter((s) => !s.ferdig).sort((a, b) => b.endret - a.endret), helt = naa[0];
   const ferdige = []; for (const s of S.spill.filter((s) => s.ferdig).sort((a, b) => b.endret - a.endret)) if (!ferdige.some((f) => f.bilde === s.bilde)) ferdige.push(s);
-  const forslag = BILDER.filter((b) => !S.spill.some((s) => s.bilde === b.id)), ubrukte = S.egne.filter((b) => !S.spill.some((s) => s.bilde === b.id));
+  const forslag = BILDER.filter((b) => !S.spill.some((s) => s.bilde === b.id));
   const kort = (d, tittel, under, gjor, slett) => `<div class="kort"><button class="flate" data-gjor="${gjor}"><canvas data-mal='${esc(JSON.stringify(d))}' data-passe="1"></canvas><span class="kt"><b>${esc(tittel)}</b><span>${under}</span></span></button>${slett ? `<button class="slett" data-gjor="${slett}" aria-label="Slett ${esc(tittel)}">${ik('slett', 20)}</button>` : ''}</div>`;
   const mal = (s, alle) => ({ bilde: s.bilde, utsnitt: s.utsnitt, nivaa: s.nivaa, seed: s.seed, form: s.form, lagt: alle ? null : s.lagt });
   const start = forslag[0] ?? BILDER[0];
   vis('hjem', `${topp('hjem')}<main class="hjem">
+<section class="eget"><span class="merke">${ik('bilder', 34)}</span><div><h2>Lag puslespill av dine egne bilder</h2><p>${S.varig ? 'Hent dem fra fotobiblioteket. De blir bare lagret på denne enheten.' : 'Nettleseren husker ikke puslespillene når siden lukkes.'}</p></div><div class="rad"><button class="knapp" data-gjor="lastopp">${ik('bilder')}Velg bilder</button>${beroring ? `<button class="knapp lys" data-gjor="tabilde">${ik('kamera')}Ta bilde</button>` : ''}</div></section>
 <section class="helt"><button class="bilde" data-gjor="${helt ? 'fortsett:' + helt.id : 'oppsett:' + start.id}" aria-label="${helt ? 'Legg videre' : 'Start'}"><canvas data-passe="1" data-mal='${esc(JSON.stringify(helt ? mal(helt) : { bilde: start.id, nivaa: 2, seed: 3, lagt: Array.from({ length: 48 }, (_, i) => i).filter((i) => ![12, 13, 14, 19, 20, 21, 22, 27, 28, 29, 30, 35, 36, 37, 42, 43, 44].includes(i)) }))}'></canvas></button>
 <div class="side"><div class="om"><h1>${esc(helt ? helt.navn : start.navn)}</h1><p>${helt ? `${ant(NIVAA[helt.nivaa].antall - helt.lagt.length, 'bit', 'biter')} igjen av ${NIVAA[helt.nivaa].antall}` : 'Velg hvor mange biter bildet skal deles i'}</p>
-<div class="rad"><button class="knapp" data-gjor="${helt ? 'fortsett:' + helt.id : 'oppsett:' + start.id}">${helt ? 'Legg videre' : 'Start med dette'}${ik('pil')}</button>${helt ? `<button class="ikon" data-gjor="slettspill:${helt.id}" aria-label="Slett ${esc(helt.navn)}">${ik('slett')}</button>` : ''}</div></div>
-<div class="eget"><h2>Lag puslespill av ditt eget bilde</h2><div class="rad"><button class="knapp mork" data-gjor="lastopp">${ik('opp')}Last opp bilde</button>${beroring ? `<button class="knapp lys" data-gjor="tabilde">${ik('kamera')}Ta bilde</button>` : ''}</div><p>${S.varig ? 'Bildene blir bare lagret på denne enheten.' : 'Nettleseren husker ikke puslespillene når siden lukkes.'}</p></div></div></section>
+<div class="rad"><button class="knapp" data-gjor="${helt ? 'fortsett:' + helt.id : 'oppsett:' + start.id}">${helt ? 'Legg videre' : 'Start med dette'}${ik('pil')}</button>${helt ? `<button class="ikon" data-gjor="slettspill:${helt.id}" aria-label="Slett ${esc(helt.navn)}">${ik('slett')}</button>` : ''}</div></div></div></section>
+${S.egne.length ? `<section id="mine"><h2>Mine bilder</h2><div class="rutenett">${S.egne.map((b) => kort({ bilde: b.id, kutt: false }, b.navn, '', 'oppsett:' + b.id, 'slettbilde:' + b.id)).join('')}<div class="kort"><button class="flate" data-gjor="lastopp"><span class="nytt">${ik('pluss', 40)}</span><span class="kt"><b>Legg til bilder</b></span></button></div></div></section>` : ''}
 ${installer()}${naa.length > 1 ? `<section><h2>Påbegynte puslespill</h2><div class="rutenett">${naa.slice(1).map((s) => kort(mal(s), s.navn, `${s.lagt.length} av ${NIVAA[s.nivaa].antall}`, 'fortsett:' + s.id, 'slettspill:' + s.id)).join('')}</div></section>` : ''}
 ${ferdige.length ? `<section><h2>Ferdige puslespill</h2><div class="rutenett">${ferdige.map((s) => { const m = Regler.maal(s); return kort(mal(s, true), s.navn, `${NIVAA[s.nivaa].antall} biter`, 'oppsett:' + s.bilde, 'slettspill:' + s.id).replace('</span></span></button>', `</span></span><span class="ks">${m.map((x) => stj(x, 20)).join('')}</span></button>`); }).join('')}</div></section>` : ''}
-${ubrukte.length || forslag.length ? `<section><h2>Bilder du kan starte med</h2><div class="rutenett">${[...ubrukte.map((b) => kort({ bilde: b.id, kutt: false }, b.navn, 'Eget bilde', 'oppsett:' + b.id, 'slettbilde:' + b.id)), ...forslag.filter((b) => helt || b !== start).map((b) => kort({ bilde: b.id, kutt: false }, b.navn, '', 'oppsett:' + b.id))].join('')}</div></section>` : ''}
+${forslag.length ? `<section><h2>Bilder du kan starte med</h2><div class="rutenett">${forslag.filter((b) => helt || b !== start).map((b) => kort({ bilde: b.id, kutt: false }, b.navn, '', 'oppsett:' + b.id)).join('')}</div></section>` : ''}
 ${BILDER.some((b) => b.foto) ? `<p class="foto">Foto: ${BILDER.filter((b) => b.foto).map((b) => `<a href="${b.kilde}">${esc(b.navn)}, ${esc(b.foto)}</a>`).join('; ')}. Beskåret, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</p>` : ''}
 </main>`);
   $$('canvas[data-mal]').forEach((c) => malPuslespill(c, JSON.parse(c.dataset.mal)));
@@ -166,7 +180,7 @@ function visOppsett(id, nivaa) {
   const bit = (i) => { const n = NIVAA[i], k = lagKutt(n.c, n.r, 240, 180, i + 3), p = n.c + 1, m = k.midt(p); return `<svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><path transform="translate(${32 - m.x} ${32 - m.y})" d="${k.sti(p)}"/></svg>`; };
   vis('oppsett', `<header class="topp smal"><button class="ikon" data-gjor="hjem" aria-label="Tilbake">${ik('tilbake')}</button><h1>Hvor vanskelig skal det være?</h1>${pille()}</header>
 <main class="oppsett"><section class="forh"><div class="lerret"><canvas id="forh" aria-label="Forhåndsvisning av puslespillet"></canvas></div>
-<div class="under"><label class="felt">Navn<input id="navn" maxlength="28" value="${esc(b.navn)}" autocomplete="off"></label><label class="felt">Zoom inn på bildet<input id="utz" type="range" min="1" max="3" step="0.05" value="1"></label><button class="knapp lys" data-gjor="lastopp">${ik('opp')}Bytt bilde</button></div></section>
+<div class="under"><label class="felt">Navn<input id="navn" maxlength="28" value="${esc(b.navn)}" autocomplete="off"></label><label class="felt">Zoom inn på bildet<input id="utz" type="range" min="1" max="3" step="0.05" value="1"></label><button class="knapp lys" data-gjor="lastopp">${ik('bilder')}Bytt bilde</button></div></section>
 <section class="valg"><div class="nivaer" role="radiogroup" aria-label="Vanskelighetsgrad">${NIVAA.map((n, i) => `<button role="radio" data-gjor="nivaa:${i}">${bit(i)}<b>${n.navn}</b><span>${n.antall} biter<small>${n.verdi * 3} stjerner</small></span></button>`).join('')}</div><div class="maal"></div><button class="knapp stor" data-gjor="start"></button></section></main>`);
   const c = $('#forh'); let drag = null;
   c.onpointerdown = (e) => { drag = { x: e.clientX, y: e.clientY, u: { ...S.oppsett.u } }; c.setPointerCapture(e.pointerId); };
@@ -248,7 +262,7 @@ function visFerdig() {
 ${aapnet.map((b) => `<div class="aapnet">${prove(b)}<div><h2>Du låste opp ${esc(b.navn.toLowerCase())}</h2><p>${b.slag} for puslespillene dine</p></div><button class="knapp mork" data-gjor="bruk:${b.id}">Bruk</button></div>`).join('')}</section>
 <section class="res"><div><h1>Siste bit på plass!</h1><p>${esc(spill.navn)}, ${n.antall} biter</p></div><div class="liste">${linje(0, 'Fullført', `Alle ${n.antall} bitene`)}${linje(1, spill.hint + ' hint brukt', `Høyst ${n.hint} hint`)}${linje(2, tid(spill.tid), `Under ${n.min} minutter`)}</div>
 <div class="sum"><p><b>${etter}</b> ${etter === 1 ? 'stjerne' : 'stjerner'} totalt</p><div class="bar"><i style="width:${del}%"></i></div><small>${neste ? `${ant(neste.ved - etter, 'stjerne', 'stjerner')} til ${esc(neste.navn.toLowerCase())}` : 'Alle belønninger er låst opp'}</small></div>
-<div class="knapper"><button class="knapp" data-gjor="${opp ? `oppsett:${spill.bilde}:${spill.nivaa + 1}` : 'lastopp'}">${opp ? `Prøv med ${opp.antall} biter` : 'Last opp et nytt bilde'}${ik('pil')}</button><button class="knapp blaa" data-gjor="hjem">Mine puslespill</button></div></section></main>`);
+<div class="knapper"><button class="knapp" data-gjor="${opp ? `oppsett:${spill.bilde}:${spill.nivaa + 1}` : 'lastopp'}">${opp ? `Prøv med ${opp.antall} biter` : 'Velg et nytt bilde'}${ik('pil')}</button><button class="knapp blaa" data-gjor="hjem">Mine puslespill</button></div></section></main>`);
   malPuslespill($('#ferdigbilde'), spill && { bilde: spill.bilde, utsnitt: spill.utsnitt, nivaa: spill.nivaa, seed: spill.seed, form: spill.form });
   $('.ramme')?.classList.toggle('bred', !!spill.utsnitt?.bred);
   lastBilde(spill.bilde).then((im) => $('.ramme')?.classList.toggle('hoy', im.naturalHeight > im.naturalWidth), () => {});
@@ -283,9 +297,9 @@ const GJOR = {
   fortsett: (id) => visSpill(S.spill.find((s) => s.id === id)),
   slettspill(id) {
     const s = S.spill.find((x) => x.id === id), eget = !!bildeInfo(s.bilde)?.data;
-    spor(`Slette ${s.navn}?`, (eget ? 'Bildet og puslespillene som er laget av det, fjernes fra enheten.' : 'Puslespillet fjernes.') + ' Du beholder stjernene.', 'Slett', () => { if (eget) slettBilde(s.bilde); else if (s.ferdig) S.spill.filter((x) => x.ferdig && x.bilde === s.bilde).forEach((x) => slettSpill(x.id)); else slettSpill(id); visHjem(); });
+    spor(`Slette ${s.navn}?`, (eget ? 'Bildet og puslespillene som er laget av det, fjernes fra spillet.' : 'Puslespillet fjernes.') + ' Du beholder stjernene.', 'Slett', () => { if (eget) slettBilde(s.bilde); else if (s.ferdig) S.spill.filter((x) => x.ferdig && x.bilde === s.bilde).forEach((x) => slettSpill(x.id)); else slettSpill(id); visHjem(); });
   },
-  slettbilde: (id) => spor('Slette bildet?', 'Bildet fjernes fra enheten.', 'Slett', () => { slettBilde(id); visHjem(); }),
+  slettbilde: (id) => spor('Slette bildet?', S.spill.some((s) => s.bilde === id) ? 'Bildet og puslespillene som er laget av det, fjernes fra spillet. Du beholder stjernene.' : 'Bildet fjernes fra spillet.', 'Slett', () => { slettBilde(id); visHjem(); }),
   se(_, k) { if (!motor || motor.pause) return; motor.vis = !motor.vis; motor.maa = true; k.setAttribute('aria-pressed', motor.vis); },
   hint: () => { if (motor && !motor.pause && !motor.vis) motor.hint(); },
   kant(_, k) { if (motor) k.setAttribute('aria-pressed', motor.bareKant(!motor.kunKant)); },
@@ -298,9 +312,9 @@ document.addEventListener('click', (e) => {
   const k = e.target.closest('[data-gjor]'); if (!k) return;
   const [navn, ...arg] = k.dataset.gjor.split(':'); if (arg.length) GJOR[navn](...arg); else GJOR[navn](undefined, k);
 });
-for (const id of ['#fil', '#kamera']) $(id).addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; mottaBilde(f); });
+for (const id of ['#fil', '#kamera']) $(id).addEventListener('change', async (e) => { await mottaBilder([...e.target.files]); e.target.value = ''; });
 addEventListener('dragover', (e) => e.preventDefault());
-addEventListener('drop', (e) => { e.preventDefault(); if (S.skjerm !== 'spill') mottaBilde(e.dataTransfer.files[0]); });
+addEventListener('drop', (e) => { e.preventDefault(); if (S.skjerm !== 'spill') mottaBilder([...e.dataTransfer.files].filter((f) => f.type.startsWith('image/'))); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && motor && !motor.spill.ferdig) { lagreSpill(motor.spill, true); pause(true); } });
 addEventListener('pagehide', () => { if (motor) lagreSpill(motor.spill, true); });
 let bredde = innerWidth;
