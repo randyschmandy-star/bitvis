@@ -4,6 +4,11 @@
 // bred: true gir et puslespill i 16:9, så hele bildet blir med. Da gjelder x bare de små kortene.
 const BILDER = [
   { id: 'valper', navn: 'Valpehaugen', src: 'img/valper.jpg' },
+  { id: 'eventyrhage', navn: 'I eventyrhagen', src: 'img/eventyrhage.jpg', bred: true },
+  { id: 'isslott', navn: 'Klem ved isslottet', src: 'img/isslott.jpg', bred: true },
+  { id: 'jungel', navn: 'Jungeleventyret', src: 'img/jungel.jpg', bred: true },
+  { id: 'safari', navn: 'Sammen på safari', src: 'img/safari.jpg', bred: true },
+  { id: 'havbunn', navn: 'Under havet', src: 'img/havbunn.jpg', bred: true, y: 0 },
   { id: 'nordlys', navn: 'Under nordlyset', src: 'img/nordlys.jpg', bred: true, x: 0.3 },
   { id: 'savanne', navn: 'Solnedgang på savannen', src: 'img/savanne.jpg', bred: true, x: 0.55 },
   { id: 'lagune', navn: 'Den tropiske lagunen', src: 'img/lagune.jpg', bred: true, x: 0.15 },
