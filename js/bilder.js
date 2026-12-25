@@ -1,0 +1,16 @@
+// Bildene som følger med spillet. Legg en ny fil i img/ og en linje her for å legge til flere.
+// foto og kilde er bare for bilder som må krediteres.
+// x og y (0 til 1) flytter startutsnittet når motivet ikke er midt i bildet.
+const BILDER = [
+  { id: 'valper', navn: 'Valpehaugen', src: 'img/valper.jpg' },
+  { id: 'skater', navn: 'Skater i solnedgang', src: 'img/skater.jpg', x: 0.22 },
+  { id: 'jente', navn: 'Jente med kattunge', src: 'img/jente.jpg' },
+  { id: 'mandala', navn: 'Juvelmandala', src: 'img/mandala.jpg' },
+  { id: 'kattunge', navn: 'Kattunge med lue', src: 'img/kattunge.jpg' },
+  { id: 'bat', navn: 'Båtene i havna', src: 'img/bat.jpg', foto: 'Francesco Sgroi', kilde: 'https://www.flickr.com/photos/artistica2004/6108664241' },
+  { id: 'corgi', navn: 'Tassen i hagen', src: 'img/corgi.jpg', foto: 'mary klimova', kilde: 'https://www.flickr.com/photos/yma_ma/15137986367' },
+  { id: 'rev', navn: 'Revene', src: 'img/rev.jpg', foto: 'shrinkin’violet', kilde: 'https://www.flickr.com/photos/samuir/8430822100' },
+  { id: 'bygg', navn: 'Byen på hylla', src: 'img/bygg.jpg', foto: 'summer park', kilde: 'https://www.flickr.com/photos/allypark/5686315156' },
+  { id: 'katt', navn: 'Mango', src: 'img/katt.jpg', foto: 'Sergey Vladimirov', kilde: 'https://www.flickr.com/photos/vlsergey/4195986266' },
+  { id: 'fyr', navn: 'Fyret', src: 'img/fyr.jpg', foto: 'Bengt Nyman', kilde: 'https://www.flickr.com/photos/bnsd/9296435600' },
+];
