@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Skattejakt på ord",
   "short_name": "Skattejakt",
-  "description": "Løs ordgåter, finn kodeordet og åpne skattekista.",
+  "description": "Skriv ordene, finn kodeordet og åpne skattekista.",
   "lang": "nb",
   "start_url": "./",
   "scope": "./",

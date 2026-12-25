@@ -1,6 +1,6 @@
 # Skattejakt på ord
 
-Et norsk ordspill uten reklame. Løs gåter og staveoppgaver på seks øyer, finn kodeordet og åpne skattekista. Laget for iPad, og virker også på telefon og datamaskin.
+Et norsk ordspill uten reklame. Skriv hva du ser på bildene og sett inn bokstaver som mangler på seks øyer, finn kodeordet og åpne skattekista. Laget for iPad, og virker også på telefon og datamaskin.
 
 **Spill her:** https://randyschmandy-star.github.io/bitvis/skattejakt/
 
@@ -21,7 +21,7 @@ Ren HTML, CSS og JavaScript uten byggesteg. Start `python3 -m http.server` i map
 
 | Fil | Innhold |
 | --- | --- |
-| `js/oppgaver.js` | Øyer, kodeord, gåter, staveoppgaver og seil |
+| `js/oppgaver.js` | Øyer, kodeord, bildeord, staveoppgaver og seil |
 | `js/tegn.js` | Alle tegningene |
 | `js/lyd.js` | Lyder og opplesing |
 | `js/app.js` | Skjermene og spillets gang |

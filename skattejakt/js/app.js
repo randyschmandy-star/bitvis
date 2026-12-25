@@ -26,15 +26,15 @@ const apen = (i) => i === 0 || OYER[i - 1].id in G.stj;
 const sum = () => Object.values(G.stj).reduce((a, b) => a + b, 0);
 const poeng = () => `<div class="pille" role="img" aria-label="${sum()} stjerner">${stjerne(24)}<span>${sum()}</span></div>`;
 
-// ---- en runde på en øy: tre gåter og to staveoppgaver, helst noen hun ikke har hatt før
+// ---- en runde på en øy: tre bilder å skrive og to ord med hull, helst noen hun ikke har hatt før
 function runde(o) {
   const r = G.paa[o.id];
-  if (r && r.liste?.length === REKKE.length && r.liste.every((id) => finn(o, id))) return r;
+  if (r?.liste?.length === REKKE.length && r.liste.every((id, i) => id[0] === REKKE[i] && finn(o, id))) return r;
   const velg = (type, antall) => stokk(antall.map((_, i) => type + i)).sort((a, b) => (G.sett[o.id + a] ?? 0) - (G.sett[o.id + b] ?? 0));
-  const k = { G: velg('G', o.gater), S: velg('S', o.staving) };
-  return G.paa[o.id] = { liste: [...REKKE].map((t) => k[t].shift()), nr: 0, hint: 0, feil: 0 };
+  const k = { B: velg('B', o.bilder), S: velg('S', o.staving) };
+  return G.paa[o.id] = { nr: 0, hint: 0, feil: 0, ...r, liste: [...REKKE].map((t) => k[t].shift()) };
 }
-const finn = (o, id) => (id[0] === 'G' ? o.gater : o.staving)[id.slice(1)];
+const finn = (o, id) => (id[0] === 'B' ? o.bilder : o.staving)[id.slice(1)];
 
 let S = { skjerm: 'kart' }; // det som vises nå
 let O = null; // bokstavoppgaven som løses nå: { fasit, brett: [bokstav], svar: [plass i brettet eller null], fast: antall låst }
@@ -105,7 +105,7 @@ function seil(fra, til) {
 }
 
 // ---- bokstavbrikker
-const ABC = 'AEIOKLMNRSTDGBPFVHJUYÅØ';
+const ABC = 'AEIOKLMNRSTDGBPFVHUÅ';
 function nyBokstav(fasit, ekstra) {
   const andre = stokk([...ABC].filter((b) => !fasit.includes(b))).slice(0, ekstra);
   let brett = stokk([...fasit, ...andre]);
@@ -113,7 +113,7 @@ function nyBokstav(fasit, ekstra) {
   O = { fasit, brett, svar: Array(fasit.length).fill(null), fast: 0 };
 }
 const svarrad = () => { const n = forsteTomme(); return `<div class="svar"><div class="rad" style="--n:${O.fasit.length}">${O.svar.map((b, i) => b == null ? hull(i === n ? 'naa' : '', `data-plass="${i}"`) : flis(O.brett[b], `data-svar="${i}" data-plass="${i}"${i < O.fast ? ' disabled' : ''}`, i < O.fast ? 'fast' : '')).join('')}</div></div>`; };
-const brettrad = () => { const n = O.brett.length; return `<div class="brett"><div class="rad" style="--n:${n};--g:8px;--p:${n > 8 || n === 5 ? 5 : n > 6 ? 4 : 3}">${O.brett.map((b, i) => O.svar.includes(i) ? hull() : flis(b, `data-brett="${i}"`)).join('')}</div></div>`; };
+const brettrad = () => { const n = O.brett.length; return `<div class="brett"><div class="rad" style="--n:${n};--g:8px;--p:${n > 8 || n === 5 ? 5 : n > 6 || n === 4 ? 4 : 3}">${O.brett.map((b, i) => O.svar.includes(i) ? hull() : flis(b, `data-brett="${i}"`)).join('')}</div></div>`; };
 function legg(i, plass = forsteTomme()) { if (plass < 0 || plass < O.fast) return; O.svar[plass] = i; Lyd.spill('brikke'); tegnBokst(); }
 function taBort(p) { if (p < O.fast || O.svar[p] == null) return; O.svar[p] = null; Lyd.spill('tilbake'); tegnBokst(); }
 // Hint låser neste riktige bokstav på plass.
@@ -141,28 +141,27 @@ function land() {
 function oppgave() {
   const o = oy(G.her), r = runde(o), id = r.liste[r.nr];
   S = { skjerm: 'oppgave', oy: o.id, id, klar: false, valgt: null, ute: [] };
-  if (id[0] === 'G') { const f = finn(o, id)[0]; nyBokstav(f, f.length > 6 ? 1 : f.length < 4 ? 3 : 2); } else S.valg = stokk([finn(o, id)[2], ...finn(o, id)[4]]);
+  if (id[0] === 'B') nyBokstav(finn(o, id)[1], OYER.indexOf(o) < 2 ? 1 : 2); else S.valg = stokk([finn(o, id)[2], ...finn(o, id)[4]]);
   tegnOppgave();
 }
 const topp = (o, tekst, hoyre) => `<header>${rund('tilbake', 'Tilbake til kartet', 'kart')}<h1>${tekst}</h1>${hoyre}</header>`;
 function tegnOppgave() {
-  const o = oy(S.oy), r = runde(o), q = finn(o, S.id), nr = S.klar ? r.nr : r.nr + 1, gate = S.id[0] === 'G';
+  const o = oy(S.oy), r = runde(o), q = finn(o, S.id), nr = S.klar ? r.nr : r.nr + 1, bilde = S.id[0] === 'B';
   const hode = topp(o, innerWidth < 700 ? `Oppgave ${nr} av 5` : `${o.navn}, oppgave ${nr} av 5`, samlet(o, r.nr));
-  const vunnet = () => `<div class="belonn">${visflis(o.bokstaver[r.nr - 1])}<div><h2>${S.ros}</h2><p>Du fikk bokstaven ${o.bokstaver[r.nr - 1]}. Svaret er ${ordet(q, gate)}.</p></div>${knapp(r.nr === 5 ? 'Til kista' : 'Neste', 'neste', { i: 'pil' })}</div>`;
-  let midt;
-  if (gate) midt = `<div class="scene gate">${lunde()}<div class="kort ${S.klar ? 'vunnet' : ''}"><svg class="snabel" viewBox="0 0 44 54" aria-hidden="true"><path d="M44 0V54C30 50 12 42 0 44C16 34 28 18 34 0Z" fill="#EAF2FD"/></svg><div class="inne">${S.klar ? vunnet() : `<div class="sporsmal"><p>${q[1].replace(/ (Hva er \S+)$/, ' <span>$1</span>')}</p>${rund('lyd', 'Hør gåten', 'les', 'bla')}</div>${svarrad()}<div class="strek"></div>${brettrad()}<div class="valgrad">${knapp('Hint', 'hint', { foran: 'hint', k: 'svak' })}${knapp('Angre', 'angre', { foran: 'visk', k: 'svak kunik' })}<span class="fyll"></span>${knapp('Svar', 'svar', { i: 'pil', k: 'svarknapp' })}</div>`}</div></div></div>`;
-  else {
-    const n = q[1].length + q[3].length + 1.75;
-    midt = `<div class="scene stave">${figur(tegning(q[0]), '-165 -134 330 268', S.klar ? ordet(q, false) : 'Tegning av ordet du skal stave')}<div class="kort"><div class="inne">${S.klar ? vunnet() : `<div class="sporsmal"><p>Hvilke bokstaver mangler?</p>${rund('lyd', 'Hør ordet', 'les', 'bla')}</div><div class="rad" style="--n:${n};--g:7px;--maks:76px">${[...q[1]].map((b) => `<span class="fastb">${b}</span>`).join('')}<span class="lucke ${S.valgt ? 'full' : ''}">${S.valgt ?? ''}</span>${[...q[3]].map((b) => `<span class="fastb">${b}</span>`).join('')}</div><div class="alt">${S.valg.map((v) => `<button data-gjor="velg:${v}" class="${S.valgt === v ? 'valgt' : ''}" aria-pressed="${S.valgt === v}"${S.ute.includes(v) ? ' disabled' : ''}>${v}</button>`).join('')}</div><div class="valgrad">${knapp('Hint', 'hint', { foran: 'hint', k: 'svak', av: S.ute.length > 1 })}<span class="fyll"></span>${knapp('Svar', 'svar', { i: 'pil', k: 'svarknapp' })}</div>`}</div></div></div>`;
-  }
-  app.innerHTML = (gate ? strand(.4, .64) : staaende() ? strand(.34, .46) : strand(.27, .38)) + `<div class="side opp">${hode}${midt}</div>`;
+  const hint = knapp('Hint', 'hint', { foran: 'hint', k: 'svak', av: !bilde && !S.klar && S.ute.length > 1 }), svar = knapp('Svar', 'svar', { i: 'pil', k: 'svarknapp' });
+  const spor = (t) => `<div class="sporsmal"><p>${t}</p>${rund('lyd', 'Hør ordet', 'les', 'bla')}</div>`, faste = (t) => [...t].map((b) => `<span class="fastb">${b}</span>`).join('');
+  let inne;
+  if (S.klar) inne = `<div class="belonn">${visflis(o.bokstaver[r.nr - 1])}<div><h2>${S.ros}</h2><p>${ordet(q)} er rett. Du fikk bokstaven ${o.bokstaver[r.nr - 1]}.</p></div>${knapp(r.nr === 5 ? 'Til kista' : 'Neste', 'neste', { i: 'pil' })}</div>`;
+  else if (bilde) inne = `${spor('Skriv hva du ser på bildet')}${svarrad()}${brettrad()}<div class="valgrad">${hint}${knapp('Angre', 'angre', { foran: 'visk', k: 'svak kunik' })}<span class="fyll"></span>${svar}</div>`;
+  else inne = `${spor('Hvilke bokstaver mangler?')}<div class="rad" style="--n:${q[1].length + q[3].length + 1.75};--g:7px;--maks:76px">${faste(q[1])}<span class="lucke ${S.valgt ? 'full' : ''}">${S.valgt ?? ''}</span>${faste(q[3])}</div><div class="alt">${S.valg.map((v) => `<button data-gjor="velg:${v}" class="${S.valgt === v ? 'valgt' : ''}" aria-pressed="${S.valgt === v}"${S.ute.includes(v) ? ' disabled' : ''}>${v}</button>`).join('')}</div><div class="valgrad">${hint}<span class="fyll"></span>${svar}</div>`;
+  app.innerHTML = (staaende() ? strand(.34, .46) : strand(.27, .38)) + `<div class="side opp">${hode}<div class="scene stave"><div class="motiv">${figur(tegning(q[0]), '-165 -134 330 268', S.klar ? ordet(q) : 'Bildet av ordet')}${lunde()}</div><div class="kort"><div class="inne">${inne}</div></div></div></div>`;
 }
-const ordet = (q, gate) => gate ? q[0] : q[1] + q[2] + q[3];
+const ordet = (q) => q.length === 2 ? q[1] : q[1] + q[2] + q[3];
 function riktig() {
   const o = oy(S.oy), r = runde(o);
   G.sett[o.id + S.id] = (G.sett[o.id + S.id] ?? 0) + 1; r.nr++; lagre();
   S.klar = true; S.ros = stokk(['Riktig!', 'Så flink!', 'Helt rett!', 'Kjempebra!'])[0];
-  $('#beskjed').classList.remove('vis'); Lyd.stopp(); Lyd.spill('riktig'); tegnOppgave(); $('.figur')?.classList.add('hopp'); $('.belonn .knapp').focus({ preventScroll: true, focusVisible: false });
+  $('#beskjed').classList.remove('vis'); Lyd.stopp(); Lyd.spill('riktig'); tegnOppgave(); for (const f of document.querySelectorAll('.figur')) f.classList.add('hopp'); $('.belonn .knapp').focus({ preventScroll: true, focusVisible: false });
 }
 
 // ---- kista
@@ -172,7 +171,7 @@ function kiste() {
 }
 function tegnKiste() {
   const o = oy(S.oy);
-  app.innerHTML = (staaende() ? strand(.34, .46) : strand(.27, .4)) + `<div class="side opp">${topp(o, `Kista på ${o.navn}`, poeng())}<div class="scene kiste">${figur(T.kiste, '-200 -165 400 295', 'En låst skattekiste')}<div class="kort mork"><div class="inne"><div><h2>Finn kodeordet</h2><p class="hint">${o.spor}</p></div>${svarrad()}${brettrad()}<div class="valgrad">${knapp('Hint', 'hint', { foran: 'hint', k: 'svak' })}${knapp('Åpne kista', 'svar', { k: 'svarknapp' })}</div></div></div></div></div>`;
+  app.innerHTML = (staaende() ? strand(.34, .46) : strand(.27, .4)) + `<div class="side opp">${topp(o, `Kista på ${o.navn}`, poeng())}<div class="scene kiste">${figur(T.kiste, '-200 -165 400 295', 'En låst skattekiste')}<div class="kort mork"><div class="inne"><div class="kode"><svg viewBox="-150 -134 300 268" role="img" aria-label="Bildet av kodeordet">${tegning(o.bilde)}</svg><div><h2>Finn kodeordet</h2><p class="hint">Lag ordet som passer til bildet</p></div></div>${svarrad()}${brettrad()}<div class="valgrad">${knapp('Hint', 'hint', { foran: 'hint', k: 'svak' })}${knapp('Åpne kista', 'svar', { k: 'svarknapp' })}</div></div></div></div></div>`;
 }
 function skatt() {
   const o = oy(S.oy), r = runde(o), p = r.hint + r.feil, st = p <= 2 ? 3 : p <= 5 ? 2 : 1, for_ = sum();
@@ -215,18 +214,18 @@ const GJOR = {
   oy(i) { i = +i; if (!apen(i)) { Lyd.spill('feil'); beskjed(`Åpne kista på ${OYER[i - 1].navn} først`); return; } const fra = OYER.findIndex((o) => o.id === G.her); if (fra === i) return land(); G.her = OYER[i].id; lagre(); Lyd.spill('brikke'); kart(fra); },
   videre() { const fra = OYER.findIndex((o) => o.id === S.oy); G.her = OYER[fra + 1].id; lagre(); kart(fra); },
   lydbryter() { G.lyd = !G.lyd; Lyd.sett(G.lyd); lagre(); Lyd.spill('brikke'); kart(); },
-  les() { const q = finn(oy(S.oy), S.id); if (!Lyd.les(S.id[0] === 'G' ? q[1] : ordet(q, false).toLowerCase())) beskjed('Denne enheten har ingen norsk stemme'); },
+  les() { if (!Lyd.les(ordet(finn(oy(S.oy), S.id)).toLowerCase())) beskjed('Denne enheten har ingen norsk stemme'); },
   velg(v) { S.valgt = v; Lyd.spill('brikke'); tegnOppgave(); },
   angre() { const p = O.svar.findLastIndex((b, i) => b != null && i >= O.fast); if (p >= 0) taBort(p); },
   hint() {
-    if (S.skjerm === 'kiste' || S.id[0] === 'G') { if (O.fast >= O.fasit.length) return; runde(oy(S.oy)).hint++; lagre(); return bokstavhint(); }
+    if (S.skjerm === 'kiste' || S.id[0] === 'B') { if (O.fast >= O.fasit.length) return; runde(oy(S.oy)).hint++; lagre(); return bokstavhint(); }
     const r = finn(oy(S.oy), S.id)[2], ut = S.valg.find((v) => v !== r && !S.ute.includes(v));
     if (!ut) return;
     runde(oy(S.oy)).hint++; lagre(); S.ute.push(ut); if (S.valgt === ut) S.valgt = null; Lyd.spill('brikke'); tegnOppgave();
   },
   svar() {
     if (S.skjerm === 'kiste') { if (sjekkOrd()) skatt(); return; }
-    if (S.id[0] === 'G') { if (sjekkOrd()) riktig(); return; }
+    if (S.id[0] === 'B') { if (sjekkOrd()) riktig(); return; }
     if (!S.valgt) return beskjed('Velg bokstaver først');
     if (S.valgt === finn(oy(S.oy), S.id)[2]) return riktig();
     S.ute.push(S.valgt); S.valgt = null; tegnOppgave(); feil('Ikke helt. Prøv en gang til!');
@@ -250,7 +249,7 @@ function trykk(b) {
 addEventListener('click', (e) => { if (performance.now() - sist > 700 || e.detail === 0) trykk(e.target.closest(TRYKKBAR)); });
 addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('.oy')) { e.preventDefault(); const [n, a] = e.target.closest('.oy').dataset.gjor.split(':'); return GJOR[n](a); }
-  if (e.ctrlKey || e.metaKey || e.altKey || !(S.skjerm === 'kiste' || S.skjerm === 'oppgave' && !S.klar && S.id[0] === 'G')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || !(S.skjerm === 'kiste' || S.skjerm === 'oppgave' && !S.klar && S.id[0] === 'B')) return;
   if (e.key === 'Backspace') return GJOR.angre();
   const i = O.brett.findIndex((b, j) => b === e.key.toUpperCase() && !O.svar.includes(j)); if (i >= 0) legg(i);
 });
@@ -291,6 +290,6 @@ const tegn = () => ({ kart: () => kart(), oppgave: tegnOppgave, kiste: tegnKiste
 let storrelse = innerWidth + 'x' + innerHeight;
 addEventListener('resize', () => { const n = innerWidth + 'x' + innerHeight; if (n === storrelse) return; storrelse = n; D?.kopi?.remove(); D = null; tegn(); });
 window.speechSynthesis?.getVoices();
-const start = (d) => { if (d?.S?.skjerm) { S = d.S; O = d.O; } tegn(); };
+const start = (d) => { if (d?.S?.skjerm && d.S.id?.[0] !== 'G') { S = d.S; O = d.O; } tegn(); };
 window.claude?.hot?.snapshot?.(() => ({ S, O }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
