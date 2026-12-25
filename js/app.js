@@ -31,14 +31,14 @@ const lastBilde = (id) => {
   return cache.get(id);
 };
 // Et bilde kan ha eget startutsnitt (x og y fra 0 til 1) når motivet ikke er midt i bildet.
-const startUtsnitt = (id) => { const b = bildeInfo(id); return { x: b?.x ?? 0.5, y: b?.y ?? 0.5, z: 1 }; };
+const startUtsnitt = (id) => { const b = bildeInfo(id); return { x: b?.x ?? 0.5, y: b?.y ?? 0.5, z: 1, ...(b?.bred && { bred: true }) }; };
 function utsnitt(im, u) {
-  const A = im.naturalHeight > im.naturalWidth ? 3 / 4 : 4 / 3, sw = Math.min(im.naturalWidth, im.naturalHeight * A) / u.z, sh = sw / A;
+  const A = u.bred ? 16 / 9 : im.naturalHeight > im.naturalWidth ? 3 / 4 : 4 / 3, sw = Math.min(im.naturalWidth, im.naturalHeight * A) / u.z, sh = sw / A;
   return { A, sw, sh, sx: (im.naturalWidth - sw) * u.x, sy: (im.naturalHeight - sh) * u.y };
 }
 function skjaer(im, u, lang = 1600) {
   const q = utsnitt(im, u), c = document.createElement('canvas');
-  c.width = q.A > 1 ? lang : lang * 0.75; c.height = q.A > 1 ? lang * 0.75 : lang;
+  c.width = Math.round(q.A > 1 ? lang : lang * q.A); c.height = Math.round(q.A > 1 ? lang / q.A : lang);
   const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, q.sx, q.sy, q.sw, q.sh, 0, 0, c.width, c.height);
   return c;
 }
@@ -48,7 +48,8 @@ async function malPuslespill(c, { bilde, utsnitt: u = startUtsnitt(bilde), nivaa
   const b = c.clientWidth || 300, dpr = Math.min(2, devicePixelRatio || 1), q = utsnitt(im, u), full = c.dataset.passe === '1';
   const W = Math.round((full && q.A < 1 ? b * 0.5625 : b) * dpr), H = Math.round(W / q.A);
   if (!c.isConnected) return;
-  c.width = full ? Math.round(b * dpr) : W; c.height = full ? Math.round(b * 0.75 * dpr) : H;
+  c.width = full ? Math.round(b * dpr) : W; c.height = full && !u.bred ? Math.round(b * 0.75 * dpr) : H;
+  c.style.objectPosition = u.bred ? `${(bildeInfo(bilde)?.x ?? 0.5) * 100}% 50%` : ''; // små kort viser et 4:3-utsnitt av brede bilder
   const g = c.getContext('2d'); g.translate((c.width - W) / 2, 0);
   if (lagt) { g.fillStyle = '#0A2358'; g.fillRect(0, 0, W, H); if (lagt.length < 6) { g.globalAlpha = 0.28; g.drawImage(im, q.sx, q.sy, q.sw, q.sh, 0, 0, W, H); g.globalAlpha = 1; } }
   const n = NIVAA[nivaa ?? 0], hoy = q.A < 1, k = lagKutt(hoy ? n.r : n.c, hoy ? n.c : n.r, W, H, seed, form), alle = lagt ?? Array.from({ length: k.antall }, (_, i) => i);
@@ -181,7 +182,7 @@ function visOppsett(id, nivaa) {
 }
 async function forhaand() {
   const o = S.oppsett, c = $('#forh'); if (!c) return;
-  try { const im = await lastBilde(o.id), hoy = im.naturalHeight > im.naturalWidth; c.parentElement.classList.toggle('hoy', hoy); } catch { return beskjed('Bildet kunne ikke åpnes', 'Velg et annet bilde.'); }
+  try { const im = await lastBilde(o.id), hoy = im.naturalHeight > im.naturalWidth; c.parentElement.classList.toggle('hoy', hoy); c.parentElement.classList.toggle('bred', !!o.u.bred); } catch { return beskjed('Bildet kunne ikke åpnes', 'Velg et annet bilde.'); }
   malPuslespill(c, { bilde: o.id, utsnitt: o.u, nivaa: o.nivaa, seed: o.nivaa + 3, form: S.utseende.form });
 }
 function tegnOppsett() {
@@ -249,6 +250,7 @@ ${aapnet.map((b) => `<div class="aapnet">${prove(b)}<div><h2>Du låste opp ${esc
 <div class="sum"><p><b>${etter}</b> ${etter === 1 ? 'stjerne' : 'stjerner'} totalt</p><div class="bar"><i style="width:${del}%"></i></div><small>${neste ? `${ant(neste.ved - etter, 'stjerne', 'stjerner')} til ${esc(neste.navn.toLowerCase())}` : 'Alle belønninger er låst opp'}</small></div>
 <div class="knapper"><button class="knapp" data-gjor="${opp ? `oppsett:${spill.bilde}:${spill.nivaa + 1}` : 'lastopp'}">${opp ? `Prøv med ${opp.antall} biter` : 'Last opp et nytt bilde'}${ik('pil')}</button><button class="knapp blaa" data-gjor="hjem">Mine puslespill</button></div></section></main>`);
   malPuslespill($('#ferdigbilde'), spill && { bilde: spill.bilde, utsnitt: spill.utsnitt, nivaa: spill.nivaa, seed: spill.seed, form: spill.form });
+  $('.ramme')?.classList.toggle('bred', !!spill.utsnitt?.bred);
   lastBilde(spill.bilde).then((im) => $('.ramme')?.classList.toggle('hoy', im.naturalHeight > im.naturalWidth), () => {});
   lyd('ferdig'); if (etter > for_) setTimeout(() => lyd('stjerne'), 600); konfetti();
 }

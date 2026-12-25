@@ -1,8 +1,13 @@
 // Bildene som følger med spillet. Legg en ny fil i img/ og en linje her for å legge til flere.
 // foto og kilde er bare for bilder som må krediteres.
 // x og y (0 til 1) flytter startutsnittet når motivet ikke er midt i bildet.
+// bred: true gir et puslespill i 16:9, så hele bildet blir med. Da gjelder x bare de små kortene.
 const BILDER = [
   { id: 'valper', navn: 'Valpehaugen', src: 'img/valper.jpg' },
+  { id: 'nordlys', navn: 'Under nordlyset', src: 'img/nordlys.jpg', bred: true, x: 0.3 },
+  { id: 'savanne', navn: 'Solnedgang på savannen', src: 'img/savanne.jpg', bred: true, x: 0.55 },
+  { id: 'lagune', navn: 'Den tropiske lagunen', src: 'img/lagune.jpg', bred: true, x: 0.15 },
+  { id: 'bekk', navn: 'Eventyr ved bekken', src: 'img/bekk.jpg', bred: true, x: 0.15 },
   { id: 'skater', navn: 'Skater i solnedgang', src: 'img/skater.jpg', x: 0.22 },
   { id: 'jente', navn: 'Jente med kattunge', src: 'img/jente.jpg' },
   { id: 'mandala', navn: 'Juvelmandala', src: 'img/mandala.jpg' },
