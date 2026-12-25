@@ -1,0 +1,17 @@
+{
+  "name": "Theo og Tarzan",
+  "short_name": "Theo og Tarzan",
+  "description": "Pass på kattene Theo og Tarzan. Uten reklame.",
+  "lang": "nb",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#8F90D2",
+  "theme_color": "#8F90D2",
+  "icons": [
+    { "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ikon/ikon-maske-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

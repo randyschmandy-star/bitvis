@@ -1,0 +1,14 @@
+# Theo og Tarzan
+
+Et kjæledyrspill i tamagotchi-stil for iPad og telefon, uten reklame og uten innlogging. Ren HTML, CSS og JavaScript, uten byggesteg.
+
+- `js/tid.js` hvor fort behovene synker, og hva som skjer mens spillet er lukket
+- `js/lager.js` lagring på enheten
+- `js/katt.js` setter kattene sammen av delene i `img/` og beveger dem
+- `js/scene.js` stua, kameraet, himmelen utenfor vinduet og partiklene
+- `js/app.js` knapper, berøring, lek og dialoger
+- `js/lyd.js` lydene, laget i nettleseren
+- `sw.js` gjør at spillet virker uten nett. Nye filer må inn i lista der.
+
+Alt lagres på enheten (localStorage, nøkkelen `theo-og-tarzan`), ikke på tvers av enheter.
+Fonten er Gabarito, se `font/LISENS.txt`.

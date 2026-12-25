@@ -1,0 +1,233 @@
+// Knapper, berøring og alt barnet kan gjøre med kattene
+const $ = (q, r = document) => r.querySelector(q);
+const NAA = () => Date.now();
+let modus = null, sisteTikk = 0, forrige = 0, lagreTid = 0, toastT = 0, chipT = 0, borte = null, klar = false;
+const FORT = [
+  ['mat', 'Mat', 'i-torr'], ['vann', 'Vann', 'i-vann'], ['kos', 'Kos', 'i-kos'], ['lek', 'Lek', 'i-lek'],
+  ['pels', 'Børst', 'i-borst'], ['sovn', 'Sov', 'i-sov'], ['do', 'Kattedo', 'i-do'], ['band', 'Halsbånd', 'i-band'],
+];
+const MATEN = [['torr', 'Tørrfôr', 'tørrfôr'], ['vat', 'Våtfôr', 'våtfôr'], ['laks', 'Laks', 'laks'], ['kylling', 'Kylling', 'kylling']];
+const FARGER = [['roed', 'Rødt', 1], ['blaa', 'Blått', 1], ['gul', 'Gult', 2], ['lilla', 'Lilla', 3], ['rosa', 'Rosa', 4], ['mint', 'Mint', 5]];
+const PYNT = [['bjelle', 'Bjelle', 1], ['sloyfe', 'Sløyfe', 2], ['hjerte', 'Hjerte', 4]];
+const LEKER = [['fjaer', 'Fjær'], ['noste', 'Garnnøste'], ['mus', 'Lekemus']];
+const K = () => S.katter[S.valgt], N = () => KATTER[S.valgt].navn, andre = () => (S.valgt === 'theo' ? 'tarzan' : 'theo');
+const NIVA = [0, 0, 20, 60, 120, 200, 300, 420, 560, 720, 900];
+const ord = (h) => (h < 30 ? 'lav' : h < 60 ? 'middels' : 'bra');
+
+function si(t, ms = 2800) { const e = $('#si'); e.textContent = t; e.hidden = false; toastT = performance.now() + ms; }
+function skriv(t) { S.dagbok.unshift({ t: NAA(), tekst: t }); S.dagbok.length = Math.min(S.dagbok.length, 40); }
+function lagre() { Lager.lagre(); }
+function brukt() { S.aktiv = NAA(); }
+
+// vennskap: nytt nivå gir fest og av og til nytt til halsbåndet
+const nivaSett = {};
+function sjekkNiva() {
+  for (const id of IDER) {
+    const n = niva(S.katter[id]); if (nivaSett[id] === undefined) nivaSett[id] = n; if (n <= nivaSett[id]) continue; nivaSett[id] = n;
+    const nytt = [...FARGER, ...PYNT].filter((f) => f[2] === n).map((f) => f[1].toLowerCase()); const a = Scene.A[id];
+    Scene.dryss('hjerte', a.x, a.y - 300, 16, { br: 220, ho: 160, v: 160, opp: 90, liv: 2 }); Scene.dryss('stjerne', a.x, a.y - 300, 10, { br: 220, ho: 160, v: 200, opp: 80, liv: 1.8 }); Lyd.spill('dag');
+    si(`${KATTER[id].navn} og du er bestevenner på nivå ${n}!` + (nytt.length ? ` Nytt til halsbåndet: ${nytt.join(' og ')}.` : ''), 5200); skriv(`Vennskapet med ${KATTER[id].navn} kom til nivå ${n}.`); lagre(); if (modus === 'band') bar();
+  }
+}
+
+// ---- hendelser fra tiden
+function hendte(id, hva, t, min) {
+  const k = S.katter[id], n = KATTER[id].navn, a = Scene.A[id];
+  if (hva === 'ferdig-spis') { Lyd.spill('bra'); Scene.dryss('hjerte', a.x, a.y - 220, 5, { br: 120 }); if (k.mat > 90) skriv(`${n} spiste seg mett på ${MATEN.find((m) => m[0] === S.matskaal.type)[2]}.`); hjem(id); }
+  if (hva === 'ferdig-drikk') { Scene.dryss('drape', a.x, a.y - 180, 4, { g: 300, liv: 0.8 }); hjem(id); }
+  if (hva === 'ferdig-do') { hjem(id); if (S.sand.length === 4) si('Kattedoen begynner å bli full.'); }
+  if (hva === 'ferdig-sov') { a.gjesp = 1.5; skriv(`${n} våknet etter å ha sovet i ${tidOrd(min)}.`); hjem(id); }
+  if (hva.startsWith('ferdig')) { lagre(); bar(true); }
+}
+const hjem = (id) => { const h = STED.hjem[id]; Scene.gaTil(id, h.x, h.y); };
+function sendTil(id, hva, lagt, fart) {
+  const k = S.katter[id]; k.skal = hva; const m = Scene.maal(id, hva);
+  Scene.gaTil(id, m.x, m.y, () => { if (k.skal !== hva) return; begynn(S, id, hva, NAA(), hendte, lagt); lagre(); bar(true); }, fart || 280);
+}
+function vekk(id) { const k = S.katter[id]; if (k.gjor !== 'sov') return; k.lagt = false; k.gjor = null; Scene.A[id].gjesp = 1.5; hjem(id); }
+function tidOrd(m) { m = Math.round(m); if (m < 1) return 'et lite øyeblikk'; if (m === 1) return 'ett minutt'; if (m < 60) return `${m} minutter`; const t = Math.round(m / 60); if (t < 48) return t === 1 ? 'en time' : `${t} timer`; return `${Math.round(m / 1440)} dager`; }
+
+// ---- det barnet gjør
+const GJOR = {
+  mat() { settModus('mat'); },
+  gimat(type) {
+    const ny = MATEN.find((m) => m[0] === type); S.matskaal = { type, mengde: 100 }; const f = { torr: '#B87840', vat: '#9A5540', laks: '#F58A62', kylling: '#EBC48E' }[type];
+    Scene.dryss('kule', STED.mat.x, STED.mat.y - 300, 26, { br: 80, ho: 120, v: 30, opp: -160, g: 900, liv: 1, k: f, m: STED.mat.y - 84 }); Lyd.spill('knas'); setTimeout(() => Lyd.spill('knas'), 160); settModus(null);
+    const v = K(); if (v.gjor === 'sov') si(`${N()} sover. Maten står klar til ${S.valgt === 'theo' ? 'Theo' : 'Tarzan'} våkner.`);
+    else if (v.mat > 92) si(`${N()} er mett. Maten står klar til senere.`); else { sendTil(S.valgt, 'spis'); si(KATTER[S.valgt].liker === type ? `${ny[1]}! Det er det beste ${N()} vet.` : `${N()} får ${ny[2]}.`); }
+    const b = S.katter[andre()]; if (!b.gjor && !b.skal && b.mat < 70) setTimeout(() => { if (!b.gjor && !b.skal) sendTil(andre(), 'spis'); }, 900); ferdig();
+  },
+  vann() {
+    S.vannskaal = 100; Scene.dryss('drape', STED.vann.x, STED.vann.y - 300, 22, { br: 60, ho: 120, v: 20, opp: -160, g: 900, liv: 1, m: STED.vann.y - 78 }); Lyd.spill('hell'); const v = K();
+    if (v.gjor === 'sov') si(`Skåla er full. ${N()} kan drikke når dagen begynner igjen.`); else if (v.vann > 92) si(`${N()} er ikke tørst nå. Skåla er full til senere.`); else { sendTil(S.valgt, 'drikk'); si('Friskt, kaldt vann!'); }
+    const id = andre(), b = S.katter[id]; if (!b.gjor && !b.skal && b.vann < 70) setTimeout(() => { if (!b.gjor && !b.skal) sendTil(id, 'drikk'); }, 900); ferdig(); bar();
+  },
+  kos() { stopp(); settModus('kos'); },
+  pels() { stopp(); settModus('borst'); },
+  lek() {
+    const v = K(); if (v.sovn < 12) return si(`${N()} er for trøtt til å leke. Legg ${N()} i senga først.`);
+    if (v.gjor === 'sov') { if (v.sovn < 40) return si(`${N()} sover og trenger hvilen sin.`); vekk(S.valgt); }
+    S.katter[S.valgt].skal = null; settModus('lek'); const L = Scene.leke; L.x = klem(Scene.A[S.valgt].x + 150, 200, 1500); L.y = lekeY(700); L.sist = Scene.tid;
+  },
+  sovn() {
+    const v = K(); if (v.gjor === 'sov') { vekk(S.valgt); si(`God morgen, ${N()}!`); Lyd.spill('mjau', KATTER[S.valgt].stemme); }
+    else if (v.sovn > 93 && !erNatt(NAA())) si(`${N()} er lys våken og vil ikke legge seg.`); else { v.gjor = null; sendTil(S.valgt, 'sov', true); si(`Sov godt, ${N()}.`); } ferdig(); bar();
+  },
+  do() { doDialog(); },
+  band() { stopp(); settModus('band'); },
+};
+function stopp() { const v = K(); if (v.gjor !== 'sov') { v.gjor = null; v.skal = null; if (Scene.A[S.valgt].x < 700) hjem(S.valgt); } }
+function ferdig() { brukt(); sjekkNiva(); lagre(); }
+const lekeY = (y) => (Scene.leke.type === 'fjaer' ? klem(y, 300, 850) : klem(y, 800, 935));
+function settModus(m) { if (modus === 'lek' && m !== 'lek') for (const id of IDER) if (!S.katter[id].gjor && !S.katter[id].skal) hjem(id); modus = m; Lyd.purr(false); Scene.kam.fri = null; document.body.dataset.modus = m || ''; bar(); lagre(); }
+function velg(id, stille) { if (S.valgt !== id) { S.valgt = id; if (!stille) Lyd.spill('trykk'); } Scene.kam.fri = null; bar(); chips(); lagre(); }
+
+// ---- knapperaden nederst
+const maler = (v) => `<span class="mal ${ord(v)}"><i style="width:${Math.round(v)}%"></i></span>`;
+const verdi = (b) => (b === 'do' ? doVerdi(S) : b === 'band' ? null : K()[b]);
+const bilde = (n) => `<img src="img/${n}.webp" alt="" draggable="false">`;
+let barNokkel = '';
+function bar(bareTall) {
+  const el = $('#bar'), sov = K().gjor === 'sov';
+  const nokkel = [modus, S.valgt, sov, JSON.stringify(K().band), niva(K()), S.lyd].join();
+  if (bareTall && nokkel === barNokkel) { for (const m of el.querySelectorAll('[data-m]')) { const v = verdi(m.dataset.m); m.firstElementChild.className = 'mal ' + ord(v); m.firstElementChild.firstElementChild.style.width = Math.round(v) + '%'; const b = m.closest('button'); if (b) b.setAttribute('aria-label', `${b.dataset.navn}, ${Math.round(v)} av 100`); } return; }
+  barNokkel = nokkel; let h = '';
+  const tall = (b) => `<span class="mw" data-m="${b}">${maler(verdi(b))}</span>`;
+  if (!modus) h = FORT.map(([b, t, i]) => { const n = b === 'sovn' && sov ? 'Vekk' : t, v = verdi(b); return `<button class="knapp" data-g="${b}" data-navn="${n}" aria-label="${n}${v === null ? '' : `, ${Math.round(v)} av 100`}">${bilde(i)}<b>${n}</b>${v === null ? `<span class="venn">Nivå ${niva(K())}</span>` : tall(b)}</button>`; }).join('');
+  else if (modus === 'mat') h = MATEN.map(([m, t]) => `<button class="knapp stor" data-mat="${m}">${bilde('i-' + m)}<b>${t}</b></button>`).join('') + '<button class="ferdig" data-g="ferdig">Tilbake</button>';
+  else if (modus === 'kos') h = `<p class="hint">Stryk ${N()} med fingeren</p>${tall('kos')}<button class="ferdig" data-g="ferdig">Ferdig</button>`;
+  else if (modus === 'borst') h = `<p class="hint">Dra børsten over pelsen til ${N()}</p>${tall('pels')}<button class="ferdig" data-g="ferdig">Ferdig</button>`;
+  else if (modus === 'lek') h = LEKER.map(([l, t]) => `<button class="knapp leke" data-leke="${l}" aria-pressed="${Scene.leke.type === l}">${bilde(l)}<b>${t}</b></button>`).join('') + `<div class="midt"><p class="hint">Dra leken rundt</p>${tall('lek')}</div><button class="ferdig" data-g="ferdig">Ferdig</button>`;
+  else if (modus === 'band') { const n = niva(K()), b = K().band; h = `<div class="valg">${FARGER.map(([f, t, l]) => `<button class="farge" style="--c:${BAND[f][0]};--d:${BAND[f][1]}" data-farge="${f}" aria-pressed="${b.farge === f}" ${l > n ? 'disabled' : ''} aria-label="${t}${l > n ? `, kommer på nivå ${l}` : ''}">${l > n ? `<small>Nivå ${l}</small>` : ''}</button>`).join('')}</div><div class="valg">${PYNT.map(([p, t, l]) => `<button class="pynt" data-pynt="${p}" aria-pressed="${b.pynt === p}" ${l > n ? 'disabled' : ''}>${t}${l > n ? `<small>Nivå ${l}</small>` : ''}</button>`).join('')}</div><button class="ferdig" data-g="ferdig">Ferdig</button>`; }
+  el.innerHTML = h; el.className = 'm-' + (modus || 'alt');
+}
+
+// ---- katteportrettene øverst
+const TILSTAND = { mat: 'Sulten', vann: 'Tørst', kos: 'Vil ha kos', lek: 'Vil leke', pels: 'Bustete', sovn: 'Trøtt', do: 'Doen er full' };
+function tilstand(id) { const k = S.katter[id]; if (k.gjor === 'sov') return 'Sover'; if (k.gjor === 'spis') return 'Spiser'; if (k.gjor === 'drikk') return 'Drikker'; if (k.gjor === 'do') return 'På do'; let b = null, v = 45; for (const q of BEHOV) if (k[q] < v) { v = k[q]; b = q; } if (!b && S.sand.length >= 5) b = 'do'; return b ? TILSTAND[b] : 'Har det fint'; }
+function chips() {
+  const w = $('#katter');
+  if (!w.children.length) w.innerHTML = IDER.map((id) => `<button class="chip" data-katt="${id}"><canvas width="144" height="144"></canvas><span><b>${KATTER[id].navn}</b><em></em></span></button>`).join('');
+  for (const id of IDER) {
+    const e = $(`[data-katt="${id}"]`, w), k = S.katter[id], h = humor(S, id), t = tilstand(id), sov = k.gjor === 'sov'; e.setAttribute('aria-pressed', S.valgt === id); $('em', e).textContent = t; e.setAttribute('aria-label', `${KATTER[id].navn}: ${t}`); e.style.setProperty('--h', Math.round(h * 3.6) + 'deg'); e.dataset.h = ord(h + 8);
+    const c = $('canvas', e), x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 144, 144); x.save(); x.translate(72, 100); x.scale(0.225, 0.225); hode(x, id, { ...NOYTRAL, apen: sov ? 0 : k.sovn < 30 ? 0.55 : 1, trist: h < 32, vat: h < 32, pupill: 0.6, rufs: k.pels < 40 ? 0.7 : 0 }); x.restore();
+  }
+}
+
+// ---- dialoger
+function dialog(html, kl = '') { const d = $('#dlg'); d.innerHTML = `<div class="kort ${kl}" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; d.hidden = false; $('.kort', d).focus({ preventScroll: true }); }
+function lukk() { $('#dlg').hidden = true; $('#dlg').innerHTML = ''; lagre(); }
+function doDialog() {
+  brukt(); if (S.sand.length === 0) return si('Kattedoen er helt ren.');
+  dialog(`<h2>Rens kattedoen</h2><p>Trykk på klumpene, så tar spaden dem.</p><div class="sand">${S.sand.map((k, i) => `<button class="klump" data-klump="${i}" style="left:${k.x}%;top:${k.y}%" aria-label="Klump">${bilde('klump')}</button>`).join('')}<img class="spade" src="img/spade.webp" alt=""></div><button class="ferdig" data-g="lukk">Lukk</button>`, 'bred');
+}
+function ta(b) {
+  if (b.classList.contains('vekk')) return; const sp = $('.spade'); sp.style.left = b.style.left; sp.style.top = b.style.top; sp.classList.remove('graver'); void sp.offsetWidth; sp.classList.add('graver'); b.classList.add('vekk'); Lyd.spill('skrap');
+  S.sand.pop(); for (const id of IDER) S.katter[id].venn += 1.2; lagre();
+  if (S.sand.length === 0) setTimeout(() => { lukk(); si('Kattedoen er ren og fin!'); Lyd.spill('bra'); for (const id of IDER) Scene.dryss('stjerne', STED.do.x, STED.do.y - 120, 6, { br: 220 }); ferdig(); bar(); }, 650);
+}
+function dagbok() {
+  const dager = Math.floor((NAA() - S.start) / 86400000) + 1, f = new Intl.DateTimeFormat('nb-NO', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  dialog(`<h2>Katteboka</h2><div class="venner">${IDER.map((id) => { const k = S.katter[id], n = niva(k), a = NIVA[n], b = NIVA[n + 1]; return `<section><h3>${KATTER[id].navn}</h3><p>Vennskap, nivå ${n}</p><span class="mal bra"><i style="width:${b ? Math.round((k.venn - a) / (b - a) * 100) : 100}%"></i></span><p>Liker ${KATTER[id].liker} best</p></section>`; }).join('')}</div><p>Dere har bodd sammen i ${dager === 1 ? 'én dag' : dager + ' dager'}.</p><ul class="logg">${S.dagbok.slice(0, 14).map((d) => `<li><time>${f.format(d.t)}</time>${d.tekst}</li>`).join('')}</ul><button class="ferdig" data-g="lukk">Lukk</button>`, 'bred');
+}
+function velkommen() { dialog(`<div class="par"></div><h2>Theo og Tarzan har flyttet inn!</h2><p>De trenger mat, vann, kos, lek og søvn hver dag. Tiden går for dem også når spillet er lukket, så kom innom og se hvordan de har det.</p><button class="ferdig" data-g="hei">Hei, katter!</button>`); par(); }
+function tilbake(r) {
+  const liste = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' og ' + a.at(-1));
+  const l = IDER.map((id) => { const q = r[id], d = []; if (q.sov > 20) d.push(`sov i ${tidOrd(q.sov)}`); if (q.spis) d.push(q.spis === 1 ? 'spiste ett måltid' : `spiste ${q.spis} måltider`); if (q.drikk) d.push('drakk vann'); if (q.do) d.push('var på do'); return `<p><b>${KATTER[id].navn}</b> ${d.length ? liste(d) : 'ventet på deg'}.</p>`; });
+  const m = new Set(); for (const id of IDER) for (const b of BEHOV) if (S.katter[id][b] < 45) m.add({ mat: 'mat', vann: 'vann', kos: 'kos', lek: 'lek', pels: 'børsting', sovn: 'søvn' }[b]); if (S.sand.length >= 4) m.add('ren do');
+  const tomme = [S.matskaal.mengde < 2 && 'matskåla', S.vannskaal < 2 && 'vannskåla'].filter(Boolean);
+  dialog(`<div class="par"></div><h2>Hei igjen!</h2><p>Du var borte i ${tidOrd(r.min)}.</p>${l.join('')}${tomme.length ? `<p>${liste(tomme).replace(/^m|^v/, (c) => c.toUpperCase())} er ${tomme.length > 1 ? 'tomme' : 'tom'}.</p>` : ''}<p>${m.size ? `Nå trenger de ${liste([...m])}.` : 'De har det fint.'}</p><button class="ferdig" data-g="hei">Hei, katter!</button>`); par();
+  skriv(`Du kom tilbake etter ${tidOrd(r.min)}.`);
+}
+function par() { const c = document.createElement('canvas'); c.width = 640; c.height = 330; $('.par').append(c); const x = c.getContext('2d'); IDER.forEach((id, i) => { const k = S.katter[id], h = humor(S, id); x.save(); x.translate(180 + i * 280, 262); x.scale(0.56, 0.56); hode(x, id, { ...NOYTRAL, hr: i ? 0.06 : -0.06, apen: 1, trist: h < 32, vat: h < 32, pupill: 0.85, rufs: k.pels < 40 ? 0.7 : 0 }); x.restore(); }); }
+
+// ---- trykk
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || !klar) return; const d = b.dataset; brukt();
+  if (d.katt) return velg(d.katt); if (d.klump) return ta(b); if (d.mat) return GJOR.gimat(d.mat);
+  if (d.leke) { Scene.leke.type = d.leke; Scene.leke.y = lekeY(Scene.leke.y); barNokkel = ''; Lyd.spill('plopp'); return bar(); }
+  if (d.farge || d.pynt) { K().band = { ...K().band, ...(d.farge ? { farge: d.farge } : { pynt: d.pynt }) }; Lyd.spill(d.pynt === 'bjelle' ? 'klokke' : 'plopp'); lagre(); return bar(); }
+  if (d.g === 'ferdig') { Lyd.spill('trykk'); return settModus(null); } if (d.g === 'lukk') return lukk();
+  if (d.g === 'hei') { S.sett = true; lukk(); Lyd.spill('mjau', 1); for (const id of IDER) if (!S.katter[id].gjor) Scene.A[id].mjau = 0.7; return; }
+  if (d.g === 'dagbok') return dagbok(); if (d.g === 'lyd') { S.lyd = !S.lyd; if (!S.lyd) Lyd.purr(false); lydKnapp(); lagre(); return Lyd.spill('trykk'); }
+  if (GJOR[d.g]) { Lyd.spill('trykk'); GJOR[d.g](); }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#dlg').hidden) { if ($('[data-g=hei]')) $('[data-g=hei]').click(); else lukk(); } else if (modus) settModus(null); } });
+function lydKnapp() { const b = $('[data-g=lyd]'); b.setAttribute('aria-label', S.lyd ? 'Slå av lyden' : 'Slå på lyden'); b.classList.toggle('av', !S.lyd); }
+
+const lerret = $('#lerret'); let grep = null;
+lerret.addEventListener('pointerdown', (e) => {
+  if (!klar) return; brukt(); Lyd.start(); try { lerret.setPointerCapture(e.pointerId); } catch { /* greit */ } const p = Scene.tilRom(e.clientX, e.clientY), P = Scene.peker; Object.assign(P, p, { nede: true, sist: Scene.tid });
+  if (modus === 'lek') { grep = { t: 'lek' }; dra(p); return; }
+  const o = !modus && Scene.traffBoble(p); if (o) { const b = Scene.onske(o); velg(o, true); grep = null; Lyd.spill('trykk'); GJOR[b](); return; }
+  const id = Scene.traff(p); grep = id ? { t: 'katt', id, x: p.x, y: p.y, l: 0 } : { t: 'rom', sx: e.clientX, fra: Scene.kam.x };
+});
+lerret.addEventListener('pointermove', (e) => {
+  const p = Scene.tilRom(e.clientX, e.clientY), P = Scene.peker, l = Math.hypot(p.x - P.x, p.y - P.y); Object.assign(P, p, { sist: Scene.tid }); if (!grep || !klar) return;
+  if (grep.t === 'lek') return dra(p);
+  if (grep.t === 'rom') { if (!modus) Scene.kam.fri = grep.fra - (e.clientX - grep.sx) / Scene.s; return; }
+  const id = Scene.traff(p); if (!id || (modus && id !== S.valgt)) return; const k = S.katter[id], a = Scene.A[id]; grep.l += l; if (a.gar || k.gjor === 'spis' || k.gjor === 'drikk' || k.gjor === 'do') return;
+  const d = Math.min(l, 60); grep.teller = (grep.teller || 0) + d;
+  if (modus === 'borst') { if (k.pels < 100) k.venn += d * 0.0028; k.pels = klem(k.pels + d * 0.012); if (grep.teller > 90) { grep.teller = 0; Lyd.spill('borst'); a.kj = Math.max(a.kj, 0.7); Scene.dryss('tuft', p.x, p.y, k.pels < 98 ? 2 : 1, { k: id === 'theo' ? (Math.random() < 0.4 ? '#fff' : '#3B3742') : Math.random() < 0.4 ? '#fff' : '#D9A271', g: 90, opp: 20, liv: 1.8, br: 30 }); if (k.pels >= 100 && !grep.blank) { grep.blank = 1; Scene.dryss('stjerne', a.x, a.y - 220, 10, { br: 220, ho: 260, liv: 1.6 }); Lyd.spill('bra'); si(`${KATTER[id].navn} skinner!`); } } }
+  else if (grep.l > 24) { if (k.kos < 100) k.venn += d * 0.0028; k.kos = klem(k.kos + d * 0.011); a.kj = 1.4; a.mal = k.skal ? a.mal : null; Lyd.purr(true); if (grep.teller > 210) { grep.teller = 0; Scene.dryss('hjerte', a.x + (Math.random() < 0.5 ? -1 : 1) * 120, a.y - (S.katter[id].gjor === 'sov' ? 120 : 330), 1, { br: 50, opp: 70, liv: 1.7, k: Math.random() < 0.5 ? '#F0568F' : '#FF8DB8' }); } }
+});
+const slipp = () => { const P = Scene.peker; P.nede = false; if (grep?.t === 'katt') { if (grep.l < 16 && !modus) { const id = grep.id, a = Scene.A[id]; velg(id, true); if (S.katter[id].gjor !== 'sov') { a.mjau = 0.7; Lyd.spill('mjau', KATTER[id].stemme * (0.95 + Math.random() * 0.12)); } else Scene.dryss('hjerte', a.x, a.y - 150, 2); } else ferdig(); } grep = null; Lyd.purr(false); };
+lerret.addEventListener('pointerup', slipp); lerret.addEventListener('pointercancel', slipp);
+function dra(p) { const L = Scene.leke; L.mx = klem(p.x, 130, 1570); L.my = lekeY(p.y); L.sist = Scene.tid; }
+
+// ---- lek: begge kattene jakter
+function jakt(dt) {
+  const L = Scene.leke; if (Scene.tid - L.sist > 2.2) { const t = Scene.tid; L.mx = klem(Scene.A[S.valgt].x + Math.sin(t * 1.4) * 150, 150, 1550); L.my = lekeY(690 + Math.sin(t * 2.3) * 90); }
+  const nx = L.x + ((L.mx ?? L.x) - L.x) * (1 - Math.exp(-dt * 11)), ny2 = L.y + ((L.my ?? L.y) - L.y) * (1 - Math.exp(-dt * 11)); L.vx = (nx - L.x) / Math.max(dt, 0.001); L.vy = (ny2 - L.y) / Math.max(dt, 0.001); L.x = nx; L.y = ny2;
+  for (const id of IDER) {
+    const k = S.katter[id], a = Scene.A[id]; if (k.gjor || k.skal || (id !== S.valgt && k.sovn < 25) || a.sprett >= 0) continue;
+    const v = id === S.valgt ? 0 : id === 'theo' ? 190 : -190, dx = L.x + v - a.x, gulv = L.type === 'fjaer' ? 895 : klem(L.y + 6, 830, 930);
+    if (a.ro <= 0 && Math.abs(L.x - a.x) < 260 && Math.abs(L.x - a.x) > 30) {
+      a.dir = Math.sign(L.x - a.x); a.mal = null; a.sprett = 0; a.hoyt = klem((a.y - L.y) / 330, 0.15, 1); a.y = Math.max(a.y, 860); Lyd.spill('sprett'); const m = id === S.valgt ? 6 : 3.5; if (k.lek < 100) k.venn += m * 0.12; k.lek = klem(k.lek + m); k.sovn = klem(k.sovn - 0.5, GULV); a.ro = 1;
+      setTimeout(() => { if (modus === 'lek') { Scene.dryss('stjerne', Scene.leke.x, Scene.leke.y, 3, { br: 80, liv: 0.8 }); L.my = lekeY(L.y - 60); } }, 330); bar(true); sjekkNiva();
+      if (k.sovn < 12 && id === S.valgt) { si(`${KATTER[id].navn} er sliten etter all leken.`); setTimeout(() => modus === 'lek' && settModus(null), 900); }
+    } else if (Math.abs(dx) > 170) Scene.gaTil(id, klem(L.x + v - Math.sign(dx) * 120, 120, 1580), gulv, null, 430); else if (!a.mal && a.ro > 0.2 && a.vask <= 0) { a.vask = 0; }
+  }
+}
+
+// ---- løkka
+function maalKamera() {
+  const a = Scene.A[S.valgt], sov = S.katter[S.valgt].gjor === 'sov', smal = Scene.bredde < 900;
+  if (modus === 'kos' || modus === 'borst') return { x: a.x, y: a.y - (sov ? 90 : 215), z: smal ? 1.25 : 1.6 };
+  if (modus === 'band') return { x: a.x, y: a.y - (sov ? 90 : 215), z: smal ? 1.4 : 1.9 };
+  if (modus === 'mat') return { x: smal ? STED.mat.x + 40 : 700, y: 1000, z: smal ? 1 : 1.15 };
+  if (modus === 'lek') return { x: smal ? (a.x * 0.6 + Scene.leke.x * 0.4) : 850, y: 1000, z: 1 };
+  if (Scene.kam.fri !== null) return { x: Scene.kam.fri, y: 1000, z: 1 };
+  return { x: a.x, y: 1000, z: 1 };
+}
+function tikk() {
+  const naa = NAA(), gap = naa - S.sist;
+  if (gap > 20000 || gap < 0) { const r = taIgjen(S, naa); Scene.plasser(); bar(); chips(); if (r.min > 30 && S.sett) { if (modus) settModus(null); if ($('#dlg').hidden || $('[data-g=hei]')) tilbake(r); } lagre(); return; }
+  for (const id of IDER) { const k = S.katter[id], a = Scene.A[id]; if (k.gjor || k.skal || a.sprett >= 0 || (modus && modus !== 'mat' && (id === S.valgt || modus === 'lek'))) continue; const v = vil(S, id, naa); if (v) sendTil(id, v, false, 200); }
+  steg(S, naa, gap / 60000, hendte); S.sist = naa; sjekkNiva(); bar(true);
+}
+function lokke(t) {
+  requestAnimationFrame(lokke); const dt = Math.min((t - forrige) / 1000, 0.05); forrige = t; if (!klar || document.hidden) return;
+  if (t - sisteTikk > 250) { sisteTikk = t; tikk(); } if (t - lagreTid > 4000) { lagreTid = t; lagre(); } if (t - chipT > 900) { chipT = t; chips(); }
+  if (modus === 'lek') jakt(dt); if (toastT && t > toastT) { $('#si').hidden = true; toastT = 0; }
+  Scene.tegn(dt, modus, maalKamera(), modus === 'borst' ? 'borst' : null);
+}
+function maaling() { const h = $('#bar').getBoundingClientRect().height; Scene.storrelse(innerHeight - h + 22); }
+addEventListener('resize', () => klar && maaling());
+addEventListener('pagehide', () => klar && lagre()); document.addEventListener('visibilitychange', () => { if (!klar) return; if (document.hidden) { lagre(); Lyd.purr(false); Lyd.stille(); } else { tikk(); } });
+// Er spillet åpent i to faner, gjelder den som ble brukt sist
+addEventListener('storage', (e) => { if (e.key !== NOKKEL || !e.newValue || !document.hidden) return; try { const d = JSON.parse(e.newValue); if (Lager.gyldig(d) && d.sist > S.sist) { S = d; Scene.plasser(); bar(); chips(); } } catch { /* behold vår egen */ } });
+for (const h of ['gesturestart', 'contextmenu', 'dragstart']) document.addEventListener(h, (e) => e.preventDefault());
+
+(async () => {
+  S = Lager.hent(NAA()); navigator.storage?.persist?.().catch(() => {});
+  const navn = [...IDER.flatMap((k) => DELER.map((d) => `${k}-${d}`)), 'skaalB1', 'skaalF1', 'skaalB2', 'skaalF2', 'mat-torr', 'mat-vat', 'mat-laks', 'mat-kylling', 'vann', 'sengB1', 'sengF1', 'sengB2', 'sengF2', 'do', 'klump', 'borste', 'fjaer', 'noste', 'mus', 'spade', ...FORT.map((f) => f[2]), 'i-vat', 'i-laks', 'i-kylling'];
+  let n = 0; const rom = $('#rom');
+  try { await Promise.all([...navn.map((b) => lastBilde(b).then(() => { $('#last i').style.width = Math.round(++n / (navn.length + 1) * 100) + '%'; })), rom.decode ? rom.decode().catch(() => new Promise((ok, nei) => { if (rom.complete && rom.naturalWidth) ok(); else { rom.onload = ok; rom.onerror = nei; } })) : null, document.fonts?.load('800 20px Gabarito').catch(() => {})]); }
+  catch { $('#last p').textContent = 'Fikk ikke hentet alle bildene. Sjekk nettet og åpne siden på nytt.'; return; }
+  for (const k in UTSEENDE) IRIS[k] = lagIris(UTSEENDE[k].iris);
+  Scene.start(lerret, $('#himmel'), rom); const r = taIgjen(S, NAA()); Scene.plasser(); bar(); chips(); lydKnapp(); maaling(); Scene.kam.x = Scene.A[S.valgt].x;
+  klar = true; document.body.classList.add('klar'); if (!S.sett) velkommen(); else if (r.min > 30) tilbake(r); lagre(); if (Lager.feil) si('Nettleseren lar ikke spillet lagre. Slå av privat modus, så husker kattene deg.', 7000);
+  for (const id of IDER) { const k = S.katter[id]; if (k.skal && !k.gjor) sendTil(id, k.skal); } requestAnimationFrame(lokke);
+})();
+if ('serviceWorker' in navigator && /^http/.test(location.protocol) && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
