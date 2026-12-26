@@ -31,12 +31,27 @@ function sjekkNiva() {
 }
 
 // ---- hendelser fra tiden
+// ---- runden: når et stell er over, kommer neste ønske
+const innsats = { theo: {}, tarzan: {} }; // hvor mye katten har fått av hvert stell siden sist
+const NOK = { lek: 18, kos: 12, pels: 24 };
+const EFFEKT = { lek: (n) => `${n} ble tørst og rufsete av all leken.`, pels: (n) => `${n} er fin i pelsen og vil gjerne ha kos.`, kos: (n) => `All kosen gjorde ${n} sulten.`, mat: (n) => `${n} ble tørst av maten.`, vann: () => '' };
+function ferdigMed(ider, b) {
+  const L = ider.map((id) => [id, utfort(S, id, b)]), n = ider.map((id) => KATTER[id].navn), trott = L.filter((q) => q[1]).map((q) => q[0]);
+  const t = ider.length > 1 && b === 'lek' ? `${n.join(' og ')} ble tørste og rufsete av all leken.` : EFFEKT[b](n[0]); if (t) si(t, 3600);
+  for (const id of trott) { const a = Scene.A[id]; a.gjesp = 1.5; Scene.dryss('hjerte', a.x, a.y - 300, 16, { br: 230, ho: 160, v: 140, opp: 90, liv: 2 }); Scene.dryss('stjerne', a.x, a.y - 300, 8, { br: 230, ho: 160, v: 160, opp: 80, liv: 1.7 }); Lyd.spill('dag'); si(`${KATTER[id].navn} har fått alt og er god og trøtt. Nå er det tid for en hvil.`, 5000); }
+  lagre(); bar(true); chips();
+}
+// kos, lek og børsting er over når fingeren er løftet og knapperaden er tilbake
+function sjekkInnsats() {
+  if (modus || Scene.peker.nede) return;
+  for (const b of ['lek', 'pels', 'kos']) { const F = IDER.filter((id) => innsats[id][b] >= NOK[b]); if (F.length) { for (const id of F) innsats[id][b] = 0; return ferdigMed(F, b); } }
+}
 function hendte(id, hva, t, min) {
   const k = S.katter[id], n = KATTER[id].navn, a = Scene.A[id];
-  if (hva === 'ferdig-spis') { Lyd.spill('bra'); Scene.dryss('hjerte', a.x, a.y - 220, 5, { br: 120 }); skriv(`${n} har spist opp maten.`); etterpaa(a); }
-  if (hva === 'ferdig-drikk') { Scene.dryss('drape', a.x, a.y - 180, 4, { g: 300, liv: 0.8 }); etterpaa(a); }
+  if (hva === 'ferdig-spis') { Lyd.spill('bra'); Scene.dryss('hjerte', a.x, a.y - 220, 5, { br: 120 }); skriv(`${n} har spist opp maten.`); etterpaa(a); ferdigMed([id], 'mat'); }
+  if (hva === 'ferdig-drikk') { Scene.dryss('drape', a.x, a.y - 180, 4, { g: 300, liv: 0.8 }); etterpaa(a); ferdigMed([id], 'vann'); }
   if (hva === 'ferdig-do') { hjem(id); if (S.sand.length === 4) si('Kattedoen begynner å bli full.'); }
-  if (hva === 'ferdig-sov') { a.gjesp = 1.5; skriv(`${n} våknet etter å ha sovet i ${tidOrd(min)}.`); hjem(id); }
+  if (hva === 'ferdig-sov') { a.gjesp = 1.5; skriv(`${n} våknet etter å ha sovet i ${tidOrd(min)}.`); hjem(id); if (!erNatt(t)) si(`${n} er uthvilt og klar for lek.`, 3600); }
   if (hva.startsWith('ferdig')) { lagre(); bar(true); }
 }
 // etter maten vasker katten seg i ansiktet før den går
@@ -178,12 +193,12 @@ lerret.addEventListener('pointermove', (e) => {
   const d = Math.min(l, 60); grep.teller = (grep.teller || 0) + d;
   if (modus === 'borst') {
     const b = Scene.borst(id, p, dx, dy), for_ = k.pels, B = Scene.borsten; a.kj = Math.max(a.kj, 0.75); Lyd.purr(true);
-    const igjen = Pels.maal(id) / Math.max(B.bust, 0.01), glatt = igjen < 0.08; k.pels = klem(Math.max(k.pels, B.fra + (100 - B.fra) * (glatt ? 1 : 1 - igjen))); k.venn += (k.pels - for_) * 0.2;
+    const igjen = Pels.maal(id) / Math.max(B.bust, 0.01), glatt = igjen < 0.08; k.pels = klem(Math.max(k.pels, B.fra + (100 - B.fra) * (glatt ? 1 : 1 - igjen))); k.venn += (k.pels - for_) * 0.2; if (B.bust > 0) innsats[id].pels = Math.max(innsats[id].pels || 0, 60 * (1 - igjen));
     if (b > 0.35 && (grep.dott = (grep.dott || 0) + d) > 45) { grep.dott = 0; Scene.dryss('tuft', p.x, p.y, 2, { k: id, g: 110, opp: 50, liv: 1.7, br: 40, v: 110, s: 0.95 }); }
     if (glatt && B.bust > 0) { B.bust = 0; Pels.sett(id, 0); Scene.dryss('stjerne', a.x, a.y - 220, 14, { br: 230, ho: 320, liv: 1.6 }); Lyd.spill('bra'); si(`${KATTER[id].navn} skinner!`); }
     if (grep.teller > 90) { grep.teller = 0; Lyd.spill('borst'); }
   }
-  else if (grep.l > 24) { if (k.gjor !== 'sov') Scene.kjenn(id, p, dx, dy); if (k.kos < 100) k.venn += d * 0.0028; k.kos = klem(k.kos + d * 0.011); a.kj = 1.4; a.mal = k.skal ? a.mal : null; Lyd.purr(true); if (grep.teller > 210) { grep.teller = 0; Scene.dryss('hjerte', a.x + (Math.random() < 0.5 ? -1 : 1) * 120, a.y - (S.katter[id].gjor === 'sov' ? 120 : 330), 1, { br: 50, opp: 70, liv: 1.7, k: Math.random() < 0.5 ? '#F0568F' : '#FF8DB8' }); } }
+  else if (grep.l > 24) { if (k.gjor !== 'sov') Scene.kjenn(id, p, dx, dy); if (k.kos < 100) k.venn += d * 0.0028; k.kos = klem(k.kos + d * 0.011); innsats[id].kos = (innsats[id].kos || 0) + d * 0.011; a.kj = 1.4; a.mal = k.skal ? a.mal : null; Lyd.purr(true); if (grep.teller > 210) { grep.teller = 0; Scene.dryss('hjerte', a.x + (Math.random() < 0.5 ? -1 : 1) * 120, a.y - (S.katter[id].gjor === 'sov' ? 120 : 330), 1, { br: 50, opp: 70, liv: 1.7, k: Math.random() < 0.5 ? '#F0568F' : '#FF8DB8' }); } }
 });
 const slipp = () => { const P = Scene.peker; P.nede = false; if (grep?.t === 'katt') { if (grep.l < 16 && !modus) { const id = grep.id, a = Scene.A[id]; velg(id, true); if (S.katter[id].gjor !== 'sov') { a.mjau = 0.7; Lyd.spill('mjau', KATTER[id].stemme * (sorg(S, id) > 0.4 ? 0.82 : 1) * (0.95 + Math.random() * 0.12)); } else Scene.dryss('hjerte', a.x, a.y - 150, 2); } else ferdig(); } grep = null; Lyd.purr(false); };
 lerret.addEventListener('pointerup', slipp); lerret.addEventListener('pointercancel', slipp);
@@ -197,7 +212,7 @@ function jakt(dt) {
     const k = S.katter[id], a = Scene.A[id]; if (k.gjor || k.skal || (id !== S.valgt && k.sovn < 25) || a.sprett >= 0) continue;
     const v = id === S.valgt ? 0 : id === 'theo' ? 190 : -190, dx = L.x + v - a.x, gulv = L.type === 'fjaer' ? 895 : klem(L.y + 6, 830, 930);
     if (a.ro <= 0 && Math.abs(L.x - a.x) < 260 && Math.abs(L.x - a.x) > 30) {
-      a.dir = Math.sign(L.x - a.x); a.mal = null; a.sprett = 0; a.hoyt = klem((a.y - L.y) / 330, 0.15, 1); a.y = Math.max(a.y, 860); Lyd.spill('sprett'); const m = id === S.valgt ? 6 : 3.5; if (k.lek < 100) k.venn += m * 0.12; k.lek = klem(k.lek + m); k.sovn = klem(k.sovn - 0.5, GULV); a.ro = 1;
+      a.dir = Math.sign(L.x - a.x); a.mal = null; a.sprett = 0; a.hoyt = klem((a.y - L.y) / 330, 0.15, 1); a.y = Math.max(a.y, 860); Lyd.spill('sprett'); const m = id === S.valgt ? 6 : 3.5; if (k.lek < 100) k.venn += m * 0.12; k.lek = klem(k.lek + m); innsats[id].lek = (innsats[id].lek || 0) + m; k.sovn = klem(k.sovn - 0.5, GULV); a.ro = 1;
       setTimeout(() => { if (modus === 'lek') { Scene.dryss('stjerne', Scene.leke.x, Scene.leke.y, 3, { br: 80, liv: 0.8 }); L.my = lekeY(L.y - 60); } }, 330); bar(true); sjekkNiva();
       if (k.sovn < 12 && id === S.valgt) { si(`${KATTER[id].navn} er sliten etter all leken.`); setTimeout(() => modus === 'lek' && settModus(null), 900); }
     } else if (Math.abs(dx) > 170) Scene.gaTil(id, klem(L.x + v - Math.sign(dx) * 120, 120, 1580), gulv, null, 430); else if (!a.mal && a.ro > 0.2 && a.vask <= 0) { a.vask = 0; }
@@ -227,7 +242,7 @@ function tikk() {
   if (gap > 20000 || gap < 0) { const r = taIgjen(S, naa); Scene.plasser(); bar(); chips(); if (r.min > 30 && S.sett) { if (modus) settModus(null); if ($('#dlg').hidden || $('[data-g=hei]')) tilbake(r); } lagre(); return; }
   for (const id of IDER) { const k = S.katter[id], a = Scene.A[id]; if (k.gjor || k.skal || a.sprett >= 0 || (modus && (id === S.valgt || modus === 'lek'))) continue; const v = vil(S, id, naa); if (ved(v)) { if (naa > ledig) server(id, v); } else if (v) sendTil(id, v, false, 200); }
   for (const mat of [true, false]) if (!IDER.some((id) => [S.katter[id].gjor, S.katter[id].skal].includes(mat ? 'spis' : 'drikk'))) iSkaal(S, mat, 0); // rester blir ikke stående
-  steg(S, naa, gap / 60000, hendte); S.sist = naa; sjekkNiva(); glede(); bar(true);
+  steg(S, naa, gap / 60000, hendte, true, naa - S.aktiv < 180000 ? AAPENT : 1); S.sist = naa; sjekkInnsats(); sjekkNiva(); glede(); bar(true);
 }
 let hvil = 0, hopp = 0, spart = 0;
 function visFilm() {

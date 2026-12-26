@@ -62,11 +62,11 @@ const Lyd = (() => {
     a.gain.setValueAtTime(v, n); a.gain.linearRampToValueAtTime(0.0001, n + lengde); s.connect(q).connect(a).connect(ut); s.start(n);
   };
   const mjau = (h) => {
-    const n = c.currentTime, o = c.createOscillator(), q = c.createBiquadFilter(), a = c.createGain(), f = 520 * h;
-    o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.8, n); o.frequency.linearRampToValueAtTime(f * 1.35, n + 0.13); o.frequency.linearRampToValueAtTime(f * 0.75, n + 0.45);
-    q.type = 'bandpass'; q.Q.value = 3.5; q.frequency.setValueAtTime(700, n); q.frequency.linearRampToValueAtTime(1900, n + 0.16); q.frequency.linearRampToValueAtTime(650, n + 0.45);
-    a.gain.setValueAtTime(0.0001, n); a.gain.linearRampToValueAtTime(0.35, n + 0.06); a.gain.linearRampToValueAtTime(0.22, n + 0.28); a.gain.linearRampToValueAtTime(0.0001, n + 0.48);
-    o.connect(q).connect(a).connect(ut); o.start(n); o.stop(n + 0.5);
+    const n = c.currentTime, o = c.createOscillator(), q = c.createBiquadFilter(), a = c.createGain(), f = 520 * h, l = (0.85 + Math.random() * 0.4) / Math.sqrt(h); // l er hvor langtrukkent det er
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.8, n); o.frequency.linearRampToValueAtTime(f * 1.35, n + 0.13 * l); o.frequency.linearRampToValueAtTime(f * 0.75, n + 0.45 * l);
+    q.type = 'bandpass'; q.Q.value = 3.5; q.frequency.setValueAtTime(700, n); q.frequency.linearRampToValueAtTime(1900, n + 0.16 * l); q.frequency.linearRampToValueAtTime(650, n + 0.45 * l);
+    a.gain.setValueAtTime(0.0001, n); a.gain.linearRampToValueAtTime(0.35, n + 0.06 * l); a.gain.linearRampToValueAtTime(0.22, n + 0.28 * l); a.gain.linearRampToValueAtTime(0.0001, n + 0.48 * l);
+    o.connect(q).connect(a).connect(ut); o.start(n); o.stop(n + 0.5 * l);
   };
   // Maling: mørk sus som pulserer, så lenge katten koses med
   let mal = null;

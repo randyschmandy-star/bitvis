@@ -7,6 +7,8 @@ const IDER = ['theo', 'tarzan'];
 const BEHOV = ['mat', 'vann', 'kos', 'lek', 'pels', 'sovn'];
 const PER_TIME = { mat: 14, vann: 16, kos: 12, lek: 12, pels: 5, sovn: 6 }; // så mye går ned per time når de er våkne
 const I_SOVNE = 0.12; // så mye av farten behovene har når kattene sover, så en natt ikke gjør dem ulykkelige
+const AAPENT = 8; // mens noen er inne i spillet, går alt så mange ganger fortere
+const HVIL = 60; // så mye uthvilt per minutt blir en katt som sover mens spillet er åpent
 const MAALTID = 7000; // så lenge varer et måltid når det ikke vises film av det (ms)
 const GULV = 4, MAKS_BORTE = 30 * 24 * 60; // minutter
 const klem = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
@@ -29,6 +31,17 @@ const grad = (s) => (s <= 0 ? 0 : s < 0.25 ? 1 : s < 0.5 ? 2 : s < 0.8 ? 3 : 4);
 const humor = (S, id) => { const k = S.katter[id], v = [k.mat, k.vann, k.kos, k.lek, k.pels, doVerdi(S)]; return Math.min(100 - 94 * klem((50 - verst(S, id).v) / 42, 0, 1), Math.min(...v) * 0.4 + (v.reduce((a, b) => a + b, 0) / v.length) * 0.6); };
 const HELT = 99.5; // fra hit regnes et behov som fullt
 const nyKlump = (S) => { const i = S.sand.length; if (i < 7) S.sand.push({ x: 14 + ((i * 37 + S.start % 23) % 72), y: 22 + ((i * 29 + S.start % 17) % 56) }); };
+
+// Runden: hvert stell gjør at katten får lyst på noe nytt. Lek gjør den tørst og rufsete, børsting gir lyst på kos,
+// kos gjør den sulten og mat gjør den tørst. Har den fått alt, blir den trøtt, og når den har hvilt, vil den leke igjen.
+const RUNDE = { lek: { vann: 43, pels: 46 }, pels: { kos: 45 }, kos: { mat: 45 }, mat: { vann: 45 }, vann: {} };
+// kalles når et stell er ferdig. Gir tilbake true når katten har fått alt og trenger hvile
+function utfort(S, id, b) {
+  const k = S.katter[id], g = (k.gjort ??= {}); g[b] = true; for (const [q, v] of Object.entries(RUNDE[b])) { k[q] = Math.min(k[q], v); g[q] = false; }
+  if (!Object.keys(RUNDE).every((q) => g[q] && k[q] >= 50)) return false;
+  k.gjort = {}; k.sovn = Math.min(k.sovn, 26); return true;
+}
+function uthvilt(k) { k.gjort = {}; k.lek = Math.min(k.lek, 45); k.sidenDo = 999; } // først på do, så er det tid for lek
 
 const ved = (h) => h === 'spis' || h === 'drikk';
 const opptatt = (S, id) => IDER.some((b) => b !== id && (ved(S.katter[b].gjor) || ved(S.katter[b].skal)));
@@ -58,12 +71,12 @@ function spis(S, k, mat, del) { const b = mat ? 'mat' : 'vann', m = del * (100 -
 
 const del = (dt, igjen) => Math.min(1, dt * 60000 / Math.max(igjen, 1));
 // Ett tidssteg på dt minutter
-function steg(S, t, dt, si) {
+function steg(S, t, dt, si, aapent = false, fart = 1) {
   for (const id of IDER) {
     const k = S.katter[id], sover = k.gjor === 'sov', film = filmet?.id === id;
-    for (const b of BEHOV) if (!(sover && b === 'sovn')) k[b] = klem(k[b] - PER_TIME[b] / 60 * dt * (sover ? I_SOVNE : 1), Math.min(GULV, k[b]));
+    for (const b of BEHOV) if (!(sover && b === 'sovn')) k[b] = klem(k[b] - PER_TIME[b] / 60 * dt * fart * (sover ? I_SOVNE : 1), Math.min(GULV, k[b]));
     if (!sover) k.sidenDo += dt;
-    if (sover) { k.sovn = klem(k.sovn + 24 / 60 * dt); if (!erNatt(t) && (k.sovn >= 99.9 || (k.lur && k.sovn >= 85 && t - k.fra > 20 * 60000 && !k.lagt))) { k.lagt = false; slutt(S, id, t, si); } }
+    if (sover) { k.sovn = klem(k.sovn + (aapent ? HVIL : 24 / 60) * dt); if (!erNatt(t) && (k.sovn >= 99.9 || (k.lur && k.sovn >= 85 && t - k.fra > 20 * 60000 && !k.lagt))) { k.lagt = false; if (aapent) uthvilt(k); slutt(S, id, t, si); } }
     else if (ved(k.gjor)) {
       const igjen = film ? filmet.igjen() : k.fra + MAALTID - t; if (!film && igjen <= 0) maaltidFerdig(S, id, t, si); else spis(S, k, k.gjor === 'spis', del(dt, igjen));
     } else if (k.gjor === 'do') { if (t - k.fra >= 7000) { k.sidenDo = 0; nyKlump(S); slutt(S, id, t, si); } }
@@ -83,4 +96,4 @@ function taIgjen(S, naa) {
   }
   S.sist = naa; return sum;
 }
-if (typeof module !== 'undefined') module.exports = { nyttSpill, taIgjen, steg, vil, begynn, humor, sorg, grad, verst, niva, doVerdi, KATTER, IDER, BEHOV };
+if (typeof module !== 'undefined') module.exports = { utfort, uthvilt, nyttSpill, taIgjen, steg, vil, begynn, humor, sorg, grad, verst, niva, doVerdi, KATTER, IDER, BEHOV };

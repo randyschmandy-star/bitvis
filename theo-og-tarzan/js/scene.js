@@ -100,6 +100,16 @@ const Scene = (() => {
     if (!k.gjor) { k.x = Math.round(a.x); k.y = Math.round(a.y); }
   }
   const i0 = (id) => IDER.indexOf(id);
+  // Kattene mjauer med ujevne mellomrom når de venter på noe: oftere, dypere og mer langtrukkent jo mer lei seg de er.
+  // De tier mens noen spiser eller drikker, mens de blir stelt, når en boks er oppe, og når ingen har rørt spillet på tre minutter
+  let sistMjau = -9;
+  function mas(id, dt, tr) {
+    const a = A[id], k = S.katter[id]; if (k.gjor || a.gar || !(k.ko || onske(id))) { a.klag = Math.max(a.klag ?? 0, 2 + Math.random() * 4); return; }
+    if ((a.klag -= dt) > 0) return;
+    if (tid - sistMjau < 2.2 || a.kj > 0 || peker.nede || tid - peker.sist < 2.5 || IDER.some((b) => ved(S.katter[b].gjor)) || !document.querySelector('#dlg').hidden) { a.klag = 0.8 + Math.random() * 2; return; }
+    a.klag = Math.random() < 0.2 ? 2.4 : (24 - 17 * tr) * (0.6 + Math.random() * 1.2); a.mjau = 0.7; sistMjau = tid;
+    if (Date.now() - S.aktiv < 180000) Lyd.spill('mjau', KATTER[id].stemme * (1 - 0.18 * tr) * (0.94 + Math.random() * 0.14));
+  }
   function ansikt(id, dt, modus) {
     const a = A[id], k = S.katter[id], sover = k.gjor === 'sov' && !a.gar, e = ease(dt, 6);
     a.sorg = lerp(a.sorg ?? sorg(S, id), sorg(S, id), ease(dt, 1.6)); a.trost = lerp(a.trost || 0, a.kj > 0 ? 0.6 : modus === 'lek' ? 0.7 : 0, ease(dt, 3)); const tr = a.sorg * (1 - a.trost); // kos og lek trøster litt med en gang
@@ -111,7 +121,7 @@ const Scene = (() => {
       if (v < 0.5) { a.hell = 2.4; a.hv = Math.random() < 0.5 ? -1 : 1; } else if (v < 0.7) a.kos = 1.6; // heller på hodet, eller blunker sakte til deg
     }
     for (const q of ['gjesp', 'mjau', 'vask', 'hell', 'kos']) a[q] = Math.max(0, (a[q] || 0) - dt);
-    if (!sover && !k.gjor && !a.gar && tr > 0.4 && (a.klag = (a.klag ?? 3 + i0(id) * 4) - dt) < 0) { a.klag = 17 - tr * 9 + Math.random() * 5; a.mjau = 0.7; if (Date.now() - S.aktiv < 90000 && !modus) Lyd.spill('mjau', KATTER[id].stemme * 0.82); }
+    mas(id, dt, tr);
     // blikk mot fingeren, leken eller litt rundt
     const hodeY = a.y - 290; let tx = Math.sin(tid * 0.31 + (id === 'theo' ? 2 : 0)) * Math.sin(tid * 0.17) * 0.8, ty = Math.sin(tid * 0.23 + 1) * 0.25;
     const se = modus === 'lek' ? leke : tid - peker.sist < 2.5 ? peker : null;
