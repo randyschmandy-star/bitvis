@@ -33,7 +33,7 @@ function sjekkNiva() {
 // ---- hendelser fra tiden
 function hendte(id, hva, t, min) {
   const k = S.katter[id], n = KATTER[id].navn, a = Scene.A[id];
-  if (hva === 'ferdig-spis') { Lyd.spill('bra'); Scene.dryss('hjerte', a.x, a.y - 220, 5, { br: 120 }); if (k.mat > 90) skriv(`${n} spiste seg mett på ${MATEN.find((m) => m[0] === S.matskaal.type)[2]}.`); etterpaa(a); }
+  if (hva === 'ferdig-spis') { Lyd.spill('bra'); Scene.dryss('hjerte', a.x, a.y - 220, 5, { br: 120 }); if (k.mat > 90 && !k.smak) skriv(`${n} spiste seg mett på ${MATEN.find((m) => m[0] === S.matskaal.type)[2]}.`); etterpaa(a); }
   if (hva === 'ferdig-drikk') { Scene.dryss('drape', a.x, a.y - 180, 4, { g: 300, liv: 0.8 }); etterpaa(a); }
   if (hva === 'ferdig-do') { hjem(id); if (S.sand.length === 4) si('Kattedoen begynner å bli full.'); }
   if (hva === 'ferdig-sov') { a.gjesp = 1.5; skriv(`${n} våknet etter å ha sovet i ${tidOrd(min)}.`); hjem(id); }
@@ -55,20 +55,22 @@ const GJOR = {
   gimat(type) {
     const ny = MATEN.find((m) => m[0] === type); S.matskaal = { type, mengde: 100 }; const f = { torr: '#B87840', vat: '#9A5540', laks: '#F58A62', kylling: '#EBC48E' }[type];
     Scene.dryss('kule', STED.mat.x, STED.mat.y - 300, 26, { br: 80, ho: 120, v: 30, opp: -160, g: 900, liv: 1, k: f, m: STED.mat.y - 84 }); Lyd.spill('knas'); setTimeout(() => Lyd.spill('knas'), 160); settModus(null);
-    const v = K(); if (v.gjor === 'sov') si(`${N()} sover. Maten står klar til ${S.valgt === 'theo' ? 'Theo' : 'Tarzan'} våkner.`);
-    else if (v.mat > 92) si(`${N()} er mett. Maten står klar til senere.`); else { sendTil(S.valgt, 'spis'); si(KATTER[S.valgt].liker === type ? `${ny[1]}! Det er det beste ${N()} vet.` : `${N()} får ${ny[2]}.`); }
+    const v = K(), sov = v.gjor === 'sov', mett = v.mat > 92; server('spis', mett);
+    si(sov ? `${N()} våknet av matlukta.` : mett ? `${N()} er mett, men tar gjerne en smakebit.` : KATTER[S.valgt].liker === type ? `${ny[1]}! Det er det beste ${N()} vet.` : `${N()} får ${ny[2]}.`);
     const b = S.katter[andre()]; if (!b.gjor && !b.skal && b.mat < 70) setTimeout(() => { if (!b.gjor && !b.skal) sendTil(andre(), 'spis'); }, 900); ferdig();
   },
   vann() {
-    S.vannskaal = 100; Scene.dryss('drape', STED.vann.x, STED.vann.y - 300, 22, { br: 60, ho: 120, v: 20, opp: -160, g: 900, liv: 1, m: STED.vann.y - 78 }); Lyd.spill('hell'); const v = K();
-    if (v.gjor === 'sov') si(`Skåla er full. ${N()} kan drikke når dagen begynner igjen.`); else if (v.vann > 92) si(`${N()} er ikke tørst nå. Skåla er full til senere.`); else { sendTil(S.valgt, 'drikk'); si('Friskt, kaldt vann!'); }
+    S.vannskaal = 100; Scene.dryss('drape', STED.vann.x, STED.vann.y - 300, 22, { br: 60, ho: 120, v: 20, opp: -160, g: 900, liv: 1, m: STED.vann.y - 78 }); Lyd.spill('hell'); const v = K(), sov = v.gjor === 'sov', mett = v.vann > 92; server('drikk', mett);
+    si(sov ? `${N()} våknet og vil ha en slurk.` : mett ? `${N()} er ikke så tørst, men tar en slurk.` : 'Friskt, kaldt vann!');
     const id = andre(), b = S.katter[id]; if (!b.gjor && !b.skal && b.vann < 70) setTimeout(() => { if (!b.gjor && !b.skal) sendTil(id, 'drikk'); }, 900); ferdig(); bar();
   },
   kos() { stopp(); settModus('kos'); },
-  pels() { stopp(); settModus('borst'); },
+  pels() { // en katt som sover setter seg opp, og det er alltid noen floker å finne
+    vekk(S.valgt); stopp(); settModus('borst'); Scene.floker(S.valgt, 3);
+  },
   lek() {
     const v = K(); if (v.sovn < 12) return si(`${N()} er for trøtt til å leke. Legg ${N()} i senga først.`);
-    if (v.gjor === 'sov') { if (v.sovn < 40) return si(`${N()} sover og trenger hvilen sin.`); vekk(S.valgt); }
+    if (v.gjor === 'sov') { vekk(S.valgt); }
     S.katter[S.valgt].skal = null; settModus('lek'); const L = Scene.leke; L.x = klem(Scene.A[S.valgt].x + 150, 200, 1500); L.y = lekeY(700); L.sist = Scene.tid;
   },
   sovn() {
@@ -78,6 +80,8 @@ const GJOR = {
   do() { doDialog(); },
   band() { stopp(); settModus('band'); },
 };
+// send den valgte katten til skåla, også om den sover eller er mett
+function server(hva, smak) { const v = K(), a = Scene.A[S.valgt]; vekk(S.valgt); if (v.gjor !== 'do') v.gjor = null; a.vask = 0; a.vent = 0; v.smak = smak; sendTil(S.valgt, hva); }
 function stopp() { const v = K(); if (v.gjor !== 'sov') { v.gjor = null; v.skal = null; if (Scene.A[S.valgt].x < 700) hjem(S.valgt); } }
 function ferdig() { brukt(); sjekkNiva(); lagre(); }
 const lekeY = (y) => (Scene.leke.type === 'fjaer' ? klem(y, 300, 850) : klem(y, 800, 935));

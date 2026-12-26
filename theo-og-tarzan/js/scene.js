@@ -140,7 +140,7 @@ const Scene = (() => {
     a.sx = lerp(a.sx, tx, e); a.sy = lerp(a.sy, ty, e);
     a.ov = lerp(a.ov, Math.sin(tid * 1.3 + 1) > 0.985 ? -0.25 : h < 32 ? -0.5 : 0, ease(dt, 14)); a.oh = lerp(a.oh, Math.sin(tid * 1.1 + 4) > 0.985 ? 0.25 : h < 32 ? 0.5 : 0, ease(dt, 14));
     const p = { hr: a.sx * 0.05 + Math.sin(tid * 0.7 + (id === 'theo' ? 1 : 3)) * 0.02, sx: a.sx, sy: a.sy, apen: 1, pupill: modus === 'lek' ? 1 : 0.35 + natt * 0.45, halefase: a.hale, halekraft: 1, pust: Math.sin(tid * (sover ? 1.5 : 2.4) + (id === 'theo' ? 1 : 0)), oreV: a.ov, oreH: a.oh, band: k.band, floker: a.floker };
-    if (modus !== 'borst' && a.floker.length !== antFloker(k)) a.floker = FLOKSTED.slice(0, antFloker(k)).map(([x1, y1, r]) => ({ x: x1, y: y1, r, liv: 1, rist: 0 }));
+    if (modus !== 'borst' && a.floker.length !== antFloker(k)) floker(id, 0);
     for (const f of a.floker) f.rist = Math.max(0, f.rist - dt * 1.8);
     if (k.sovn < 30) p.apen = 0.55; if (h < 32) { p.trist = 1; p.apen = Math.min(p.apen, 0.8); p.vat = 1; p.pupill = 0.95; }
     if (a.blunk < 0) p.apen = 0;
@@ -194,6 +194,7 @@ const Scene = (() => {
   function lagKart(id) { const c = document.createElement('canvas'); c.width = 160; c.height = 250; const y = c.getContext('2d', { willReadFrequently: true }); y.translate(80, 245); y.scale(0.25, 0.25); tegnKatt(y, id, { hr: 0 }); try { kart[id] = y.getImageData(0, 0, 160, 250).data; } catch { kart[id] = null; } }
   function farge(id, lx, ly) { const m = kart[id]; if (!m) return null; const px = Math.round(lx / 4 + 80), py = Math.round(ly / 4 + 245); if (px < 0 || py < 0 || px >= 160 || py >= 250) return null; const i = (py * 160 + px) * 4; return m[i + 3] > 235 ? [m[i], m[i + 1], m[i + 2]] : null; }
   const lokal = (id, p) => { const a = A[id], q = KS * (0.86 + (a.y - 640) / 300 * 0.16), y = (p.y - a.y) / q; return { x: (p.x - a.x) / q + a.len * y, y }; };
+  function floker(id, minst) { A[id].floker = FLOKSTED.slice(0, Math.max(minst, antFloker(S.katter[id]))).map(([x1, y1, r]) => ({ x: x1, y: y1, r, liv: 1, rist: 0 })); }
   function borst(id, p, dx, dy) { // gir tilbake hvor mange floker som løsnet
     const a = A[id], L = lokal(id, p), sov = S.katter[id].gjor === 'sov', l = Math.hypot(dx, dy) || 1; borsten.r = lerp(borsten.r, klem(dx / l * 0.4 + (dy < 0 ? -0.15 : 0.1), -0.5, 0.5), 0.2); borsten.sq = 1; a.borst = 1;
     if (!sov) { const w = Math.atan2(dy / l + 0.75, dx / l); for (let i = 0; i < Math.min(9, 2 + l / 5) && straa[id].length < 420; i++) { const lx = L.x + (Math.random() - 0.5) * 120, ly = L.y + (Math.random() - 0.5) * 90, c = farge(id, lx, ly); if (c) straa[id].push({ x: lx, y: ly, w: w + (Math.random() - 0.5) * 0.35, t: 0, c, l: 24 + Math.random() * 20, k: Math.random() }); } }
@@ -268,7 +269,7 @@ const Scene = (() => {
   const traff = (p) => { for (const id of [...IDER].sort((a, b) => A[b].y - A[a].y)) { const a = A[id], sov = S.katter[id].gjor === 'sov' && !a.gar, dx = Math.abs(p.x - a.x), dy = a.y - p.y; if (dx < (sov ? 170 : 118) && dy > -8 && dy < (sov ? 190 : 400)) return id; } return null; };
   const traffBoble = (p) => IDER.find((id) => { const b = bobleSted(id); return onske(id) && Math.hypot(p.x - b.x, p.y - b.y) < 62; });
   return {
-    A, kam, leke, peker, plasser, maal, gaTil, storrelse, borst, borsten, lagKart, tegn, tilRom, tilSkjerm, dryss, traff, traffBoble, onske, IK, get s() { return s; }, get bredde() { return B / s; }, get tid() { return tid; },
+    A, kam, leke, peker, plasser, maal, gaTil, storrelse, borst, floker, borsten, lagKart, tegn, tilRom, tilSkjerm, dryss, traff, traffBoble, onske, IK, get s() { return s; }, get bredde() { return B / s; }, get tid() { return tid; },
     start(l, h, r) { lerret = l; x = l.getContext('2d'); himmel = h; h.width = 760; h.height = 780; hx = h.getContext('2d'); rom = r; },
   };
 })();
