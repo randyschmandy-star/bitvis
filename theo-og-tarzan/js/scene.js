@@ -201,6 +201,17 @@ const Scene = (() => {
     const im = Bilder[IK[b]], f = Math.min(76 / im.width, 62 / im.height); x.drawImage(im, -im.width * f / 2, -im.height * f / 2, im.width * f, im.height * f); x.restore();
   }
 
+  // en bit av rommet tegnet på nytt, foran noe annet
+  function romBit(a, b, w, h) { for (const [i, im] of [...rom.children].slice(0, 2).entries()) { const q = im.naturalWidth / VERDEN.b; if (i) x.globalAlpha = natt; if (!i || natt > 0.01) x.drawImage(im, a * q, b * q, w * q, h * q, a, b, w, h); } x.globalAlpha = 1; }
+  // et bilde av det som vises akkurat nå: stua, filmen eller begge kattene, med den valgte katten i midten
+  function foto() {
+    const v = document.querySelector('#film video'), film = document.querySelector('#film').classList.contains('paa'), c = document.createElement('canvas'), y = c.getContext('2d'); c.width = 800; c.height = 600;
+    if (film) { const q = Math.min(v.videoWidth / 4, v.videoHeight / 3); y.drawImage(v, klem(v.videoWidth * 0.45 - q * 2, 0, v.videoWidth - q * 4), v.videoHeight - q * 3, q * 4, q * 3, 0, 0, 800, 600); return c; }
+    const [q, tx, ty] = Q(), a = A[S.valgt], m = tilSkjerm(a.x, a.y - 190); let h = klem(560 * q, Math.min(220, H), H), b = h * 4 / 3; if (b > B) { b = B; h = b * 3 / 4; }
+    const X = klem(m.x - b / 2, 0, B - b), Y = klem(m.y - h / 2, 0, H - h), f = 800 / b; y.setTransform(f, 0, 0, f, -X * f, -Y * f);
+    for (const [i, im] of [...rom.children].slice(0, 2).entries()) { if (i) y.globalAlpha = natt; if (!i || natt > 0.01) y.drawImage(im, tx, ty, VERDEN.b * q, VERDEN.h * q); } y.globalAlpha = 1; y.drawImage(lerret, 0, 0, B, H); return c;
+  }
+
   function tegnLeke(dt) {
     const L = leke; if (L.type === 'fjaer') { x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 2; x.beginPath(); x.moveTo(L.x + 260, L.y - 420); x.quadraticCurveTo(L.x + 30 - L.vx * 0.05, L.y - 190, L.x, L.y - 20); x.stroke(); x.save(); x.strokeStyle = '#9A7748'; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.moveTo(L.x + 260, L.y - 420); x.lineTo(L.x + 560, L.y - 560); x.stroke(); x.strokeStyle = '#E9CFA0'; x.lineWidth = 3; x.stroke(); x.restore(); }
     x.save(); x.translate(L.x, L.y); if (L.type !== 'fjaer') { x.save(); x.translate(0, 34); skyggeUnder(x, 56, 14); x.restore(); }
@@ -219,7 +230,8 @@ const Scene = (() => {
     L.push([DO.y - 60, () => { skygge(DO, 150, 22); sett('kattedo', DO.x, DO.y, 270); }]);
     L.push([M.y, () => { skygge(M, 112, 17); const f = S.matskaal.mengde / 100; if (f < 1) sett('skaal-mat-tom', M.x, M.y, 190); if (f > 0.01) sett('skaal-mat-full', M.x, M.y, 190, klem(f * 2.2, 0, 1)); }]);
     L.push([V.y, () => { skygge(V, 112, 17); const f = S.vannskaal / 100; if (f < 1) sett('skaal-vann-tom', V.x, V.y, 190); if (f > 0.01) sett('skaal-vann-full', V.x, V.y, 190, klem(f * 2.2, 0, 1)); vannflate(dt); }]);
-    for (const id of IDER) { const P = STED.seng[id], sov = S.katter[id].gjor === 'sov' && !A[id].gar; if (!sov) L.push([P.y - 70, () => { skygge(P, 220, 28); sett(id === 'theo' ? 'seng-rosa' : 'seng-blaa', P.x, P.y, POSITUR.sover.b * KS); }]); L.push([A[id].y + (sov ? -20 : 0), () => tegnEn(id, dt, modus)]); }
+    const skjult = Gjemsel.skjult; Gjemsel.lag(x, L, dt, { tid, lys: lysNaa, rom: romBit });
+    for (const id of IDER) { const P = STED.seng[id], sov = S.katter[id].gjor === 'sov' && !A[id].gar; if (!sov) L.push([P.y - 70, () => { skygge(P, 220, 28); sett(id === 'theo' ? 'seng-rosa' : 'seng-blaa', P.x, P.y, POSITUR.sover.b * KS); }]); if (id !== skjult) L.push([A[id].y + (sov ? -20 : 0), () => tegnEn(id, dt, modus)]); }
     L.sort((a, b) => a[0] - b[0]).forEach((l) => l[1]());
     if (modus === 'lek') tegnLeke(dt);
     tegnPart(dt);
@@ -229,7 +241,7 @@ const Scene = (() => {
   const traff = (p) => { for (const id of [...IDER].sort((a, b) => A[b].y - A[a].y)) { const a = A[id], sov = S.katter[id].gjor === 'sov' && !a.gar, dx = Math.abs(p.x - a.x), dy = a.y - p.y; if (dx < (sov ? 200 : 118) && dy > -50 && dy < (sov ? 175 : 430)) return id; } return null; };
   const traffBoble = (p) => IDER.find((id) => { const b = bobleSted(id); return onske(id) && Math.hypot(p.x - b.x, p.y - b.y) < 62; });
   return {
-    A, kam, leke, peker, plasser, maal, gaTil, storrelse, borst, kjenn, borsten, tegn, tilRom, tilSkjerm, dryss, traff, traffBoble, onske, IK, get s() { return s; }, get bredde() { return B / s; }, get tid() { return tid; },
+    A, kam, leke, peker, plasser, maal, gaTil, storrelse, borst, kjenn, borsten, tegn, tilRom, tilSkjerm, dryss, traff, traffBoble, onske, foto, IK, get s() { return s; }, get bredde() { return B / s; }, get tid() { return tid; },
     start(l, r) { lerret = l; x = l.getContext('2d'); rom = r; romNatt = r.lastElementChild; Dukke.start(); dognet(); },
   };
 })();

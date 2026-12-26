@@ -98,6 +98,7 @@ const Lyd = (() => {
     borst: () => sus(0, 0.16, 1900, 0.12),
     skrap: () => sus(0, 0.22, 2300, 0.3),
     sprett: () => tone(260, 0, 0.18, { til: 620, v: 0.18 }),
+    kamera: () => { sus(0, 0.05, 2600, 0.4); sus(0.09, 0.07, 1700, 0.3); },
     mjau: (h = 1) => mjau(h),
   };
   return { spill(navn, a) { if (!paa()) return; try {
