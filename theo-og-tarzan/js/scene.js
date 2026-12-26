@@ -230,7 +230,7 @@ const Scene = (() => {
     L.push([DO.y - 60, () => { skygge(DO, 150, 22); sett('kattedo', DO.x, DO.y, 270); }]);
     L.push([M.y, () => { skygge(M, 112, 17); const f = S.matskaal.mengde / 100; if (f < 1) sett('skaal-mat-tom', M.x, M.y, 190); if (f > 0.01) sett('skaal-mat-full', M.x, M.y, 190, klem(f * 2.2, 0, 1)); }]);
     L.push([V.y, () => { skygge(V, 112, 17); const f = S.vannskaal / 100; if (f < 1) sett('skaal-vann-tom', V.x, V.y, 190); if (f > 0.01) sett('skaal-vann-full', V.x, V.y, 190, klem(f * 2.2, 0, 1)); vannflate(dt); }]);
-    const skjult = Gjemsel.skjult; Gjemsel.lag(x, L, dt, { tid, lys: lysNaa, rom: romBit });
+    const skjult = Gjemsel.skjult; Gjemsel.lag(x, L, dt, { tid, lys: lysNaa, rom: romBit }); Skatt.lag(x, L, { tid, ting });
     for (const id of IDER) { const P = STED.seng[id], sov = S.katter[id].gjor === 'sov' && !A[id].gar; if (!sov) L.push([P.y - 70, () => { skygge(P, 220, 28); sett(id === 'theo' ? 'seng-rosa' : 'seng-blaa', P.x, P.y, POSITUR.sover.b * KS); }]); if (id !== skjult) L.push([A[id].y + (sov ? -20 : 0), () => tegnEn(id, dt, modus)]); }
     L.sort((a, b) => a[0] - b[0]).forEach((l) => l[1]());
     if (modus === 'lek') tegnLeke(dt);

@@ -8,6 +8,7 @@ Et kjæledyrspill i tamagotchi-stil for iPad og telefon, uten reklame og uten in
 - `js/scene.js` stua, kameraet, himmelen utenfor vinduet og partiklene
 - `js/film.js` filmsnuttene i `film/`, som vises mens den valgte katten spiser eller drikker
 - `js/moro.js` frivillige aktiviteter: gjemsel, kamera og fotoalbum (bildene ligger i IndexedDB)
+- `js/skatt.js` dagens skatt i stua og samlingen med tolv ting
 - `js/app.js` knapper, berøring, lek og dialoger
 - `js/lyd.js` lydene. Spising og drikking er opptak i `lyd/`, resten lages i nettleseren
 - `sw.js` gjør at spillet virker uten nett. Nye filer må inn i lista der.

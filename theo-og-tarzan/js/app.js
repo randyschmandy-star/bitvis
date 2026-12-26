@@ -173,13 +173,15 @@ function tilbake(r) {
 function par() { const c = document.createElement('canvas'); c.width = 640; c.height = 330; $('.par').append(c); const x = c.getContext('2d'); IDER.forEach((id, i) => { portrett(x, id, 180 + i * 280, 168, 150, uttrykk(id)); }); }
 
 // ---- trykk
+// et trykk i stua kan åpne en boks, og skal ikke også treffe knappen i den
+let trykketPaa = null; document.addEventListener('pointerdown', (e) => { trykketPaa = e.target; }, true);
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b || !klar) return; const d = b.dataset; brukt();
+  const b = e.target.closest('button'); if (!b || !klar || (e.detail && trykketPaa === lerret)) return; const d = b.dataset; brukt();
   if (d.katt) return velg(d.katt); if (d.klump) return ta(b); if (d.moro) { Lyd.spill('trykk'); return MORO_GJOR[d.moro](); } if (d.foto) return Foto.vis(+d.foto); if (d.slett) return Foto.slett(+d.slett, b); if (d.g === 'kamera') return Foto.ta();
   if (d.leke) { Scene.leke.type = d.leke; Scene.leke.y = lekeY(Scene.leke.y); barNokkel = ''; Lyd.spill('plopp'); return bar(); }
   if (d.farge || d.pynt) { K().band = { ...K().band, ...(d.farge ? { farge: d.farge } : { pynt: d.pynt }) }; Lyd.spill(d.pynt === 'bjelle' ? 'klokke' : 'plopp'); lagre(); return bar(); }
   if (d.g === 'ferdig') { Lyd.spill('trykk'); return settModus(null); } if (d.g === 'lukk') return lukk();
-  if (d.g === 'hei') { S.sett = true; lukk(); Lyd.spill('mjau', 1); for (const id of IDER) if (!S.katter[id].gjor) Scene.A[id].mjau = 0.7; return; }
+  if (d.g === 'hei') { S.sett = true; lukk(); Lyd.spill('mjau', 1); for (const id of IDER) if (!S.katter[id].gjor) Scene.A[id].mjau = 0.7; return Skatt.hint(); }
   if (d.g === 'dagbok') return dagbok(); if (d.g === 'lyd') { S.lyd = !S.lyd; if (!S.lyd) Lyd.purr(false); lydKnapp(); lagre(); return Lyd.spill('trykk'); }
   if (d.g === 'musikk') { if (S.lyd && S.musikk) S.musikk = false; else S.lyd = S.musikk = true; lydKnapp(); lagre(); return Lyd.spill('trykk'); } // er alt stille, slår noten på lyden også
   if (GJOR[d.g]) { Lyd.spill('trykk'); GJOR[d.g](); }
@@ -193,6 +195,7 @@ lerret.addEventListener('pointerdown', (e) => {
   if (modus === 'lek') { grep = { t: 'lek' }; dra(p); return; }
   if (modus === 'gjemsel') { grep = { t: 'rom', sx: e.clientX, fra: Scene.kam.x, let: p }; return; }
   const o = !modus && Scene.traffBoble(p); if (o) { const b = Scene.onske(o); velg(o, true); grep = null; Lyd.spill('trykk'); GJOR[b](); return; }
+  if (!modus && !Film.paa && Skatt.traff(p)) { grep = null; return Skatt.ta(); }
   const id = Scene.traff(p); grep = id ? { t: 'katt', id, x: p.x, y: p.y, l: 0 } : { t: 'rom', sx: e.clientX, fra: Scene.kam.x };
 });
 lerret.addEventListener('pointermove', (e) => {
@@ -253,7 +256,7 @@ function tikk() {
   if (gap > 20000 || gap < 0) { const r = taIgjen(S, naa); Scene.plasser(); bar(); chips(); if (r.min > 30 && S.sett) { if (modus) settModus(null); if ($('#dlg').hidden || $('[data-g=hei]')) tilbake(r); } lagre(); return; }
   for (const id of IDER) { const k = S.katter[id], a = Scene.A[id]; if (k.gjor || k.skal || a.sprett >= 0 || (modus && (id === S.valgt || modus === 'lek'))) continue; const v = vil(S, id, naa); if (ved(v)) { if (naa > ledig) server(id, v); } else if (v) sendTil(id, v, false, 200); }
   for (const mat of [true, false]) if (!IDER.some((id) => [S.katter[id].gjor, S.katter[id].skal].includes(mat ? 'spis' : 'drikk'))) iSkaal(S, mat, 0); // rester blir ikke stående
-  steg(S, naa, gap / 60000, hendte, true); S.sist = naa; sjekkInnsats(); alleFerdige(); sjekkNiva(); glede(); bar(true);
+  steg(S, naa, gap / 60000, hendte, true); S.sist = naa; sjekkInnsats(); alleFerdige(); sjekkNiva(); glede(); Skatt.sjekk(); bar(true);
 }
 let hvil = 0, hopp = 0, spart = 0;
 function visFilm() {
