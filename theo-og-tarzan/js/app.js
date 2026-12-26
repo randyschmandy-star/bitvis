@@ -108,8 +108,8 @@ function server(id, hva) {
 function stopp() { const v = K(); v.ko = null; if (v.gjor !== 'sov') { v.gjor = null; v.skal = null; if (Scene.A[S.valgt].x < 700) hjem(S.valgt); } }
 function ferdig() { brukt(); sjekkNiva(); lagre(); }
 const lekeY = (y) => (Scene.leke.type === 'fjaer' ? klem(y, 300, 850) : klem(y, 800, 935));
-function settModus(m) { if (modus === 'gjemsel' && m !== 'gjemsel') { Gjemsel.slutt(); for (const id of IDER) if (!S.katter[id].gjor && !S.katter[id].skal) hjem(id); } if (modus === 'lek' && m !== 'lek') for (const id of IDER) if (!S.katter[id].gjor && !S.katter[id].skal) hjem(id); modus = m; Lyd.purr(false); Scene.kam.fri = null; document.body.dataset.modus = m || ''; bar(); lagre(); }
-function velg(id, stille) { if (modus === 'gjemsel' && id !== S.valgt) settModus(null); if (S.valgt !== id) { S.valgt = id; if (!stille) Lyd.spill('trykk'); } Scene.kam.fri = null; bar(); chips(); lagre(); }
+function settModus(m) { if (modus === 'gjemsel' && m !== 'gjemsel') { Gjemsel.slutt(); for (const id of IDER) if (!S.katter[id].gjor && !S.katter[id].skal) hjem(id); } if (modus === 'triks' && m !== 'triks') Triks.slutt(); if (['lek', 'triks'].includes(modus) && m !== modus) for (const id of IDER) if (!S.katter[id].gjor && !S.katter[id].skal) hjem(id); modus = m; Lyd.purr(false); Scene.kam.fri = null; document.body.dataset.modus = m || ''; bar(); lagre(); }
+function velg(id, stille) { if (modus === 'triks' && id !== S.valgt) settModus(null); if (modus === 'gjemsel' && id !== S.valgt) settModus(null); if (S.valgt !== id) { S.valgt = id; if (!stille) Lyd.spill('trykk'); } Scene.kam.fri = null; bar(); chips(); lagre(); }
 
 // ---- knapperaden nederst
 const maler = (v) => `<span class="mal ${ord(v)}"><i style="width:${Math.round(v)}%"></i></span>`;
@@ -128,7 +128,8 @@ function bar(bareTall) {
   else if (modus === 'lek') h = LEKER.map(([l, t]) => `<button class="knapp leke" data-leke="${l}" aria-pressed="${Scene.leke.type === l}">${bilde(l)}<b>${t}</b></button>`).join('') + `<div class="midt"><p class="hint">Dra leken rundt</p>${tall('lek')}</div><button class="ferdig" data-g="ferdig">Ferdig</button>`;
   else if (modus === 'band') { const n = niva(K()), b = K().band; h = `<div class="valg">${FARGER.map(([f, t, l]) => `<button class="farge" style="--c:${BAND[f][0]};--d:${BAND[f][1]}" data-farge="${f}" aria-pressed="${b.farge === f}" ${l > n ? 'disabled' : ''} aria-label="${t}${l > n ? `, kommer på nivå ${l}` : ''}">${l > n ? `<small>Nivå ${l}</small>` : ''}</button>`).join('')}</div><div class="valg">${PYNT.map(([p, t, l]) => `<button class="pynt" data-pynt="${p}" aria-pressed="${b.pynt === p}" ${l > n ? 'disabled' : ''}>${t}${l > n ? `<small>Nivå ${l}</small>` : ''}</button>`).join('')}</div><button class="ferdig" data-g="ferdig">Ferdig</button>`; }
   else if (modus === 'gjemsel') h = Gjemsel.knapper();
-  el.innerHTML = h; el.className = 'm-' + (modus === 'gjemsel' ? 'kos' : modus || 'alt');
+  else if (modus === 'triks') h = Triks.knapper();
+  el.innerHTML = h; el.className = 'm-' + (modus === 'gjemsel' ? 'kos' : modus === 'triks' ? 'lek triks' : modus || 'alt');
 }
 
 // ---- katteportrettene øverst
@@ -177,7 +178,7 @@ function par() { const c = document.createElement('canvas'); c.width = 640; c.he
 let trykketPaa = null; document.addEventListener('pointerdown', (e) => { trykketPaa = e.target; }, true);
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || !klar || (e.detail && trykketPaa === lerret)) return; const d = b.dataset; brukt();
-  if (d.katt) return velg(d.katt); if (d.klump) return ta(b); if (d.moro) { Lyd.spill('trykk'); return MORO_GJOR[d.moro](); } if (d.foto) return Foto.vis(+d.foto); if (d.slett) return Foto.slett(+d.slett, b); if (d.g === 'kamera') return Foto.ta();
+  if (d.katt) return velg(d.katt); if (d.klump) return ta(b); if (d.moro) { Lyd.spill('trykk'); return MORO_GJOR[d.moro](); } if (d.triks) return Triks.be(d.triks); if (d.foto) return Foto.vis(+d.foto); if (d.slett) return Foto.slett(+d.slett, b); if (d.g === 'kamera') return Foto.ta();
   if (d.leke) { Scene.leke.type = d.leke; Scene.leke.y = lekeY(Scene.leke.y); barNokkel = ''; Lyd.spill('plopp'); return bar(); }
   if (d.farge || d.pynt) { K().band = { ...K().band, ...(d.farge ? { farge: d.farge } : { pynt: d.pynt }) }; Lyd.spill(d.pynt === 'bjelle' ? 'klokke' : 'plopp'); lagre(); return bar(); }
   if (d.g === 'ferdig') { Lyd.spill('trykk'); return settModus(null); } if (d.g === 'lukk') return lukk();
@@ -238,6 +239,7 @@ function maalKamera() {
   // hele katten skal få plass, også når telefonen ligger
   const hoy = $('#lerret').clientHeight, plass = hoy / Math.max(hoy / VERDEN.h, Scene.bredde / VERDEN.b) / 590, lav = plass < 1.2;
   if (modus === 'kos' || modus === 'borst' || modus === 'band') return { x: a.x, y: a.y - (sov ? 90 : lav ? 245 : 215), z: klem(modus === 'band' ? (smal ? 1.4 : 1.9) : smal ? 1.25 : 1.6, 1, lav ? Math.max(1, plass) : 9) };
+  if (modus === 'triks') return { x: smal ? a.x : 930, y: a.y - (lav ? 245 : 215), z: klem(smal ? 1 : 1.35, 1, lav ? Math.max(1, plass) : 9) };
   if (modus === 'lek') return { x: smal ? (a.x * 0.6 + Scene.leke.x * 0.4) : VERDEN.b / 2, y: 1000, z: 1 };
   if (modus === 'gjemsel') return { x: Scene.kam.fri ?? (Gjemsel.trinn === 'funnet' ? a.x : VERDEN.b / 2), y: 500, z: 1 };
   const g = S.katter[S.valgt].gjor; if ((g === 'spis' || g === 'drikk') && !a.gar && Scene.kam.fri === null) { const P = STED[g === 'spis' ? 'mat' : 'vann']; return { x: P.x + (a.side || 1) * (smal ? 70 : 30), y: P.y - 130, z: smal ? 1.12 : 1.7 }; }

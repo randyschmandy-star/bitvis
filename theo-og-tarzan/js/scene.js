@@ -181,13 +181,15 @@ const Scene = (() => {
   const dybde = (a) => 0.88 + (a.y - 640) / 300 * 0.16;
   function tegnEn(id, dt, modus) {
     const a = A[id], k = S.katter[id], p = ansikt(id, dt, modus), d = dybde(a); x.save(); x.translate(a.x, a.y); x.scale(KS * d, KS * d);
-    const form = a.sprett >= 0 ? 'hopper' : a.gar ? 'gaar' : k.gjor === 'sov' ? 'sover' : k.gjor === 'spis' || k.gjor === 'drikk' ? 'lurer' : modus === 'lek' && a.ro <= 0 && !a.mal && Math.abs(leke.x - a.x) > 120 ? 'lurer' : 'sitter';
+    Triks.steg(id, dt); const lb = Triks.labb(a, tid); if (lb) { p.labb = lb.v; p.vink = lb.vink; }
+    const form = a.sprett >= 0 ? 'hopper' : a.gar ? 'gaar' : Triks.form(a) ? Triks.form(a) : k.gjor === 'sov' ? 'sover' : k.gjor === 'spis' || k.gjor === 'drikk' ? 'lurer' : modus === 'lek' && a.ro <= 0 && !a.mal && Math.abs(leke.x - a.x) > 120 ? 'lurer' : 'sitter';
     if (form !== a.form) { a.form = form; a.skift = 1; a.mt = 0; a.bitNr = -1; } a.skift = Math.max(0, a.skift - dt * 4.5); // lite kast når stillingen skifter
     if (a.skift > 0 && !rolig) { const v = Math.sin(a.skift * Math.PI) * 0.07; x.scale(1 + v * 0.6, 1 - v); }
     if (form === 'hopper') { const f = Math.sin(a.sprett * Math.PI); skyggeUnder(x, 330 - f * 90, 40, 0.4 - f * 0.2); x.translate(0, -f * 300 * (a.hoyt || 0.5)); x.scale(a.dir, 1); x.rotate(lerp(-0.22, 0.2, a.sprett)); tegnKatt(x, id, { ...p, form }); }
     else if (form === 'gaar') { x.scale(a.dir, 1); const g = a.gang * 0.46; x.translate(0, -Math.abs(Math.sin(g * Math.PI)) * 14); x.rotate(Math.sin(g * Math.PI) * 0.012); tegnKatt(x, id, { ...p, form: gangbilde(id, g) }); }
     else if (form === 'sover') { x.scale(1 / d, 1 / d); x.translate(0, 52 / KS); x.translate((STED.seng[id].x - a.x) / KS, 0); tegnKatt(x, id, { ...p, form }); }
-    else if (form === 'lurer') { const spis = k.gjor === 'spis' || k.gjor === 'drikk', u = spis ? maaltid(id, dt, k.gjor === 'spis').dupp : 0; if (spis) x.scale(-(a.side || 1), 1); else { a.dir = Math.sign(leke.x - a.x) || 1; x.scale(a.dir, 1); x.translate(Math.sin(tid * 11) * 5, 0); } x.rotate(u * 0.03); tegnKatt(x, id, { ...p, form }); }
+    else if (form === 'lurer') { const spis = k.gjor === 'spis' || k.gjor === 'drikk', u = spis ? maaltid(id, dt, k.gjor === 'spis').dupp : 0; if (spis) x.scale(-(a.side || 1), 1); else { if (modus === 'lek') a.dir = Math.sign(leke.x - a.x) || 1; x.scale(a.dir, 1); x.translate(Math.sin(tid * 11) * 5, 0); } x.rotate(u * 0.03); tegnKatt(x, id, { ...p, form }); }
+    else if (form === 'rull') { const u = Math.sin(a.tr.t * 7.5); x.translate(u * 26, 0); x.rotate(u * 0.045); tegnKatt(x, id, { ...p, form }); }
     else { tegnKatt(x, id, { ...p, form }); }
     x.restore();
   }

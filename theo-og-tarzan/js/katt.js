@@ -15,7 +15,9 @@ const UTTRYKK = ['sitter', 'trist', 'fortvilt'];
 const OYNE = { theo: [SITT.theo.oye, [250, 426, 308, 37], [250, 427, 307, 35]], tarzan: [SITT.tarzan.oye, [257, 443, 328, 40], [255, 445, 320, 41]] };
 const oyneNaa = (id, u) => { const i = Math.min(1, Math.floor(u)); return OYNE[id][i].map((v, j) => v + (OYNE[id][i + 1][j] - v) * (u - i)); };
 // de andre posituren: b er bredden i rommet før KS, cx og fot er andeler av bildet
-const POSITUR = { sover: { b: 1045, cx: 0.5, fot: 0.985 }, gaar: { b: 1060, cx: 0.5, fot: 0.975 }, hopper: { b: 1480, cx: 0.5, fot: 0.93 }, lurer: { b: 1330, cx: 0.58, fot: 0.965 } };
+const POSITUR = { sover: { b: 1045, cx: 0.5, fot: 0.985 }, gaar: { b: 1060, cx: 0.5, fot: 0.975 }, hopper: { b: 1480, cx: 0.5, fot: 0.93 }, lurer: { b: 1330, cx: 0.58, fot: 0.965 }, rull: { b: 1385, cx: 0.46, fot: 0.965 }, bakfra: { b: 520, cx: 0.45, fot: 0.965 } };
+// der den løftede poten er i bildet, for vinkingen
+const POTE = { theo: [545, 470], tarzan: [55, 480] };
 const POSITURER = ['sitter', 'lukket', 'bustete', 'glad', 'trist', 'fortvilt', 'sover', 'gaar1', 'gaar3', 'hopper', 'lurer'];
 
 const BAND = { roed: ['#E0446A', '#A81F4B'], blaa: ['#4B7BEA', '#2A4CB0'], gul: ['#FFCB45', '#D28F0E'], lilla: ['#9A78EC', '#6240BE'], mint: ['#62D2B0', '#2D9C7D'], rosa: ['#FF9CC4', '#E05E94'] };
@@ -93,10 +95,10 @@ const Dukke = (() => {
     if (s) {
       // u går fra 0 (vanlig) til 1 (trist) og 2 (fortvilt); imellom tones det ene bildet over i det andre
       const u = Bilder[id + '-fortvilt'] && Bilder[id + '-trist'] ? p.uttrykk || 0 : 0, ui = Math.min(1, Math.floor(u)); if (u > 0) fyll(`${id}-${UTTRYKK[ui]}`, 0);
-      fyll(id + '-lukket', 1); fyll(id + '-bustete', 2); fyll(u > 0 ? `${id}-${UTTRYKK[ui + 1]}` : Bilder[id + '-glad'] ? id + '-glad' : navn, 3); const m = maske(id); gl.activeTexture(gl.TEXTURE4);
+      fyll(id + '-lukket', 1); fyll(id + '-bustete', 2); fyll(u > 0 ? `${id}-${UTTRYKK[ui + 1]}` : Bilder[id + '-glad'] ? id + '-glad' : navn, 3); const lb = Bilder[id + '-labb'] ? p.labb || 0 : 0; if (lb > 0) { if (u === 0 && Bilder[id + '-glad']) fyll(id + '-glad', 0); fyll(id + '-labb', 3); gl.uniform4f(U.hand, ...POTE[id], (p.vink || 0) * 9, (p.vink || 0) * -13); f2('handR', 120, 0); } const m = maske(id); gl.activeTexture(gl.TEXTURE4);
       if (!m.t) { m.t = lagTekstur(m.c); m.ny = false; } else { gl.bindTexture(gl.TEXTURE_2D, m.t); if (m.ny) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m.c); m.ny = false; } }
       f1('hals', s.hals); f1('sorg', (p.sorg || 0) * Math.max(0, 1 - u)); f1('sunk', p.sorg || 0); f1('trist', Math.min(1, u)); f1('knip', (1 - p.apen) * Math.min(1, u)); f1('munn', s.munn); gl.uniform4f(U.oye, ...oyneNaa(id, u)); f1('ore', s.ore); f1('hr', p.hr); f1('len', p.len || 0); f1('oreV', p.oreV); f1('oreH', p.oreH); f2('ansikt', ...s.ansikt); f2('hale', ...s.hale); f2('se', p.sx, p.sy); f2('flytt', 0, p.hy); f2('oyne', ...s.oyne); f2('oyeX', ...s.oyeX);
-      f1('lukk', 1 - p.apen); f1('glad', u > 0 ? u - ui : p.blid || 0); f1('harM', m.andel > 0.002 ? 1 : 0); f1('kanal', s.farge); const b = p.band?.farge; f1('byttB', b && b !== EGET[id] ? 1 : 0); if (b) gl.uniform3fv(U.band, heks(BAND[b][0]));
+      f1('lukk', 1 - p.apen); f1('glad', lb > 0 ? lb : u > 0 ? u - ui : p.blid || 0); f1('harM', m.andel > 0.002 && lb < 0.5 ? 1 : 0); f1('kanal', s.farge); const b = p.band?.farge; f1('byttB', b && b !== EGET[id] ? 1 : 0); if (b) gl.uniform3fv(U.band, heks(BAND[b][0]));
     }
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, bufN);
     const bb = Math.min(B, w + 2 * MX), hh = Math.min(H, h + 2 * MY); x.drawImage(lerret, 0, 0, bb, hh, (-cx - MX) * E, (-fot - MY) * E, bb * E, hh * E); return true;
