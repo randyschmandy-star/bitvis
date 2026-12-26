@@ -20,11 +20,7 @@ const Scene = (() => {
     for (const id of IDER) { const k = S.katter[id], a = (A[id] = { ...lagA(), ...(A[id] || {}) }), p = maal(id, k.gjor) || (k.x ? { x: klem(k.x, 120, 1660), y: klem(k.y, 800, 930) } : STED.hjem[id]); a.x = p.x; a.y = p.y; a.mal = null; }
   }
   function maal(id, hva) {
-    if (hva === 'spis' || hva === 'drikk') { // én på hver side av skåla, og aldri oppå hverandre
-      const P = STED[hva === 'spis' ? 'mat' : 'vann'], b = id === 'theo' ? 'tarzan' : 'theo', bh = S.katter[b].gjor || S.katter[b].skal;
-      let v = -1; /* samme side som i filmen */ if (bh === hva && A[b]?.side) v = -A[b].side; if (A[id]) A[id].side = v;
-      return { x: P.x + v * AVSTAND, y: P.y - 16 };
-    }
+    if (ved(hva)) { const P = STED[hva === 'spis' ? 'mat' : 'vann']; if (A[id]) A[id].side = -1; return { x: P.x - AVSTAND, y: P.y - 16 }; } // alltid til venstre, som i filmen
     if (hva === 'do') return { x: STED.do.x, y: STED.do.y - 74 };
     if (hva === 'sov') return { x: STED.seng[id].x, y: STED.seng[id].y - 52 };
     return null;
@@ -146,7 +142,7 @@ const Scene = (() => {
   const ringer = [];
   function maaltid(id, dt, spis) {
     const a = A[id], P = STED[spis ? 'mat' : 'vann'], v = a.side || 1; a.mt += dt; const n = Math.floor(a.mt / (spis ? 0.42 : 0.3)), T = 0.5 - 0.5 * Math.cos(a.mt / (spis ? 0.42 : 0.3) * Math.PI * 2);
-    if (a.bitNr !== n) { a.bitNr = n; if (n % 6 !== 5) { if (id === S.valgt && !Film.vil) Lyd.spill(spis ? 'knas' : 'slurp'); if (!spis) ringer.push({ x: P.x + v * 20, t: 0, s: 1 }); } }
+    if (a.bitNr !== n) { a.bitNr = n; if (n % 6 !== 5) { if (!spis) ringer.push({ x: P.x + v * 20, t: 0, s: 1 }); } }
     return { dupp: n % 6 === 5 ? 0 : T };
   }
   function vannflate(dt) { // ringer som brer seg i vannet

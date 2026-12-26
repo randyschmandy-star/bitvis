@@ -3,7 +3,7 @@ const Lyd = (() => {
   let c = null, ut = null;
   const paa = () => S.lyd;
   const start = () => {
-    if (!c) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; try { c = new A({ latencyHint: 'balanced' }); } catch { c = new A(); } ut = c.createGain(); ut.gain.value = 0.5; ut.connect(c.destination); lagFerdig(); }
+    if (!c) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; try { c = new A({ latencyHint: 'balanced' }); } catch { c = new A(); } ut = c.createGain(); ut.gain.value = 0.5; ut.connect(c.destination); lagFerdig(); hentSpor(); }
     if (c.state !== 'running') c.resume().catch(() => {});
     return true;
   };
@@ -17,6 +17,15 @@ const Lyd = (() => {
         const o = new O(1, Math.ceil(hc.sampleRate * lengde), hc.sampleRate); c = o; ut = o.destination; L[n](); o.oncomplete = (e) => (ferdige[n] ??= []).push(e.renderedBuffer); o.startRendering()?.catch?.(() => {});
       } catch { /* da lages lyden i øyeblikket */ } finally { c = hc; ut = hu; }
     }
+  }
+  // Lyden av et måltid er ett spor som følger snutten. Kalles hele tiden; navn er null når det skal være stille
+  const spor = {}; let na = null;
+  const MAAL = ['theo-spis', 'theo-drikk', 'tarzan-spis', 'tarzan-drikk'];
+  function hentSpor() { for (const n of MAAL) spor[n] ??= fetch(`lyd/${n}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => new Promise((ok, nei) => c.decodeAudioData(b, ok, nei))).then((b) => { spor[n] = b; }).catch(() => { delete spor[n]; }); }
+  function maaltid(navn, t) {
+    if (!paa()) navn = null; if (na && na.navn !== navn) { const m = na; na = null; try { m.g.gain.setTargetAtTime(0, c.currentTime, 0.04); m.s.stop(c.currentTime + 0.25); } catch { /* alt slutt */ } }
+    if (!navn || na || !c || c.state !== 'running') return; const b = spor[navn]; if (!b) return hentSpor(); if (!b.duration || t >= b.duration) return;
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.connect(g).connect(c.destination); s.start(0, t); na = { navn, s, g };
   }
   const forrige = {};
   const spillAv = (navn, a) => {
@@ -80,5 +89,5 @@ const Lyd = (() => {
     if (!start()) return; if (c.state === 'running') return spillAv(navn, a);
     // er lyden ikke i gang ennå, spilles den bare hvis det går raskt. Ellers ville alt som ventet, komme på en gang
     const n = performance.now(); c.resume().then(() => { if (performance.now() - n < 300) spillAv(navn, a); }).catch(() => {});
-  } catch { /* uten lyd */ } }, start, purr, stille() { c?.suspend().catch(() => {}); } };
+  } catch { /* uten lyd */ } }, start, purr, maaltid, stille() { c?.suspend().catch(() => {}); } };
 })();
