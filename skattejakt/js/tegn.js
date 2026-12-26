@@ -85,8 +85,8 @@ const T = {
   frosk: `<g><path d="M-70 50C-126 40-122 104-66 100ZM70 50C126 40 122 104 66 100Z" fill="#3F9A60"/><path d="M-82 40C-82-20-50-44 0-44S82-20 82 40C82 86 46 102 0 102S-82 86-82 40Z" fill="#5DBB78"/><path d="M82 40C82 86 46 102 0 102C54 80 66 20 48-34C70-20 82 6 82 40Z" fill="#3F9A60"/><circle cx="-42" cy="-52" r="31" fill="#5DBB78"/><circle cx="42" cy="-52" r="31" fill="#4DA868"/><circle cx="-42" cy="-54" r="20" fill="#fff"/><circle cx="42" cy="-54" r="20" fill="#fff"/><circle cx="-39" cy="-53" r="11" fill="#0A1F4D"/><circle cx="45" cy="-53" r="11" fill="#0A1F4D"/><ellipse cy="66" rx="46" ry="32" fill="#C9EBC4"/><path d="M-52 4Q0 48 52 4" fill="none" stroke="#0A1F4D" stroke-width="7" stroke-linecap="round"/><circle cx="-60" cy="2" r="9" fill="#F7A9B4"/><circle cx="60" cy="2" r="9" fill="#F7A9B4"/><path d="M-62 100h34M28 100h34" stroke="#3F9A60" stroke-width="12" stroke-linecap="round"/></g>`,
 };
 const sett = (t, x = 0, y = 0, s = 1, flip = 1) => `<g transform="translate(${x} ${y}) scale(${s * flip} ${s})">${t}</g>`;
-const baat = (seil) => { const [, , a, b] = SEIL.find((x) => x[0] === seil) ?? SEIL[0]; return T.baat.replaceAll('SEIL1', a).replaceAll('SEIL2', b); };
+const jolle = (a, b) => T.baat.replaceAll('SEIL1', a).replaceAll('SEIL2', b);
 const tegning = (n) => T['st_' + n] ?? T[n];
 // Tegninger fra kartet og kista, skalert til oppgavene.
-Object.assign(T, { st_baat: sett(baat('rod'), 0, 44, 1.35), st_fyr: sett(T.fyr, 0, 98, 1.6), st_palme: sett(T.palme, -20, 100, 1.65), st_oy: sett(T.oy_palme, 0, 44, 1), st_kiste: sett(T.kiste, 0, 20, .72),
+Object.assign(T, { st_baat: sett(jolle('#FFFFFF', '#E5484D'), 0, 44, 1.35), st_fyr: sett(T.fyr, 0, 98, 1.6), st_palme: sett(T.palme, -20, 100, 1.65), st_oy: sett(T.oy_palme, 0, 44, 1), st_kiste: sett(T.kiste, 0, 20, .72),
   st_ring: sett(T.ring, 0, 0, 1.7), st_fjell: sett(T.fjell, 0, 66, 1.4), st_perle: sett(T.perle, 0, 28, 1.45), st_krone: sett(T.krone, 0, 12, 1.6), st_stein: sett(T.stein, 0, 10, 2.2) });

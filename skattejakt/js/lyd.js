@@ -11,6 +11,7 @@ const Lyd = (() => {
     brikke: () => tone(520, 0, .09), tilbake: () => tone(360, 0, .09),
     feil: () => { tone(230, 0, .18, 'sine'); tone(190, .13, .24, 'sine'); },
     riktig: () => [523, 659, 784].forEach((f, i) => tone(f, i * .1, .26)),
+    utvikling: () => { [262, 330, 392, 523, 392, 523, 659, 784].forEach((f, i) => tone(f, i * .26, .3, 'triangle', .12)); [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 2.3 + i * .09, .7)); },
     skatt: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * .12, .4)),
   };
   const stemme = () => window.speechSynthesis?.getVoices().find((v) => /^(nb|no|nn)\b/i.test(v.lang.replace('_', '-')));

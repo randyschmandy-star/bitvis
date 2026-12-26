@@ -31,7 +31,7 @@ header h1{flex:1;font-size:clamp(22px,3.2vw,38px)}.opp header h1{font-size:clamp
 .samlet{display:flex;gap:7px;padding:8px 10px;border-radius:18px;background:var(--dyp);--f:clamp(26px,3.75vw,44px)}
 /* kart */
 .kart{position:relative;flex:1;min-height:0}.kart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.oy{cursor:pointer}.oy:focus-visible{outline:none}.oy:focus-visible .navn{stroke:var(--gul);stroke-width:4}
+.oy{cursor:pointer}.oy:focus,.oy:focus-visible{outline:none}.oy:focus-visible .navn{stroke:var(--gul);stroke-width:4}
 .kartpanel{position:relative;z-index:2;display:flex;align-items:center;gap:clamp(14px,3vw,40px);padding:20px 26px 20px 32px;border-radius:28px;background:var(--dyp)}
 .kartpanel>div:first-child{flex:1}.kartpanel h2{font-size:29px}.kartpanel p{margin-top:4px;font-size:19px;color:var(--dus)}.kartpanel .bokst{display:flex;gap:9px;--f:clamp(38px,4.7vw,56px)}.kartpanel .knapp{min-height:72px;font-size:24px}
 /* oppgaver */
@@ -51,7 +51,7 @@ header h1{flex:1;font-size:clamp(22px,3.2vw,38px)}.opp header h1{font-size:clamp
 .stave,.kiste{grid-template-rows:minmax(0,1fr) auto}.stave .kort{justify-self:center;width:min(100%,1000px)}.kiste .kort{justify-self:center;width:min(100%,800px);text-align:center;padding-block:clamp(14px,2.9vh,26px)}
 .stave .sporsmal{justify-content:center;align-items:center}.stave .sporsmal p{flex:none;max-width:calc(100% - 74px);font-size:clamp(20px,2.6vw,30px)}
 .fastb{flex:none;display:flex;align-items:center;justify-content:center;width:var(--f);height:var(--f);border-radius:calc(var(--f)*.2);background:#fff;font-size:calc(var(--f)*.58);line-height:1;font-weight:800}
-.lucke{flex:none;display:flex;align-items:center;justify-content:center;width:calc(var(--f)*1.75);height:var(--f);border-radius:calc(var(--f)*.2);border:3px solid var(--or);background:var(--mellom);font-size:calc(var(--f)*.58);line-height:1;font-weight:800;letter-spacing:.06em}
+.lucke{flex:none;display:flex;align-items:center;justify-content:center;width:calc(var(--f)*var(--l,1.75));height:var(--f);border-radius:calc(var(--f)*.2);border:3px solid var(--or);background:var(--mellom);font-size:calc(var(--f)*.58);line-height:1;font-weight:800;letter-spacing:.06em}
 .lucke.full{background:var(--gul);border-color:var(--gul)}
 .alt{display:flex;justify-content:center;gap:clamp(8px,1.6vw,18px)}
 .alt button{width:clamp(84px,13vw,150px);height:clamp(56px,11dvh,88px);padding-bottom:6px;border-radius:20px;background:var(--gul);box-shadow:inset 0 -8px 0 var(--gulm),0 5px 10px rgba(4,14,45,.35);color:var(--blekk);font-size:clamp(28px,4vw,46px);line-height:1;font-weight:800;letter-spacing:.05em}
@@ -78,13 +78,40 @@ header h1{flex:1;font-size:clamp(22px,3.2vw,38px)}.opp header h1{font-size:clamp
 dialog{border:0;border-radius:28px;padding:28px;max-width:min(440px,92vw);background:var(--lys);color:var(--blekk);font-size:19px}dialog::backdrop{background:rgba(4,14,45,.6)}dialog h2{font-size:28px;margin-bottom:8px}dialog .knapper{margin-top:22px}
 @keyframes rist{20%,60%{translate:-9px 0}40%,80%{translate:9px 0}}@keyframes hopp{40%{translate:0 -26px}70%{translate:0 0}85%{translate:0 -8px}}@keyframes inn{from{scale:.6}}@keyframes dryss{from{translate:0 -260px;opacity:0}}
 .rist{animation:rist .4s}.hopp{animation:hopp .6s}.belonn .flis{animation:inn .35s cubic-bezier(.3,1.7,.5,1)}.konf rect{animation:dryss .9s ease-out backwards}
+/* verdener */
+:root{--b1:#1C6ACB;--b2:#1653B3;--b3:#103C93;--b4:#0D307C}
+[data-v="2"]{--b1:#7B62D6;--b2:#5B48BE;--b3:#3C319A;--b4:#2A2477}
+[data-v="3"]{--b1:#58A9EE;--b2:#3A8ADD;--b3:#2168BF;--b4:#17529F}
+[data-v="4"]{--b1:#5A78F2;--b2:#5A55D8;--b3:#6A3FB8;--b4:#4B2C92}
+[data-v="5"]{--b1:#2A2F86;--b2:#1B1F66;--b3:#10134A;--b4:#090B33}
+html{background:var(--b3)}#app{background:radial-gradient(130% 110% at 12% 0%,var(--b1) 0%,var(--b2) 42%,var(--b3) 74%,var(--b4) 100%)}
+.verdener{display:flex;gap:8px}.verdener button{display:flex;align-items:center;justify-content:center;flex:none;width:56px;height:56px;border-radius:18px;background:var(--dyp);font-size:23px;font-weight:800}.verdener .naa{background:var(--or);color:var(--blekk)}.verdener .laast{color:#9DBCE8}
+.gratis{display:flex;align-items:center;justify-content:center;width:28px;height:28px;margin-right:-6px;border-radius:50%;background:var(--gul);color:var(--blekk);font-size:18px;font-style:normal;font-weight:800}
+.alt.fire{gap:clamp(6px,1.4vw,16px)}.alt.fire button{width:clamp(70px,14vw,150px);font-size:clamp(20px,3.1vw,38px);letter-spacing:.02em}
+/* båten utvikler seg */
+.skifte{position:relative;align-self:stretch;min-height:0}.skifte .figur{position:absolute;inset:0}.gammel{opacity:0}
+.fest .gammel{animation:forvandle 2.4s ease-in both}.fest .ny{animation:fram 2.9s both}.fest .kort{animation:kort 2.9s both}
+@keyframes forvandle{0%{opacity:1;scale:.8;filter:none}20%{filter:brightness(0) invert(1)}30%{scale:.72}40%{scale:.88}50%{scale:.72}60%{scale:.95}70%{scale:.76}80%{scale:1.02}90%{scale:.8;opacity:1;filter:brightness(0) invert(1)}100%{scale:1.15;opacity:0;filter:brightness(0) invert(1)}}
+@keyframes fram{0%,76%{opacity:0;scale:.7;filter:brightness(0) invert(1)}82%{opacity:1;scale:1.1;filter:brightness(0) invert(1)}100%{opacity:1;scale:1;filter:none}}
+@keyframes kort{0%,82%{opacity:0;visibility:hidden}100%{opacity:1}}
+.over{font-size:20px;font-weight:700;color:#3B5583}.utvikling h1{font-size:clamp(28px,3.4vw,42px)}.utvikling .inne{gap:clamp(10px,2vh,20px)}.utvikling p{font-size:19px}
+.deler{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.deler li{padding:7px 14px;border-radius:14px;background:var(--gul);font-weight:700}
+.kraft{display:grid;gap:5px;margin:0}.kraft div{display:grid;grid-template-columns:66px 1fr;align-items:center}.kraft dt{font-weight:700}.kraft dd{display:flex;gap:5px;margin:0}.kraft i{flex:1;height:14px;border-radius:5px;background:#BFD3F0}.kraft .paa{background:#2A6FD0}.kraft .ny{background:var(--or)}
+.hyller>.hylletopp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}.hylletopp h2{font-size:26px;font-weight:700}
+.navnrad{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.navnrad span{font-weight:700;color:#3B5583}.seil .navnrad h2{margin:0}
+.seil>.baatbilde{padding:0}.kammer>.hyller,.kammer>.seil{align-self:safe center}.hylletopp .verdener button{width:48px;height:48px;border-radius:15px;font-size:20px}.hylletopp .verdener{gap:6px}
+.seil>.om{display:grid;gap:10px;padding:14px 18px 16px}.trinn{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.trinn svg{width:100%;border-radius:12px;background:#8FBDF3;border:3px solid transparent}.trinn .naa{border-color:var(--or)}.trinn .skygge{background:var(--mellom)}.trinn .skygge g{filter:none}.trinn .skygge *{fill:#8FA9D2!important;stroke:none!important;opacity:1!important}
+.faner{display:grid;grid-template-columns:repeat(4,auto);gap:6px}.faner button{min-height:46px;padding:0 6px;border-radius:14px;background:var(--mellom);font-size:17px;font-weight:700}.faner .naa{background:var(--dyp);color:#fff}
+.seil .seilvalg{gap:8px}.seil .seilvalg button{border-radius:18px;padding:4px 0 7px;font-size:17px}.seil .seilvalg svg.b{width:76px;height:50px}
+.seil .baatbilde{background:linear-gradient(var(--h1),var(--h2) 74%,var(--h3) 74%)}.seil .baatbilde svg{overflow:hidden;width:100%;height:clamp(140px,22vh,250px)}
 /* stående */
 @media(orientation:portrait){
 .svar .rad{justify-content:center}
 .funn{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.funn .kort{width:min(100%,560px);justify-self:center}.funn .kort h1{text-align:center}.funn .rad,.stj3{justify-content:center}
 .kammer{grid-template-columns:minmax(0,1fr);grid-template-rows:max-content max-content;align-content:start;gap:28px}.seil{width:min(100%,520px);justify-self:center}
 }
-@media(max-width:700px){.motiv .lunde{display:none}.brett .rad{--n:var(--p,4)!important;--g:12px!important;--maks:60px;max-width:calc(var(--n)*60px + (var(--n) - 1)*12px);margin:auto}.kort{border-radius:28px}.kartpanel{flex-direction:column;align-items:stretch;gap:12px;padding:14px;border-radius:26px;text-align:center}.kartpanel .bokst{justify-content:center}.kartpanel h2{font-size:22px}.kartpanel p{font-size:17px;margin-top:2px}.kartpanel .knapp{min-height:58px;font-size:21px}.knapp.kunik span{display:none}.knapp.mork.kunik{width:48px;padding:0}.rund,.pille{height:48px}.rund{width:48px}.pille{padding:0 13px 0 9px;font-size:20px}.knapp.mork{min-height:48px}.valgrad .knapp{padding:6px 18px;min-height:58px;font-size:19px}.valgrad .svarknapp{flex:1}.valgrad .fyll{display:none}.samlet{gap:4px;padding:6px 8px}.nytt svg{width:72px;height:66px}.belonn{flex-direction:column;text-align:center;gap:12px}.belonn .knapp{width:100%}.skatt h3{font-size:16px}.skatt p{font-size:15px}.installer{padding:10px 14px;gap:12px;font-size:15px}.installer img{display:none}}
-@media(orientation:landscape) and (max-height:560px){.scene{overflow-y:auto}.motiv .lunde{display:none}.stave{grid-template-columns:minmax(0,3fr) minmax(0,7fr);grid-template-rows:none}.kiste{grid-template-columns:minmax(0,3fr) minmax(0,7fr);grid-template-rows:none}.kartpanel{padding:8px 14px}.kartpanel p{display:none}.kartpanel .knapp,.knapp{min-height:46px;font-size:18px}.rund,.pille{height:44px}.rund{width:44px}.kartpanel h2{font-size:20px}.installer{display:none}.rad{--f:min(44px,calc((100cqw - (var(--n) - 1)*var(--g,10px))/var(--n)))}.nytt{display:none}}
+@media(max-width:1000px){.karthode .kunik span{display:none}.karthode .kunik{width:56px;padding:0}.verdener button{width:48px;height:48px;border-radius:15px;font-size:20px}.verdener{gap:6px}}
+@media(max-width:700px){.karthode{flex-wrap:wrap}.karthode .verdener{order:9;width:100%}.karthode .verdener button{flex:1;height:44px}.hylletopp h2{font-size:21px}.seil>.om{padding:14px}.deler li{font-size:16px;padding:5px 11px}.utvikling p{font-size:17px}.knapp .gratis{width:24px;height:24px;font-size:16px}.motiv .lunde{display:none}.brett .rad{--n:var(--p,4)!important;--g:12px!important;--maks:60px;max-width:calc(var(--n)*60px + (var(--n) - 1)*12px);margin:auto}.kort{border-radius:28px}.kartpanel{flex-direction:column;align-items:stretch;gap:12px;padding:14px;border-radius:26px;text-align:center}.kartpanel .bokst{justify-content:center}.kartpanel h2{font-size:22px}.kartpanel p{font-size:17px;margin-top:2px}.kartpanel .knapp{min-height:58px;font-size:21px}.knapp.kunik span{display:none}.knapp.mork.kunik{width:48px;padding:0}.rund,.pille{height:48px}.rund{width:48px}.pille{padding:0 13px 0 9px;font-size:20px}.knapp.mork{min-height:48px}.valgrad .knapp{padding:6px 18px;min-height:58px;font-size:19px}.valgrad .svarknapp{flex:1}.valgrad .fyll{display:none}.samlet{gap:4px;padding:6px 8px}.nytt svg{width:72px;height:66px}.belonn{flex-direction:column;text-align:center;gap:12px}.belonn .knapp{width:100%}.skatt h3{font-size:16px}.skatt p{font-size:15px}.installer{padding:10px 14px;gap:12px;font-size:15px}.installer img{display:none}}
+@media(orientation:landscape) and (max-height:560px){.verdener button{width:44px;height:44px}.karthode h1{font-size:20px}.knapp.mork.kunik span{display:none}.utvikling .deler,.utvikling .over{display:none}.scene{overflow-y:auto}.motiv .lunde{display:none}.stave{grid-template-columns:minmax(0,3fr) minmax(0,7fr);grid-template-rows:none}.kiste{grid-template-columns:minmax(0,3fr) minmax(0,7fr);grid-template-rows:none}.kartpanel{padding:8px 14px}.kartpanel p{display:none}.kartpanel .knapp,.knapp{min-height:46px;font-size:18px}.rund,.pille{height:44px}.rund{width:44px}.kartpanel h2{font-size:20px}.installer{display:none}.rad{--f:min(44px,calc((100cqw - (var(--n) - 1)*var(--g,10px))/var(--n)))}.nytt{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px) and (max-height:740px){.installer{display:none}}
