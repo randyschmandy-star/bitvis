@@ -44,11 +44,11 @@ function steg(S, t, dt, si) {
     if (!sover) k.sidenDo += dt;
     if (sover) { k.sovn = klem(k.sovn + 24 / 60 * dt); if (!erNatt(t) && (k.sovn >= 99.5 || (k.lur && k.sovn >= 85 && t - k.fra > 20 * 60000 && !k.lagt))) { k.lagt = false; slutt(S, id, t, si); } }
     else if (k.gjor === 'spis') {
-      const m = Math.min(250 * dt, 99 - k.mat, S.matskaal.mengde * 2);
+      const m = Math.min(140 * dt, 99 - k.mat, S.matskaal.mengde * 2);
       if (m > 0) { k.mat += m; S.matskaal.mengde = klem(S.matskaal.mengde - m / 2); k.venn += m / 14 * (S.matskaal.type === KATTER[id].liker ? 1.6 : 1); }
       if (k.mat >= 98.5 || S.matskaal.mengde < 0.5) { if (S.matskaal.mengde < 0.5) S.matskaal.mengde = 0; slutt(S, id, t, si); }
     } else if (k.gjor === 'drikk') {
-      const m = Math.min(300 * dt, 99 - k.vann, S.vannskaal * 2);
+      const m = Math.min(150 * dt, 99 - k.vann, S.vannskaal * 2);
       if (m > 0) { k.vann += m; S.vannskaal = klem(S.vannskaal - m / 2); k.venn += m / 20; }
       if (k.vann >= 98.5 || S.vannskaal < 0.5) { if (S.vannskaal < 0.5) S.vannskaal = 0; slutt(S, id, t, si); }
     } else if (k.gjor === 'do') { if (t - k.fra >= 7000) { k.sidenDo = 0; nyKlump(S); slutt(S, id, t, si); } }
