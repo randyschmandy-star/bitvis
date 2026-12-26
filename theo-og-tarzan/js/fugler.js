@@ -7,6 +7,12 @@ const FUGLER = {
   rodstrupe: { navn: 'Rødstrupe', b: 128, brett: true, sang: [[3200, 0, 0.1, 4200], [4400, 0.13, 0.08, 3000], [3600, 0.24, 0.12, 4800], [2600, 0.4, 0.16, 3300]] },
   graspurv: { navn: 'Gråspurv', b: 130, brett: true, sang: [[3000, 0, 0.07, 2300], [3100, 0.2, 0.07, 2400], [3000, 0.42, 0.07, 2300]] },
   skjaere: { navn: 'Skjære', b: 236, brett: false, sang: [[900, 0, 0.05, 700], [900, 0.08, 0.05, 700], [900, 0.16, 0.05, 700], [900, 0.24, 0.05, 700]] },
+  flaggspett: { navn: 'Flaggspett', b: 178, brett: false, sang: [[2500, 0, 0.06, 2100], [2500, 0.38, 0.06, 2100], [2500, 0.76, 0.06, 2100]] },
+  notteskrike: { navn: 'Nøtteskrike', b: 218, brett: false, sang: [[1150, 0, 0.22, 820], [1100, 0.32, 0.26, 780]] },
+  spettmeis: { navn: 'Spettmeis', b: 136, brett: true, sang: [[2300, 0, 0.1, 2900], [2300, 0.16, 0.1, 2900], [2300, 0.32, 0.1, 2900], [2300, 0.48, 0.1, 2900]] },
+  bokfink: { navn: 'Bokfink', b: 136, brett: true, sang: [[4200, 0, 0.07, 3700], [3900, 0.1, 0.07, 3400], [3500, 0.2, 0.07, 3000], [3100, 0.3, 0.07, 2700], [2600, 0.4, 0.09, 2300], [3300, 0.52, 0.16, 4100]] },
+  gronnfink: { navn: 'Grønnfink', b: 138, brett: true, sang: [[2800, 0, 0.05, 2600], [2800, 0.08, 0.05, 2600], [2800, 0.16, 0.05, 2600], [3500, 0.32, 0.34, 2700]] },
+  sidensvans: { navn: 'Sidensvans', b: 146, brett: true, sang: [[5200, 0, 0.32, 4900], [5200, 0.42, 0.32, 4900]] },
 };
 const Fugl = (() => {
   const RUTER = [[283, 0, 567, 812], [925, 0, 567, 812]], NAVN = Object.keys(FUGLER);
@@ -57,7 +63,8 @@ const Fugl = (() => {
   function bok() { const n = antall(); dialog(`<h2>Fugleboka</h2><p>${n === NAVN.length ? 'Du har sett alle fuglene!' : n ? `Du har sett ${n} av ${NAVN.length} fugler.` : 'Trykk på en fugl i vinduet, så havner den her.'}</p><div class="skatter fugler">${NAVN.map((f) => { const a = sett_()[f]; return `<figure class="${a ? '' : 'mangler'}">${bilde('fugl-' + f)}<figcaption>${a ? FUGLER[f].navn : '?'}</figcaption></figure>`; }).join('')}</div><button class="ferdig" data-g="lukk">Lukk</button>`, 'bred'); }
   const knapper = () => `<p class="hint">Trykk på en fugl</p><button class="ferdig hvit" data-moro="froe">Strø frø</button><button class="ferdig hvit" data-moro="fuglebok">Fuglebok</button><button class="ferdig" data-g="ferdig">Ferdig</button>`;
   Eget.steder.fugl = { tegn, ned, flytt() {}, opp() {}, slutt() { L = []; }, midt: () => ({ x: smal ? 1100 : 900, y: 520, h: 940 }), tekst: () => (ids.length > 1 && !smal ? 'Fuglekikking' : `${N()} ser på fugler`), knapper, nokkel: () => 'fugl' };
-  return { start, froer, bok, get fugler() { return L; }, kropp };
+  const prov = (navn) => { neste = 99; L = navn.map((n, i) => ({ n, p: PINNER[i], st: i === 5 ? 'inn' : 'sitter', t: 0, x: PINNER[i].x, y: PINNER[i].y, x0: 1400, y0: 150, snu: 1, hopp: 0, pikk: 0, vent: 9, igjen: 99, vis: 0, fase: i })); }; // for testen: bestemte fugler på plass
+  return { prov, start, froer, bok, get fugler() { return L; }, kropp };
 })();
 MORO.splice(MORO.findIndex((q) => q[0] === 'lege'), 0, ['fugler', 'Fugler', () => bilde('fugl-dompap')]);
 Object.assign(MORO_GJOR, { fugler: () => Fugl.start(), froe: () => Fugl.froer(), fuglebok: () => Fugl.bok() });
