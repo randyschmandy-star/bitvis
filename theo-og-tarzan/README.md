@@ -6,6 +6,7 @@ Et kjæledyrspill i tamagotchi-stil for iPad og telefon, uten reklame og uten in
 - `js/lager.js` lagring på enheten
 - `js/katt.js` setter kattene sammen av delene i `img/` og beveger dem
 - `js/scene.js` stua, kameraet, himmelen utenfor vinduet og partiklene
+- `js/film.js` filmsnuttene i `film/`, som vises mens den valgte katten spiser eller drikker
 - `js/app.js` knapper, berøring, lek og dialoger
 - `js/lyd.js` lydene, laget i nettleseren
 - `sw.js` gjør at spillet virker uten nett. Nye filer må inn i lista der.

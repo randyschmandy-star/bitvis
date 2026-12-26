@@ -39,3 +39,7 @@ button{font:inherit;color:inherit;border:0;margin:0;padding:0;background:none;cu
 }
 @media (max-height:480px) and (orientation:landscape){#bar,#bar.m-alt{display:flex;flex-wrap:nowrap;height:calc(92px + var(--ob));padding-top:8px;padding-bottom:calc(8px + var(--ob))}.knapp,.m-mat .knapp,.m-lek .knapp{height:auto;padding:3px 6px 6px}.knapp b{font-size:14px}.mal{height:7px}#topp{top:8px}.chip canvas{width:44px;height:44px}#si{top:66px}#knapper{flex-direction:row}#bar.m-kos,#bar.m-borst{flex-direction:row}.kort{max-height:calc(100vh - 20px);padding:14px 18px}.par canvas{max-width:180px}.sand{aspect-ratio:3.8}.midt{flex:0 1 240px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* filmsnutter over stua: hele flaten på nettbrett, et kort på stående telefon */
+#film{position:fixed;z-index:4;left:0;right:0;top:0;height:var(--scene,80vh);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s,visibility 0s .45s;overflow:hidden}#film.paa{opacity:1;visibility:visible;transition:opacity .45s}
+#film video{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--x,50%) 85%}
+@media (max-aspect-ratio:1/1){#film{display:grid;place-items:end center;padding:0 12px 44px;background:rgba(46,31,117,.38);box-sizing:border-box}#film video{width:min(100%,760px);height:auto;aspect-ratio:4/3;border-radius:28px;box-shadow:0 0 0 5px #fff,0 18px 40px rgba(30,16,80,.45)}}

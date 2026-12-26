@@ -220,13 +220,17 @@ function tikk() {
   for (const id of IDER) { const k = S.katter[id], a = Scene.A[id]; if (k.gjor || k.skal || a.sprett >= 0 || (modus && modus !== 'mat' && (id === S.valgt || modus === 'lek'))) continue; const v = vil(S, id, naa); if (v) sendTil(id, v, false, 200); }
   steg(S, naa, gap / 60000, hendte); S.sist = naa; sjekkNiva(); bar(true);
 }
+function visFilm() {
+  const n = `${S.valgt}-${K().gjor}`, f = FILMER[n], a = Scene.A[S.valgt];
+  Film.vis(f && !modus && !a.gar && Scene.kam.fri === null && (!f.mat || f.mat === S.matskaal.type) ? n : null);
+}
 function lokke(t) {
   requestAnimationFrame(lokke); const dt = Math.min((t - forrige) / 1000, 0.05); forrige = t; if (!klar || document.hidden) return;
   if (t - sisteTikk > 250) { sisteTikk = t; tikk(); } if (t - lagreTid > 4000) { lagreTid = t; lagre(); } if (t - chipT > 900) { chipT = t; chips(); }
   if (modus === 'lek') jakt(dt); if (toastT && t > toastT) { $('#si').hidden = true; toastT = 0; }
-  Scene.tegn(dt, modus, maalKamera(), modus === 'borst' ? 'borst' : null);
+  visFilm(); Scene.tegn(dt, modus, maalKamera(), modus === 'borst' ? 'borst' : null);
 }
-function maaling() { const h = $('#bar').getBoundingClientRect().height; Scene.storrelse(innerHeight - h + 22); }
+function maaling() { const h = $('#bar').getBoundingClientRect().height; Scene.storrelse(innerHeight - h + 22); document.documentElement.style.setProperty('--scene', innerHeight - h + 22 + 'px'); }
 addEventListener('resize', () => klar && maaling());
 addEventListener('pagehide', () => klar && lagre()); document.addEventListener('visibilitychange', () => { if (!klar) return; if (document.hidden) { lagre(); Lyd.purr(false); Lyd.stille(); } else { tikk(); } });
 // Er spillet åpent i to faner, gjelder den som ble brukt sist
@@ -243,6 +247,6 @@ for (const h of ['gesturestart', 'contextmenu', 'dragstart']) document.addEventL
   for (const k of IDER) Scene.lagKart(k);
   Scene.start(lerret, $('#himmel'), rom); const r = taIgjen(S, NAA()); Scene.plasser(); bar(); chips(); lydKnapp(); maaling(); Scene.kam.x = Scene.A[S.valgt].x;
   klar = true; document.body.classList.add('klar'); if (!S.sett) velkommen(); else if (r.min > 30) tilbake(r); lagre(); if (Lager.feil) si('Nettleseren lar ikke spillet lagre. Slå av privat modus, så husker kattene deg.', 7000);
-  for (const id of IDER) { const k = S.katter[id]; if (k.skal && !k.gjor) sendTil(id, k.skal); } requestAnimationFrame(lokke);
+  for (const id of IDER) { const k = S.katter[id]; if (k.skal && !k.gjor) sendTil(id, k.skal); } requestAnimationFrame(lokke); Film.forbered();
 })();
 if ('serviceWorker' in navigator && /^http/.test(location.protocol) && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});

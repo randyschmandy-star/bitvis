@@ -6,7 +6,7 @@ const KATTER = {
 const IDER = ['theo', 'tarzan'];
 const BEHOV = ['mat', 'vann', 'kos', 'lek', 'pels', 'sovn'];
 const PER_TIME = { mat: 7, vann: 8, kos: 6, lek: 6, pels: 2.5, sovn: 6 }; // så mye går ned per time når de er våkne
-const SMAK = 14000; // en mett katt tar en smakebit så lenge (ms)
+const SMAK = 16000; // en mett katt tar en smakebit så lenge (ms)
 const GULV = 4, MAKS_BORTE = 30 * 24 * 60; // minutter
 const klem = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
 const erNatt = (t) => { const h = new Date(t).getHours(); return h >= 21 || h < 7; };
