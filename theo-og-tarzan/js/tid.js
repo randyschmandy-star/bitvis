@@ -6,7 +6,7 @@ const KATTER = {
 const IDER = ['theo', 'tarzan'];
 const BEHOV = ['mat', 'vann', 'kos', 'lek', 'pels', 'sovn'];
 const PER_TIME = { mat: 7, vann: 8, kos: 6, lek: 6, pels: 2.5, sovn: 6 }; // så mye går ned per time når de er våkne
-const SMAK = 16000; // en mett katt tar en smakebit så lenge (ms)
+const SMAK = 8000; // en mett katt tar en smakebit så lenge (ms)
 const GULV = 4, MAKS_BORTE = 30 * 24 * 60; // minutter
 const klem = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
 const erNatt = (t) => { const h = new Date(t).getHours(); return h >= 21 || h < 7; };
@@ -37,29 +37,39 @@ function vil(S, id, t) {
 function begynn(S, id, hva, t, si, lagt) { const k = S.katter[id]; k.gjor = hva; k.skal = null; if (hva !== 'spis' && hva !== 'drikk') k.smak = false; k.fra = t; k.lur = hva === 'sov' && !erNatt(t); if (hva === 'sov' && !lagt) k.lagt = false; if (lagt) k.lagt = true; si?.(id, hva, t); }
 function slutt(S, id, t, si) { const k = S.katter[id], g = k.gjor; k.gjor = null; si?.(id, 'ferdig-' + g, t, (t - k.fra) / 60000); }
 
+// Vises det film av måltidet, varer måltidet like lenge som filmen: { id, igjen: () => ms }
+let filmet = null;
+function filmFerdig(S, id, t, si) {
+  const k = S.katter[id], mat = k.gjor === 'spis', b = mat ? 'mat' : 'vann', m = k.smak ? 0 : Math.max(0, Math.min(99 - k[b], (mat ? S.matskaal.mengde : S.vannskaal) * 2));
+  filmet = null; if (!mat && k.gjor !== 'drikk') return; k[b] += m; k.venn += mat ? m / 14 * (S.matskaal.type === KATTER[id].liker ? 1.6 : 1) : m / 20;
+  if (mat) { S.matskaal.mengde = klem(S.matskaal.mengde - m / 2); if (S.matskaal.mengde < 0.5) S.matskaal.mengde = 0; } else { S.vannskaal = klem(S.vannskaal - m / 2); if (S.vannskaal < 0.5) S.vannskaal = 0; }
+  slutt(S, id, t, si); k.smak = false;
+}
+
 // Ett tidssteg på dt minutter
 function steg(S, t, dt, si) {
   for (const id of IDER) {
-    const k = S.katter[id], sover = k.gjor === 'sov';
+    const k = S.katter[id], sover = k.gjor === 'sov', film = filmet?.id === id, del = film ? Math.min(1, dt * 60000 / Math.max(filmet.igjen(), 1)) : 0;
     for (const b of BEHOV) if (!(sover && b === 'sovn')) k[b] = klem(k[b] - PER_TIME[b] / 60 * dt * (sover ? 0.35 : 1), Math.min(GULV, k[b]));
     if (!sover) k.sidenDo += dt;
     if (sover) { k.sovn = klem(k.sovn + 24 / 60 * dt); if (!erNatt(t) && (k.sovn >= 99.5 || (k.lur && k.sovn >= 85 && t - k.fra > 20 * 60000 && !k.lagt))) { k.lagt = false; slutt(S, id, t, si); } }
     else if (k.smak && (k.gjor === 'spis' || k.gjor === 'drikk')) { // mett, men smaker likevel
       const mat = k.gjor === 'spis'; if (mat) S.matskaal.mengde = klem(S.matskaal.mengde - 60 * dt); else S.vannskaal = klem(S.vannskaal - 60 * dt);
-      if (t - k.fra >= SMAK || (mat ? S.matskaal.mengde : S.vannskaal) < 0.5) { slutt(S, id, t, si); k.smak = false; }
+      if (film) continue; if (t - k.fra >= SMAK || (mat ? S.matskaal.mengde : S.vannskaal) < 0.5) { slutt(S, id, t, si); k.smak = false; }
     } else if (k.gjor === 'spis') {
-      const m = Math.min(140 * dt, 99 - k.mat, S.matskaal.mengde * 2);
+      const m = Math.min(film ? del * (99 - k.mat) : 400 * dt, 99 - k.mat, S.matskaal.mengde * 2);
       if (m > 0) { k.mat += m; S.matskaal.mengde = klem(S.matskaal.mengde - m / 2); k.venn += m / 14 * (S.matskaal.type === KATTER[id].liker ? 1.6 : 1); }
-      if (k.mat >= 98.5 || S.matskaal.mengde < 0.5) { if (S.matskaal.mengde < 0.5) S.matskaal.mengde = 0; slutt(S, id, t, si); }
+      if (!film && (k.mat >= 98.5 || S.matskaal.mengde < 0.5)) { if (S.matskaal.mengde < 0.5) S.matskaal.mengde = 0; slutt(S, id, t, si); }
     } else if (k.gjor === 'drikk') {
-      const m = Math.min(150 * dt, 99 - k.vann, S.vannskaal * 2);
+      const m = Math.min(film ? del * (99 - k.vann) : 420 * dt, 99 - k.vann, S.vannskaal * 2);
       if (m > 0) { k.vann += m; S.vannskaal = klem(S.vannskaal - m / 2); k.venn += m / 20; }
-      if (k.vann >= 98.5 || S.vannskaal < 0.5) { if (S.vannskaal < 0.5) S.vannskaal = 0; slutt(S, id, t, si); }
+      if (!film && (k.vann >= 98.5 || S.vannskaal < 0.5)) { if (S.vannskaal < 0.5) S.vannskaal = 0; slutt(S, id, t, si); }
     } else if (k.gjor === 'do') { if (t - k.fra >= 7000) { k.sidenDo = 0; nyKlump(S); slutt(S, id, t, si); } }
   }
 }
 // Tar igjen all tid siden sist. Gir tilbake hva som skjedde.
 function taIgjen(S, naa) {
+  filmet = null;
   const sum = { min: 0, theo: { sov: 0, spis: 0, drikk: 0, do: 0 }, tarzan: { sov: 0, spis: 0, drikk: 0, do: 0 } };
   let igjen = Math.min((naa - S.sist) / 60000, MAKS_BORTE);
   if (!(igjen > 0)) { S.sist = naa; return sum; } // klokka er stilt tilbake

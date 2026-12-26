@@ -1,6 +1,8 @@
 // Alle lydene lages her, uten lydfiler.
 const Lyd = (() => {
   let c = null, ut = null;
+  // uten dette kan iPad legge om lyden når en filmsnutt starter
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* eldre nettlesere */ }
   const paa = () => S.lyd;
   const start = () => {
     if (!c) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; c = new A(); ut = c.createGain(); ut.gain.value = 0.5; ut.connect(c.destination); }

@@ -142,7 +142,7 @@ const Scene = (() => {
   const ringer = [];
   function maaltid(id, dt, spis) {
     const a = A[id], P = STED[spis ? 'mat' : 'vann'], v = a.side || 1; a.mt += dt; const n = Math.floor(a.mt / (spis ? 0.62 : 0.36)), T = 0.5 - 0.5 * Math.cos(a.mt / (spis ? 0.62 : 0.36) * Math.PI * 2);
-    if (a.bitNr !== n) { a.bitNr = n; if (n % 6 !== 5) { Lyd.spill(spis ? 'tygg' : 'lepj'); if (!spis) ringer.push({ x: P.x + v * 20, t: 0, s: 1 }); } }
+    if (a.bitNr !== n) { a.bitNr = n; if (n % 6 !== 5) { if (id === S.valgt && !Film.vil) Lyd.spill(spis ? 'tygg' : 'lepj'); if (!spis) ringer.push({ x: P.x + v * 20, t: 0, s: 1 }); } }
     return { dupp: n % 6 === 5 ? 0 : T };
   }
   function vannflate(dt) { // ringer som brer seg i vannet

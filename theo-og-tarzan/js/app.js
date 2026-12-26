@@ -221,15 +221,19 @@ function tikk() {
   for (const id of IDER) { const k = S.katter[id], a = Scene.A[id]; if (k.gjor || k.skal || a.sprett >= 0 || (modus && modus !== 'mat' && (id === S.valgt || modus === 'lek'))) continue; const v = vil(S, id, naa); if (v) sendTil(id, v, false, 200); }
   steg(S, naa, gap / 60000, hendte); S.sist = naa; sjekkNiva(); bar(true);
 }
+let hvil = 0, hopp = 0, spart = 0;
 function visFilm() {
   const n = `${S.valgt}-${K().gjor}`, f = FILMER[n], a = Scene.A[S.valgt];
   Film.vis(f && !modus && !a.gar && Scene.kam.fri === null ? n : null);
+  filmet = Film.paa && f ? { id: S.valgt, igjen: () => Film.igjen } : null;
+  if (Film.folg()) { filmFerdig(S, S.valgt, NAA(), hendte); Film.vis(null); }
 }
 function lokke(t) {
   requestAnimationFrame(lokke); const dt = Math.min((t - forrige) / 1000, 0.05); forrige = t; if (!klar || document.hidden) return;
   if (t - sisteTikk > 250) { sisteTikk = t; tikk(); } if (t - lagreTid > 4000) { lagreTid = t; lagre(); } if (t - chipT > 900) { chipT = t; chips(); }
   if (modus === 'lek') jakt(dt); if (toastT && t > toastT) { $('#si').hidden = true; toastT = 0; }
-  visFilm(); Scene.tegn(dt, modus, maalKamera(), modus === 'borst' ? 'borst' : null);
+  visFilm(); hvil = Film.paa ? hvil + dt : 0; if (hvil > 0.6 && innerWidth > innerHeight && ++hopp % 3) { spart += dt; return; } // filmen dekker stua, så den kan tegnes sjeldnere
+  const d = Math.min(dt + spart, 0.15); spart = 0; Scene.tegn(d, modus, maalKamera(), modus === 'borst' ? 'borst' : null);
 }
 function maaling() { const h = $('#bar').getBoundingClientRect().height; Scene.storrelse(innerHeight - h + 22); document.documentElement.style.setProperty('--scene', innerHeight - h + 22 + 'px'); }
 addEventListener('resize', () => klar && maaling());
