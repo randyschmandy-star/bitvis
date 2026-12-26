@@ -13,7 +13,7 @@ const klem = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
 const erNatt = (t) => { const d = new Date(t), h = d.getHours() + d.getMinutes() / 60; return h >= 19.5 || h < 7; };
 const nyKatt = (o) => ({ mat: 46, vann: 52, kos: 60, lek: 40, pels: 55, sovn: 84, venn: 0, gjor: null, skal: null, lur: false, sidenDo: 120, x: 0, y: 0, band: { farge: 'roed', pynt: 'bjelle' }, ...o });
 const nyttSpill = (naa) => ({
-  v: 1, start: naa, sist: naa, aktiv: naa, lyd: true, sett: false, valgt: 'theo',
+  v: 1, start: naa, sist: naa, aktiv: naa, lyd: true, musikk: true, sett: false, valgt: 'theo',
   matskaal: { mengde: 0 }, vannskaal: 0, sand: [{ x: 30, y: 40 }, { x: 68, y: 62 }],
   katter: { theo: nyKatt({ x: 1104, y: 872, band: { farge: 'roed', pynt: 'bjelle' } }), tarzan: nyKatt({ x: 868, y: 900, mat: 40, lek: 52, pels: 62, band: { farge: 'blaa', pynt: 'bjelle' } }) },
   dagbok: [{ t: naa, tekst: 'Theo og Tarzan flyttet inn.' }],

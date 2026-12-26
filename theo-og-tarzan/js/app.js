@@ -157,10 +157,11 @@ document.addEventListener('click', (e) => {
   if (d.g === 'ferdig') { Lyd.spill('trykk'); return settModus(null); } if (d.g === 'lukk') return lukk();
   if (d.g === 'hei') { S.sett = true; lukk(); Lyd.spill('mjau', 1); for (const id of IDER) if (!S.katter[id].gjor) Scene.A[id].mjau = 0.7; return; }
   if (d.g === 'dagbok') return dagbok(); if (d.g === 'lyd') { S.lyd = !S.lyd; if (!S.lyd) Lyd.purr(false); lydKnapp(); lagre(); return Lyd.spill('trykk'); }
+  if (d.g === 'musikk') { if (S.lyd && S.musikk) S.musikk = false; else S.lyd = S.musikk = true; lydKnapp(); lagre(); return Lyd.spill('trykk'); } // er alt stille, slår noten på lyden også
   if (GJOR[d.g]) { Lyd.spill('trykk'); GJOR[d.g](); }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#dlg').hidden) { if ($('[data-g=hei]')) $('[data-g=hei]').click(); else lukk(); } else if (modus) settModus(null); } });
-function lydKnapp() { const b = $('[data-g=lyd]'); b.setAttribute('aria-label', S.lyd ? 'Slå av lyden' : 'Slå på lyden'); b.classList.toggle('av', !S.lyd); }
+function lydKnapp() { const b = $('[data-g=lyd]'); b.setAttribute('aria-label', S.lyd ? 'Slå av lyden' : 'Slå på lyden'); b.classList.toggle('av', !S.lyd); const m = $('[data-g=musikk]'), p = S.lyd && S.musikk; m.setAttribute('aria-label', p ? 'Slå av musikken' : 'Slå på musikken'); m.classList.toggle('av', !p); }
 
 const lerret = $('#lerret'); let grep = null;
 lerret.addEventListener('pointerdown', (e) => {
@@ -236,6 +237,7 @@ function visFilm() {
   if (Film.folg()) { filmFerdig(S, S.valgt, NAA(), hendte); Film.vis(null); }
   // uten film følger lyden den tegnede katten
   const g = K().gjor; Lyd.maaltid(Film.paa && Film.vil ? n : ved(g) && !a.gar && !Film.vil ? n : null, Film.vil ? Film.tid : (NAA() - K().fra) / 1000);
+  Lyd.musikk(erNatt(NAA()) ? 'kveld' : 'dag');
 }
 function lokke(t) {
   requestAnimationFrame(lokke); const dt = Math.min((t - forrige) / 1000, 0.05); forrige = t; if (!klar || document.hidden) return;

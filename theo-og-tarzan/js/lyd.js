@@ -1,4 +1,4 @@
-// Alle lydene lages her, uten lydfiler.
+// Musikken og lyden av måltidene er opptak i lyd/. Resten lages her.
 const Lyd = (() => {
   let c = null, ut = null;
   const paa = () => S.lyd;
@@ -26,6 +26,21 @@ const Lyd = (() => {
     if (!paa()) navn = null; if (na && na.navn !== navn) { const m = na; na = null; try { m.g.gain.setTargetAtTime(0, c.currentTime, 0.04); m.s.stop(c.currentTime + 0.25); } catch { /* alt slutt */ } }
     if (!navn || na || !c || c.state !== 'running') return; const b = spor[navn]; if (!b) return hentSpor(); if (!b.duration || t >= b.duration) return;
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.connect(g).connect(c.destination); s.start(0, t); na = { navn, s, g };
+  }
+  // Musikken går i løkke (kilde/musikk.py lager filene og gir lengden). Kalles hele tiden med navnet på låta, eller null når det skal være stille.
+  // Den ligger lavt, og enda lavere mens kattene spiser, drikker eller maler
+  const MUSIKK = { dag: { lengde: 45.188, styrke: 0.17 }, kveld: { lengde: 94.06198, styrke: 0.15 } }, KANT = 0.25;
+  let mus = null, henter = null, musFeil = 0;
+  function musikk(navn) {
+    if (!paa() || !S.musikk) navn = null; if (!c) return;
+    if (mus && mus.navn !== navn) { const m = mus; mus = null; m.g.gain.cancelScheduledValues(c.currentTime); m.g.gain.setTargetAtTime(0, c.currentTime, navn ? 1 : 0.15); m.s.stop(c.currentTime + (navn ? 5 : 1)); }
+    if (!navn || c.state !== 'running') return; const M = MUSIKK[navn];
+    if (mus) { const v = M.styrke * (na ? 0.3 : mal ? 0.55 : 1); if (v !== mus.v) { mus.v = v; mus.g.gain.cancelScheduledValues(c.currentTime); mus.g.gain.setTargetAtTime(v, c.currentTime, v < M.styrke ? 0.25 : 0.9); } return; }
+    if (henter || performance.now() < musFeil) return; henter = navn;
+    fetch(`lyd/musikk-${navn}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => new Promise((ok, nei) => c.decodeAudioData(b, ok, nei))).then((b) => {
+      henter = null; if (mus || !paa() || !S.musikk) return;
+      const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = KANT; s.loopEnd = KANT + M.lengde; g.gain.value = 0; s.connect(g).connect(c.destination); s.start(0, KANT); mus = { navn, s, g, v: 0 };
+    }).catch(() => { henter = null; musFeil = performance.now() + 20000; });
   }
   const forrige = {};
   const spillAv = (navn, a) => {
@@ -89,5 +104,5 @@ const Lyd = (() => {
     if (!start()) return; if (c.state === 'running') return spillAv(navn, a);
     // er lyden ikke i gang ennå, spilles den bare hvis det går raskt. Ellers ville alt som ventet, komme på en gang
     const n = performance.now(); c.resume().then(() => { if (performance.now() - n < 300) spillAv(navn, a); }).catch(() => {});
-  } catch { /* uten lyd */ } }, start, purr, maaltid, stille() { c?.suspend().catch(() => {}); } };
+  } catch { /* uten lyd */ } }, start, purr, maaltid, musikk, stille() { c?.suspend().catch(() => {}); } };
 })();
