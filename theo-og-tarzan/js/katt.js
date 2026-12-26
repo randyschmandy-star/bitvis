@@ -1,154 +1,135 @@
-// Kattene som dukker: delene fra img/ settes sammen og beveges her.
-const DELER = ['hode', 'snute', 'profil', 'kjeve', 'huk', 'fbeinv', 'fbeinh', 'floke', 'nakke', 'ore', 'lokk', 'sitt', 'side', 'beinf', 'beinb', 'krull', 'h1', 'h2', 'h3', 'pote'];
+// Bildene av kattene, og det som får dem til å leve. Hver positur er ett helt bilde.
+// Et rutenett over bildet bøyes i WebGL: bryst som puster, hode som snur seg, ører og hale som rører på seg, pels som følger hånda.
 const Bilder = {};
 const lastBilde = (n) => new Promise((ok, nei) => { const i = new Image(); i.onload = () => { Bilder[n] = i; ok(i); }; i.onerror = () => nei(new Error(n)); i.src = `img/${n}.webp`; });
 const KS = 0.44; // hvor stor en katt er i rommet
-const UTSEENDE = {
-  tarzan: { iris: ['#E4CF86', '#B49A45', '#5F5A22'], kant: '#4A2A20', hale: ['h1', 'h1', 'h2'], tupp: 'h3', strek: '#7A4238' },
-  theo: { iris: ['#E3DE9C', '#A8A552', '#4F5A2A'], kant: '#0B090E', hale: ['h1', 'h1', 'h1'], tupp: 'h1', strek: '#0B090E' },
-};
-const lagIris = (f) => {
-  const c = document.createElement('canvas'); c.width = c.height = 220; const x = c.getContext('2d'); x.translate(110, 110);
-  const g = x.createRadialGradient(0, 12, 8, 0, 0, 108); g.addColorStop(0, f[0]); g.addColorStop(0.55, f[1]); g.addColorStop(0.92, f[2]); g.addColorStop(1, '#17120F');
-  x.fillStyle = g; x.fillRect(-110, -110, 220, 220);
-  for (let i = 0; i < 320; i++) { const a = i * 2.39996, r1 = 30 + (i * 37 % 20), r2 = 66 + (i * 53 % 40); x.strokeStyle = i % 3 ? 'rgba(255,248,200,.16)' : 'rgba(40,34,8,.24)'; x.lineWidth = 0.8 + (i % 4) * 0.5; x.beginPath(); x.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); x.lineTo(Math.cos(a + 0.05) * r2, Math.sin(a + 0.05) * r2); x.stroke(); }
-  return c;
-};
-const IRIS = {};
-const del = (x, n, b, h, dx, dy) => x.drawImage(Bilder[n], dx, dy, b, h);
+const HOYDE = 950; // høyden på en sittende katt før KS
 
-function oye(x, n, cx, s, p) {
-  const u = UTSEENDE[n], o = p.apen;
-  x.save(); x.translate(cx, 270); x.drawImage(Bilder[n + '-lokk'], -75, -65, 150, 130); x.scale(s, 1);
-  if (o < 0.08) {
-    x.strokeStyle = n === 'theo' ? '#8D8797' : u.strek; x.lineWidth = 6.5; x.lineCap = 'round'; x.beginPath();
-    if (p.glad) { x.moveTo(-44, 16); x.bezierCurveTo(-24, -18, 24, -20, 48, 10); } else { x.moveTo(-46, 4); x.bezierCurveTo(-24, 28, 24, 28, 48, 0); }
-    x.stroke(); x.restore(); return;
-  }
-  const t = -50 * o + 30 * (1 - o), b = 46;
-  const f = new Path2D(); f.moveTo(-56, 10); f.bezierCurveTo(-44, t * 0.86, -8, t * 1.14, 24, t * 0.94); f.bezierCurveTo(46, t * 0.7, 58, -18 * o, 58, -4); f.bezierCurveTo(50, b * 0.74, 18, b * 1.06, -14, b * 0.98); f.bezierCurveTo(-36, b * 0.86, -50, 26, -56, 10);
-  x.save(); x.clip(f); x.scale(s, 1);
-  const bx = p.sx * 9, by = p.sy * 8;
-  x.drawImage(IRIS[n], bx - 64, by - 62, 128, 124);
-  const pr = 15 + 19 * p.pupill; x.fillStyle = '#0A070C'; x.beginPath(); x.ellipse(bx, by, pr, Math.max(pr, 36), 0, 0, 7); x.fill();
-  const g = x.createLinearGradient(0, t - 4, 0, t + 46); g.addColorStop(0, 'rgba(10,4,12,.72)'); g.addColorStop(1, 'rgba(10,4,12,0)'); x.fillStyle = g; x.fillRect(-70, t - 6, 140, 60);
-  const g2 = x.createRadialGradient(bx, 40, 2, bx, 40, 40); g2.addColorStop(0, 'rgba(255,250,210,.4)'); g2.addColorStop(1, 'rgba(255,250,210,0)'); x.fillStyle = g2; x.fillRect(-60, 0, 120, 60);
-  x.fillStyle = 'rgba(255,255,255,.96)'; x.beginPath(); x.ellipse(bx * 0.5 - 15, by * 0.5 - 17, 12, 13.5, -0.4, 0, 7); x.fill();
-  x.fillStyle = 'rgba(255,255,255,.6)'; x.beginPath(); x.arc(bx * 0.5 + 17, by * 0.5 + 17, 5.5, 0, 7); x.fill();
-  if (p.vat) { x.fillStyle = 'rgba(220,240,255,.55)'; x.beginPath(); x.ellipse(0, 40, 34, 9, 0, 0, 7); x.fill(); }
-  x.restore();
-  x.strokeStyle = u.kant; x.lineWidth = 6; x.lineJoin = 'round'; x.stroke(f); x.lineWidth = 2; x.strokeStyle = 'rgba(255,240,235,.22)'; x.beginPath(); x.moveTo(-48, 24); x.bezierCurveTo(-30, 50, 20, 56, 52, 12); x.stroke();
-  x.restore();
-}
-function hode(x, n, p) {
-  // origo er der hodet møter nakken
-  x.save(); x.translate(p.hx, p.hy); x.rotate(p.hr); x.scale(1, p.hs); x.translate(-320, -400);
-  for (const s of [-1, 1]) { x.save(); x.translate(320 + s * 128 - p.sx * 7, 150 - p.sy * 4); x.scale(-s * 0.92, 0.92); x.rotate(-0.1 + (s < 0 ? p.oreV : p.oreH)); del(x, n + '-ore', 220, 260, -118, -196); x.restore(); }
-  del(x, n + '-hode', 640, 560, 0, 0);
-  x.save(); x.translate(p.sx * 5, p.sy * 4); oye(x, n, 222, -1, p); oye(x, n, 418, 1, p); x.restore();
-  x.translate(p.sx * 11, p.sy * 7); del(x, n + '-snute', 640, 560, 0, 0); // snuten flytter seg mest, så hodet får dybde
-  x.strokeStyle = n === 'theo' ? 'rgba(70,44,56,.85)' : 'rgba(122,62,60,.8)'; x.lineWidth = 4.6; x.lineCap = 'round'; x.lineJoin = 'round';
-  const m = p.munn;
-  if (m > 0.05) {
-    const h = 12 + 40 * m; x.beginPath(); x.moveTo(290, 402); x.quadraticCurveTo(306, 410, 320, 399); x.quadraticCurveTo(334, 410, 350, 402); x.bezierCurveTo(352, 402 + h * 0.8, 338, 402 + h, 320, 402 + h); x.bezierCurveTo(302, 402 + h, 288, 402 + h * 0.8, 290, 402);
-    x.fillStyle = '#6E1F33'; x.fill(); x.save(); x.clip(); x.fillStyle = '#F2909C'; x.beginPath(); x.ellipse(320, 402 + h * 0.95, 21, h * 0.46, 0, 0, 7); x.fill();
-    if (m > 0.4) { x.fillStyle = '#fff'; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(320 + s * 12, 402); x.lineTo(320 + s * 16, 417); x.lineTo(320 + s * 21, 403); x.fill(); } } x.restore(); x.stroke();
-  } else { x.beginPath(); x.moveTo(320, 397); if (p.trist) { x.bezierCurveTo(312, 404, 298, 408, 284, 416); x.moveTo(320, 397); x.bezierCurveTo(328, 404, 342, 408, 356, 416); } else { x.bezierCurveTo(314, 415, 288, 417, 276, 402); x.moveTo(320, 397); x.bezierCurveTo(326, 415, 352, 417, 364, 402); } x.stroke(); }
-  if (p.tunge > 0) { x.fillStyle = '#F08C9A'; x.beginPath(); x.ellipse(320, 412 + p.tunge * 12, 13, 6 + p.tunge * 14, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(170,60,80,.6)'; x.lineWidth = 2; x.beginPath(); x.moveTo(320, 408); x.lineTo(320, 418 + p.tunge * 12); x.stroke(); }
-  if (p.rufs > 0) { x.strokeStyle = n === 'theo' ? '#57515F' : '#C98F5F'; x.lineWidth = 4; for (let i = 0; i < 9 * p.rufs; i++) { const a = 230 + i * 23, b = 82 + Math.abs(i - 4) * 7; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + (i % 2 ? 16 : -14), b - 16, a + (i % 3 ? 22 : -26), b - 34); x.stroke(); } }
-  x.restore();
-}
-function hale(x, n, x0, y0, p, r = 1, vink = 0) {
-  // lenke av pelsdotter fra halerota
-  const u = UTSEENDE[n], N = 34; let a = vink, px = x0, py = y0; const pkt = [];
-  for (let i = 0; i < N; i++) { const t = i / N; a += (p.krum + Math.sin(p.halefase - t * 4) * 0.075 * p.halekraft) * r; px += Math.cos(a) * 9.4; py += Math.sin(a) * 9.4; pkt.push([px, py, a, t]); }
-  for (let i = N - 1; i >= 0; i--) { const [qx, qy, b, t] = pkt[i], s = (1.12 - t * 0.35) * (t > 0.88 ? 1 - (t - 0.88) * 2.6 : 1); x.save(); x.translate(qx, qy); x.rotate(b); x.scale(s, s); del(x, `${n}-${t > 0.82 ? u.tupp : u.hale[(i >> 1) % 3]}`, 110, 90, -50, -45); x.restore(); }
-}
+// Hvor ting er i bildene, målt i piksler. cx: midten, fot: gulvet, hals: halsbåndet, oyne: [topp, bunn], ansikt: nesa, ore: der ørene begynner, hale: [x, y] der halen går ut
+const SITT = {
+  theo: { cx: 296, topp: 32, fot: 1082, hals: 500, oyne: [255, 352], oyeX: [150, 445], ansikt: [296, 370], ore: 200, hale: [520, 885], farge: 0 },
+  tarzan: { cx: 304, topp: 42, fot: 1080, hals: 522, oyne: [282, 378], oyeX: [155, 452], ansikt: [304, 395], ore: 205, hale: [535, 915], farge: 1 },
+};
+// de andre posituren: b er bredden i rommet før KS, cx og fot er andeler av bildet
+const POSITUR = { sover: { b: 1045, cx: 0.5, fot: 0.985 }, gaar: { b: 1060, cx: 0.5, fot: 0.975 }, hopper: { b: 1480, cx: 0.5, fot: 0.93 }, lurer: { b: 1330, cx: 0.58, fot: 0.965 } };
+const POSITURER = ['sitter', 'lukket', 'bustete', 'glad', 'sover', 'gaar1', 'gaar3', 'hopper', 'lurer'];
+
 const BAND = { roed: ['#E0446A', '#A81F4B'], blaa: ['#4B7BEA', '#2A4CB0'], gul: ['#FFCB45', '#D28F0E'], lilla: ['#9A78EC', '#6240BE'], mint: ['#62D2B0', '#2D9C7D'], rosa: ['#FF9CC4', '#E05E94'] };
-function band(x, b, y, bredde) {
-  if (!b || !b.farge) return; const [c, d] = BAND[b.farge], w = bredde;
-  const g = x.createLinearGradient(0, y - 12, 0, y + 34); g.addColorStop(0, c); g.addColorStop(1, d);
-  const f = new Path2D(`M${-w} ${y - 14}C${-w * 0.5} ${y + 22} ${w * 0.5} ${y + 22} ${w} ${y - 14}L${w - 2} ${y + 14}C${w * 0.5} ${y + 48} ${-w * 0.5} ${y + 48} ${-w + 2} ${y + 14}Z`);
-  x.save(); x.shadowColor = 'rgba(40,10,40,.4)'; x.shadowBlur = 10; x.shadowOffsetY = 5; x.fillStyle = g; x.fill(f); x.restore();
-  x.strokeStyle = 'rgba(255,255,255,.65)'; x.lineWidth = 2; x.setLineDash([7, 6]); x.beginPath(); x.moveTo(-w + 3, y - 7); x.bezierCurveTo(-w * 0.5, y + 28, w * 0.5, y + 28, w - 3, y - 7); x.stroke(); x.setLineDash([]);
-  x.save(); x.translate(0, y + 42);
-  if (b.pynt === 'sloyfe') { for (const s of [-1, 1]) { x.save(); x.scale(s, 1); const q = x.createLinearGradient(0, -24, 60, 24); q.addColorStop(0, d); q.addColorStop(0.5, c); q.addColorStop(1, d); x.fillStyle = q; x.beginPath(); x.moveTo(0, -4); x.bezierCurveTo(24, -40, 66, -36, 64, -6); x.bezierCurveTo(68, 26, 26, 34, 0, 6); x.fill(); x.strokeStyle = 'rgba(60,0,40,.25)'; x.lineWidth = 3; x.beginPath(); x.moveTo(8, 0); x.quadraticCurveTo(30, -8, 48, -14); x.moveTo(8, 4); x.quadraticCurveTo(30, 6, 46, 14); x.stroke(); x.restore(); } x.fillStyle = c; x.beginPath(); x.roundRect(-13, -14, 26, 30, 10); x.fill(); x.strokeStyle = d; x.lineWidth = 2; x.stroke(); }
-  else if (b.pynt === 'hjerte') { const q = x.createLinearGradient(-20, -10, 20, 34); q.addColorStop(0, '#FFF3C4'); q.addColorStop(0.5, '#F5C23C'); q.addColorStop(1, '#B9780A'); x.fillStyle = q; x.beginPath(); x.moveTo(0, 38); x.bezierCurveTo(-34, 14, -26, -14, -8, -8); x.quadraticCurveTo(-2, -6, 0, 0); x.quadraticCurveTo(2, -6, 8, -8); x.bezierCurveTo(26, -14, 34, 14, 0, 38); x.fill(); x.strokeStyle = '#8F5B06'; x.lineWidth = 2; x.stroke(); }
-  else { const q = x.createRadialGradient(-7, 2, 2, 0, 10, 24); q.addColorStop(0, '#FFF9DC'); q.addColorStop(0.4, '#F9CB4C'); q.addColorStop(1, '#A86A08'); x.fillStyle = q; x.beginPath(); x.arc(0, 10, 20, 0, 7); x.fill(); x.strokeStyle = '#7F4F05'; x.lineWidth = 2.6; x.beginPath(); x.moveTo(-19, 12); x.quadraticCurveTo(0, 20, 19, 12); x.moveTo(0, 18); x.lineTo(0, 26); x.stroke(); x.fillStyle = '#7F4F05'; x.beginPath(); x.arc(0, 18, 3.6, 0, 7); x.fill(); }
+const heks = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const EGET = { theo: 'roed', tarzan: 'blaa' }; // fargen halsbåndet har i bildene
+
+const Dukke = (() => {
+  const B = 1200, H = 1320, NX = 34, NY = 46; let lerret, gl, pr, U, bufN = 0; const tekstur = new Map(), masker = {};
+  const VS = `attribute vec2 a;uniform vec2 str,lerr,marg;uniform float sitt,sove,cx,fot,hals,ore,pust,hr,len,oreV,oreH,fase,kraft,maks;uniform vec2 ansikt,hale,se,flytt;uniform vec4 hand;uniform vec2 handR;varying vec2 v;
+  void main(){v=a;vec2 p=a*str;
+   if(sitt>.5){
+    // halen
+    float wt=smoothstep(hale.x-10.,hale.x+90.,p.x)*smoothstep(hale.y-120.,hale.y,p.y);p+=vec2(cos(fase*.8)*5.,sin(fase-p.x*.012)*11.)*wt*kraft;
+    // brystet puster
+    float bk=smoothstep(hals-40.,hals+130.,p.y)*(1.-smoothstep(fot-260.,fot-60.,p.y));p.x+=(p.x-cx)*bk*pust*.011*(1.-wt);p.y-=(1.-smoothstep(hals,fot-150.,p.y))*pust*3.2;
+    // hodet: ansiktet skyves litt mer enn resten, så det ser ut som det snur seg
+    float wh=1.-smoothstep(hals-75.,hals+30.,p.y);vec2 d=(p-ansikt)/vec2(190.,170.);float bu=exp(-dot(d,d)*1.1);
+    p+=vec2(se.x*21.,se.y*13.)*bu*wh;p.x+=se.x*7.*wh;
+    float t=clamp((ore-p.y)/ore,0.,1.);p.x+=t*t*70.*(p.x<cx?oreV:oreH);p.y+=t*abs(p.x<cx?oreV:oreH)*26.;
+    vec2 o=vec2(cx,hals);float c=cos(hr*wh),s=sin(hr*wh);vec2 q=p-o;p=o+vec2(c*q.x-s*q.y,s*q.x+c*q.y)+flytt*wh;
+    p.x+=len*(fot-p.y);
+   }else if(sove>.5){vec2 d=(p-vec2(.48,.44)*str)/(vec2(.27,.26)*str);float w=exp(-dot(d,d)*1.4);p.y-=(pust+1.)*3.2*w*smoothstep(.62,.35,p.y/str.y);p.x+=(p.x-.48*str.x)*pust*.012*w;
+   }else{p.y=fot-(fot-p.y)*(1.+pust*.014);p.x+=sin(fase+p.y*.004)*kraft*2.*(1.-smoothstep(0.,str.x*.3,p.x));}
+   // pelsen følger hånda eller børsten
+   vec2 e=(p-hand.xy)/handR.x;p+=hand.zw*exp(-dot(e,e)*2.);
+   vec2 g=(p+marg)/lerr*2.-1.;gl_Position=vec4(g.x,-g.y,0.,1.);}`;
+  const FS = `precision highp float;varying vec2 v;uniform sampler2D A,L,R,G,M;uniform vec2 str,oyne,oyeX,handR;uniform vec4 hand;uniform float sitt,lukk,glad,harM,hals,kanal,byttB;uniform vec3 lys,band;
+  void main(){vec4 c=texture2D(A,v);vec2 p=v*str;
+   if(sitt>.5){
+    c=mix(c,texture2D(G,v),glad);
+    float ansikt=smoothstep(oyeX.x-30.,oyeX.x+10.,p.x)*(1.-smoothstep(oyeX.y-10.,oyeX.y+30.,p.x))*smoothstep(oyne.x-45.,oyne.x-15.,p.y)*(1.-smoothstep(oyne.y+20.,oyne.y+55.,p.y));
+    float lin=mix(oyne.x-14.,oyne.y+14.,lukk),igjen=lukk<.01?0.:lukk>.98?1.:1.-smoothstep(lin-9.,lin+5.,p.y);
+    if(harM>.5){float m=texture2D(M,v).r;c=mix(c,texture2D(R,v),m*(1.-ansikt));}
+    c=mix(c,texture2D(L,v),igjen*ansikt);
+    if(byttB>.5){float i=smoothstep(hals-60.,hals-25.,p.y)*(1.-smoothstep(hals+45.,hals+75.,p.y));float k=kanal<.5?c.r-max(c.g,c.b):c.b-max(c.r,c.g*.92);k=smoothstep(.07,.2,k)*i;float l=dot(c.rgb,vec3(.4,.4,.2));vec3 n=band*l/${'(kanal<.5?.28:.36)'};c.rgb=mix(c.rgb,min(n,vec3(1.))*c.a,k);}
+   }
+   vec2 e=(p-hand.xy)/handR.x;c.rgb*=1.+handR.y*.16*exp(-dot(e,e)*3.);
+   c.rgb=min(c.rgb*lys,vec3(c.a));gl_FragColor=c;}`;
+  function lagTekstur(kilde) {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, kilde);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); return t;
+  }
+  const hent = (n) => { if (!tekstur.has(n)) tekstur.set(n, lagTekstur(Bilder[n])); return tekstur.get(n); };
+  function klar() {
+    tekstur.clear(); for (const k in masker) masker[k].t = null; pr = gl.createProgram();
+    for (const [t, k] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const s = gl.createShader(t); gl.shaderSource(s, k); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(pr, s); }
+    gl.linkProgram(pr); gl.useProgram(pr); U = new Proxy({}, { get: (o, n) => (n in o ? o[n] : (o[n] = gl.getUniformLocation(pr, n))) });
+    const d = []; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 0], [1, 1], [0, 1]]) d.push((i + a) / NX, (j + b) / NY); bufN = d.length / 2;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.viewport(0, 0, B, H); ['A', 'L', 'R', 'G', 'M'].forEach((n, i) => gl.uniform1i(U[n], i));
+  }
+  function start() {
+    lerret = document.createElement('canvas'); lerret.width = B; lerret.height = H;
+    try { gl = lerret.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false }); if (gl) klar(); } catch (e) { console.warn(e); gl = null; }
+    lerret.addEventListener('webglcontextlost', (e) => { e.preventDefault(); pr = null; }); lerret.addEventListener('webglcontextrestored', () => { try { klar(); } catch { gl = null; } });
+  }
+  // masken sier hvor pelsen er bustete: hvit er bustete, svart er glatt
+  function maske(id) { return (masker[id] ??= (() => { const c = document.createElement('canvas'); c.width = 90; c.height = 138; return { c, x: c.getContext('2d', { willReadFrequently: true }), ny: true, t: null, andel: 0 }; })()); }
+  const fyll = (n, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, hent(n)); };
+  // tegner posituren n med (0,0) på gulvet midt under katten
+  function tegn(x, id, form, p) {
+    const s = form === 'sitter' ? SITT[id] : null, navn = `${id}-${form}`, im = Bilder[navn]; if (!im) return false; const q = POSITUR[form.replace(/\d/, '')], w = im.width, h = im.height;
+    const E = s ? HOYDE / (s.fot - s.topp) : q.b / w, cx = s ? s.cx : q.cx * w, fot = s ? s.fot : q.fot * h;
+    if (!gl || !pr) { x.drawImage(s && p.apen < 0.3 ? Bilder[id + '-lukket'] : im, -cx * E, -fot * E, w * E, h * E); return true; }
+    const MX = s ? 180 : 60, MY = s ? 130 : 60, hd = p.hand, f1 = (n, v) => gl.uniform1f(U[n], v), f2 = (n, a, b) => gl.uniform2f(U[n], a, b);
+    fyll(navn, 0); f1('sitt', s ? 1 : 0); f1('sove', form === 'sover' ? 1 : 0); f2('str', w, h); f2('lerr', B, H); f2('marg', MX, MY); f1('cx', cx); f1('fot', fot); f1('pust', p.pust); f1('fase', p.halefase); f1('kraft', p.halekraft);
+    gl.uniform3fv(U.lys, p.lys || [1, 1, 1]); f2('handR', 105, hd ? hd.w : 0); gl.uniform4f(U.hand, hd ? cx + hd.x / E : -999, hd ? fot + hd.y / E : -999, hd ? hd.dx * hd.w : 0, hd ? hd.dy * hd.w : 0);
+    if (s) {
+      fyll(id + '-lukket', 1); fyll(id + '-bustete', 2); fyll(Bilder[id + '-glad'] ? id + '-glad' : navn, 3); const m = maske(id); gl.activeTexture(gl.TEXTURE4);
+      if (!m.t) { m.t = lagTekstur(m.c); m.ny = false; } else { gl.bindTexture(gl.TEXTURE_2D, m.t); if (m.ny) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m.c); m.ny = false; } }
+      f1('hals', s.hals); f1('ore', s.ore); f1('hr', p.hr); f1('len', p.len || 0); f1('oreV', p.oreV); f1('oreH', p.oreH); f2('ansikt', ...s.ansikt); f2('hale', ...s.hale); f2('se', p.sx, p.sy); f2('flytt', 0, p.hy); f2('oyne', ...s.oyne); f2('oyeX', ...s.oyeX);
+      f1('lukk', 1 - p.apen); f1('glad', p.blid || 0); f1('harM', m.andel > 0.002 ? 1 : 0); f1('kanal', s.farge); const b = p.band?.farge; f1('byttB', b && b !== EGET[id] ? 1 : 0); if (b) gl.uniform3fv(U.band, heks(BAND[b][0]));
+    }
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, bufN);
+    const bb = Math.min(B, w + 2 * MX), hh = Math.min(H, h + 2 * MY); x.drawImage(lerret, 0, 0, bb, hh, (-cx - MX) * E, (-fot - MY) * E, bb * E, hh * E); return true;
+  }
+  return { start, tegn, maske };
+})();
+
+// ---- bustete pels: flekker av bustete pels som børstes bort
+const Pels = (() => {
+  const stoy = (x, y, f) => { const h = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7 + f * 74.7) * 43758.5453; return v - Math.floor(v); }, X = Math.floor(x), Y = Math.floor(y), u = x - X, v = y - Y, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v); return (h(X, Y) * (1 - s) + h(X + 1, Y) * s) * (1 - t) + (h(X, Y + 1) * (1 - s) + h(X + 1, Y + 1) * s) * t; };
+  const former = {}; // hvilke ruter som er katt
+  function form(id) { return (former[id] ??= (() => { const c = document.createElement('canvas'); c.width = 90; c.height = 138; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(Bilder[id + '-sitter'], 0, 0, 90, 138); const d = x.getImageData(0, 0, 90, 138).data, L = []; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 120) L.push(i); return L; })()); }
+  // sett masken så omtrent (1 - glatt) av pelsen er bustete
+  function sett(id, bust) {
+    const m = Dukke.maske(id), im = m.x.createImageData(90, 138), v = new Float32Array(90 * 138); for (let j = 0; j < 138; j++) for (let i = 0; i < 90; i++) v[j * 90 + i] = stoy(i / 13, j / 13, id === 'theo' ? 1 : 5) * 0.7 + stoy(i / 5, j / 5, 3) * 0.3;
+    const L = form(id).map((i) => v[i / 4]).sort((a, b) => a - b), grense = bust <= 0 ? 9 : bust >= 1 ? -9 : L[Math.floor((1 - bust) * (L.length - 1))];
+    for (let i = 0; i < v.length; i++) { const a = klem((v[i] - grense) / 0.09 + 0.5, 0, 1) * 255; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = a; im.data[i * 4 + 3] = 255; } m.x.putImageData(im, 0, 0); m.ny = true; maal(id);
+  }
+  function maal(id) { const m = Dukke.maske(id), d = m.x.getImageData(0, 0, 90, 138).data, L = form(id); let s = 0; for (const i of L) s += d[i]; return (m.andel = s / 255 / L.length); }
+  // (lx, ly) i kattens mål. Gir tilbake hvor bustete det var der, og stryker det glattere
+  function stryk(id, lx, ly, kraft) {
+    const m = Dukke.maske(id), s = SITT[id], E = HOYDE / (s.fot - s.topp), im = Bilder[id + '-sitter'], px = (s.cx + lx / E) / im.width * 90, py = (s.fot + ly / E) / im.height * 138; if (px < 0 || py < 0 || px >= 90 || py >= 138) return 0;
+    const var_ = m.x.getImageData(px, py, 1, 1).data[0] / 255, g = m.x.createRadialGradient(px, py, 1, px, py, 13); g.addColorStop(0, `rgba(0,0,0,${kraft})`); g.addColorStop(0.5, `rgba(0,0,0,${kraft * 0.7})`); g.addColorStop(1, 'rgba(0,0,0,0)'); m.x.fillStyle = g; m.x.fillRect(px - 14, py - 14, 28, 28); m.ny = true; return var_;
+  }
+  return { sett, maal, stryk, andel: (id) => Dukke.maske(id).andel };
+})();
+
+// pynt på halsbåndet: bjella er med i bildet, sløyfe og hjerte tegnes oppå den
+function pynt(x, b, y) {
+  if (!b || !b.pynt || b.pynt === 'bjelle') return; const [c, d] = BAND[b.farge]; x.save(); x.translate(0, y); x.shadowColor = 'rgba(40,10,40,.45)'; x.shadowBlur = 7; x.shadowOffsetY = 4;
+  if (b.pynt === 'sloyfe') { x.scale(1.15, 1.15); for (const s of [-1, 1]) { x.save(); x.scale(s, 1); const q = x.createRadialGradient(34, -12, 4, 34, 0, 48); q.addColorStop(0, '#fff'); q.addColorStop(0.18, c); q.addColorStop(1, d); x.fillStyle = q; x.beginPath(); x.moveTo(0, -4); x.bezierCurveTo(24, -40, 66, -36, 64, -6); x.bezierCurveTo(68, 26, 26, 34, 0, 6); x.fill(); x.shadowColor = 'transparent'; x.strokeStyle = 'rgba(50,0,40,.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(8, 0); x.quadraticCurveTo(30, -8, 48, -14); x.moveTo(8, 4); x.quadraticCurveTo(30, 8, 46, 14); x.stroke(); x.restore(); } const q = x.createRadialGradient(-3, -5, 1, 0, 0, 15); q.addColorStop(0, '#fff'); q.addColorStop(0.3, c); q.addColorStop(1, d); x.fillStyle = q; x.beginPath(); x.ellipse(0, 0, 13, 15, 0, 0, 7); x.fill(); }
+  else { x.translate(0, 10); x.scale(1.5, 1.5); const q = x.createRadialGradient(-9, 0, 2, 0, 10, 36); q.addColorStop(0, '#FFFBE2'); q.addColorStop(0.35, '#F8CB4C'); q.addColorStop(1, '#A66A08'); x.fillStyle = q; x.beginPath(); x.moveTo(0, 38); x.bezierCurveTo(-34, 14, -26, -14, -8, -8); x.quadraticCurveTo(-2, -6, 0, 0); x.quadraticCurveTo(2, -6, 8, -8); x.bezierCurveTo(26, -14, 34, 14, 0, 38); x.fill(); }
   x.restore();
 }
-// hodet fra siden. (mx, my) er der munnen skal være.
-function profil(x, n, p) {
-  const u = UTSEENDE[n], s = 0.86; x.save(); x.translate(p.mx, p.my); x.rotate(p.vinkel); x.scale(s, s); x.translate(-424, -352);
-  const or = (dx, dy, v, st) => { x.save(); x.translate(dx, dy); x.rotate(v); x.scale(st, st); del(x, n + '-ore', 220, 260, -110, -226); x.restore(); };
-  or(262, 112, 0.2 + p.oreH, 0.72);
-  // kjeve og munnhule bak overkjeven
-  const k = p.kjeve; x.save(); x.translate(322, 346); x.rotate(k * 0.42);
-  if (k > 0.04) { x.fillStyle = '#6E1F33'; x.beginPath(); x.moveTo(20, 10); x.lineTo(118, -12 - k * 14); x.lineTo(112, 14); x.lineTo(30, 24); x.fill(); x.fillStyle = '#F2909C'; x.beginPath(); x.ellipse(82, 9, 32, 8, -0.1, 0, 7); x.fill(); }
-  del(x, n + '-kjeve', 170, 90, -44, -26); x.restore();
-  if (p.lepj > 0.02) { // tunga krøller seg bakover som en liten øse
-    const l = p.lepj; x.save(); x.translate(414, 354); x.rotate(-p.vinkel); const g = x.createLinearGradient(0, 0, 0, 60 * l); g.addColorStop(0, '#E8788A'); g.addColorStop(1, '#FFA9B4'); x.strokeStyle = g; x.lineCap = 'round'; x.lineWidth = 21; x.beginPath(); x.moveTo(0, -4); x.bezierCurveTo(7, 22 * l, 6, 46 * l, -8, 54 * l); x.stroke(); x.lineWidth = 14; x.beginPath(); x.moveTo(-7, 53 * l); x.quadraticCurveTo(-18, 56 * l, -22, 46 * l); x.stroke(); x.strokeStyle = 'rgba(170,50,80,.4)'; x.lineWidth = 2; x.beginPath(); x.moveTo(1, 0); x.quadraticCurveTo(7, 24 * l, -4, 48 * l); x.stroke(); x.restore();
-  }
-  if (p.bit) { x.save(); x.translate(424, 358 + k * 16); x.rotate(-0.2); const q = p.bit; if (q === 'laks') { x.fillStyle = '#F58A62'; x.beginPath(); x.ellipse(0, 0, 25, 11, 0.2, 0, 7); x.fill(); x.strokeStyle = '#FFE3D0'; x.lineWidth = 3; for (const i of [-10, 0, 10]) { x.beginPath(); x.moveTo(i, -8); x.lineTo(i + 4, 8); x.stroke(); } } else for (const [a, b, r] of [[-10, 0, 9], [7, 3, 10], [16, -5, 7]]) { x.fillStyle = { torr: '#B87840', vat: '#9A5540', kylling: '#EFCB98' }[q]; x.beginPath(); x.ellipse(a, b, r, r * 0.8, 0.4, 0, 7); x.fill(); x.fillStyle = 'rgba(255,240,215,.5)'; x.beginPath(); x.ellipse(a - 2, b - 3, r * 0.4, r * 0.22, 0, 0, 7); x.fill(); } x.restore(); }
-  x.save(); x.translate(0, p.nese * -2.5); del(x, n + '-profil', 620, 500, 0, 0); x.restore();
-  or(204, 132, -0.2 + p.oreV, 0.84); x.save(); x.translate(196, 146); x.scale(0.8, 0.36); del(x, n + '-nakke', 260, 240, -130, -120); x.restore();
-  // øyet
-  x.save(); x.translate(354, 238); x.rotate(-0.1); const o = p.apen;
-  if (o < 0.12) { x.save(); x.scale(0.72, 0.9); del(x, n + '-lokk', 150, 130, -75, -65); x.restore(); x.strokeStyle = n === 'theo' ? '#8D8797' : u.strek; x.lineWidth = 6.5; x.lineCap = 'round'; x.beginPath(); if (p.glad) { x.moveTo(-30, 14); x.bezierCurveTo(-14, -16, 18, -16, 30, 10); } else { x.moveTo(-30, 2); x.bezierCurveTo(-14, 22, 16, 22, 30, 0); } x.stroke(); }
-  else {
-    if (o < 0.95) { x.save(); x.scale(0.72, 0.9); del(x, n + '-lokk', 150, 130, -75, -65); x.restore(); }
-    const t = -42 * o + 24 * (1 - o), f = new Path2D(); f.moveTo(-36, 8); f.bezierCurveTo(-28, t * 0.9, -2, t * 1.2, 18, t * 0.95); f.bezierCurveTo(32, t * 0.7, 36, -10 * o, 34, 4); f.bezierCurveTo(28, 32, 6, 42, -12, 38); f.bezierCurveTo(-26, 32, -34, 20, -36, 8);
-    x.save(); x.clip(f); const bx = 6 + p.sx * 5, by = p.sy * 9; x.drawImage(IRIS[n], bx - 48, by - 52, 92, 108); x.fillStyle = '#0A070C'; x.beginPath(); x.ellipse(bx + 2, by, 8 + 12 * p.pupill, 32, 0, 0, 7); x.fill();
-    const g = x.createLinearGradient(0, t - 4, 0, t + 40); g.addColorStop(0, 'rgba(10,4,12,.7)'); g.addColorStop(1, 'rgba(10,4,12,0)'); x.fillStyle = g; x.fillRect(-50, t - 6, 100, 50); x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.ellipse(bx - 5, by - 15, 8.5, 11, -0.3, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.arc(bx + 12, by + 14, 4.4, 0, 7); x.fill(); x.restore();
-    x.strokeStyle = u.kant; x.lineWidth = 6; x.lineJoin = 'round'; x.stroke(f);
-  }
-  x.restore(); x.restore();
-}
-// pelskledd nakke mellom skuldrene og hodet
-function hals(x, n, ax, ay, mx, my, v) {
-  const c = Math.cos(v), si = Math.sin(v), dx = (190 - 424) * 0.86, dy = (268 - 352) * 0.86, bx = mx + dx * c - dy * si, by = my + dx * si + dy * c;
-  for (let i = 0; i <= 4; i++) { const t = i / 4, r = 1.02 - t * 0.12; x.save(); x.translate(ax + (bx - ax) * t, ay + (by - ay) * t); x.scale(r, r); del(x, n + '-nakke', 260, 240, -130, -120); x.restore(); }
-}
-function skyggeUnder(x, b, h, a = 0.34) { x.save(); x.scale(1, h / b); const g = x.createRadialGradient(0, 0, b * 0.2, 0, 0, b); g.addColorStop(0, `rgba(48,18,50,${a})`); g.addColorStop(1, 'rgba(48,18,50,0)'); x.fillStyle = g; x.fillRect(-b, -b, 2 * b, 2 * b); x.restore(); }
-const NOYTRAL = { form: 'sitt', hx: 0, hy: 0, hr: 0, hs: 1, apen: 1, glad: 0, pupill: 0.5, sx: 0, sy: 0, munn: 0, tunge: 0, trist: 0, vat: 0, rufs: 0, oreV: 0, oreH: 0, pust: 0, halefase: 0, halekraft: 1, krum: -0.06, gang: 0, hopp: 0, strekk: 0, pote: 0, band: null, benV: 0, benH: 0, mx: 440, my: -120, vinkel: 0.3, kjeve: 0, lepj: 0, bit: null, nese: 0, nikk: 1 };
+function skyggeUnder(x, b, h, a = 0.34) { x.save(); x.scale(1, h / b); const g = x.createRadialGradient(0, 0, b * 0.2, 0, 0, b); g.addColorStop(0, `rgba(48,18,30,${a})`); g.addColorStop(1, 'rgba(48,18,30,0)'); x.fillStyle = g; x.fillRect(-b, -b, 2 * b, 2 * b); x.restore(); }
+const NOYTRAL = { form: 'sitter', hr: 0, hy: 0, len: 0, apen: 1, blid: 0, sx: 0, sy: 0, oreV: 0, oreH: 0, pust: 0, halefase: 0, halekraft: 1, band: null, hand: null, lys: null };
 
-// Tegner en katt med bakken i (0,0). Høyden er omtrent 860 enheter før KS.
-function tegnKatt(x, n, q) {
+// Tegner en katt med gulvet i (0,0), før KS.
+function tegnKatt(x, id, q) {
   const p = { ...NOYTRAL, ...q };
-  if (p.form === 'krull') {
-    skyggeUnder(x, 340, 60, 0.3); const s = 1 + p.pust * 0.018; x.save(); x.scale(1, s); del(x, n + '-krull', 700, 380, -360, -350); x.restore();
-    x.save(); x.translate(300, -52); hale(x, n, -10, 0, { ...p, krum: 0.012, halekraft: 0.3 }, 1, 2.98); x.restore();
-    x.save(); x.translate(-190, -96 - p.pust * 3); x.scale(0.8, 0.8); x.save(); x.rotate(0.3); band(x, p.band, 6, 120); x.restore(); hode(x, n, { ...p, hr: p.hr - 0.14, hx: -6, hy: 26 }); x.restore();
-    x.save(); x.translate(-60, -58); x.rotate(1.35); x.scale(0.62, 0.62); del(x, n + '-pote', 120, 190, -60, -20); x.restore(); return;
-  }
-  if (p.form === 'huk') {
-    skyggeUnder(x, 350, 44, 0.36); hale(x, n, -272, -54, { ...p, krum: 0.035, halekraft: 0.8 }, 1, 3.05);
-    const s = 1 + p.pust * 0.01; x.save(); x.scale(1, s); del(x, n + '-huk', 700, 430, -350, -402); x.restore();
-    hals(x, n, 214, -206, p.mx, p.my, p.vinkel);
-    x.save(); x.translate(p.mx - 236, p.my - 6 - (1 - p.nikk) * 14); x.rotate(-0.9 + p.vinkel * 0.4); x.scale(0.8, 0.8); band(x, p.band, 0, 88); x.restore();
-    profil(x, n, p); return;
-  }
-  if (p.form === 'side') {
-    skyggeUnder(x, 330, 46, 0.32 * (1 - p.hopp * 0.5)); const l = p.hopp * 230, g = p.gang, sv = (f) => Math.sin(g + f) * 0.42 * (1 - p.strekk);
-    x.save(); x.translate(0, -l + Math.abs(Math.sin(g)) * -8); x.rotate(-p.strekk * 0.16);
-    // beinet knekker i kneet: øvre og nedre del av samme tegning
-    const b = (d, bx, v) => {
-      const im = Bilder[`${n}-${d}`], q = im.height / 260, k = d === 'beinb' ? 142 : 128, fase = bx === -196 || bx === 168 ? 0 : Math.PI, kne = 0.65 * Math.max(0, Math.cos(g + fase)) * (1 - p.strekk);
-      x.save(); x.translate(bx, -236); x.rotate(v); x.save(); x.translate(4, k - 26); x.rotate(kne); x.drawImage(im, 0, (k - 22) * q, im.width, (260 - k + 22) * q, -86, -22, 170, 260 - k + 22); x.restore(); x.drawImage(im, 0, 0, im.width, (k + 14) * q, -82, -26, 170, k + 14); x.restore();
-    };
-    hale(x, n, -232, -300, { ...p, krum: 0.05 + p.strekk * -0.02 }, 1, 3.5);
-    b('beinb', -170, sv(3.14) + p.strekk * 0.85, 1); b('beinf', 168, sv(0) - p.strekk * 1.15, 1);
-    x.drawImage(Bilder[n + '-side'], -320, -430 + p.pust * 2, 640, 340);
-    b('beinb', -196, sv(0) + p.strekk * 0.7); b('beinf', 196, sv(3.14) - p.strekk * 1.3);
-    const mx = 470 + Math.sin(g * 2) * 4, my = -330 + Math.sin(g * 2 + 0.8) * 7 - p.strekk * 24; hals(x, n, 214, -300, mx, my, 0.04); profil(x, n, { ...p, mx, my, vinkel: 0.04 - p.strekk * 0.1 });
-    x.restore(); return;
-  }
-  skyggeUnder(x, 300, 52);
-  hale(x, n, 165, -56, p, 1, 0.12);
-  const s = 1 + p.pust * 0.012; x.save(); x.scale(1 / Math.sqrt(s), s); del(x, n + '-sitt', 560, 640, -280, -616); x.restore();
-  for (const [d, b, lx] of [['h', p.benH, -25], ['v', p.benV, -125]]) { x.save(); x.translate(lx + 75, -326); x.scale(1, 1 - b * 0.0012); del(x, `${n}-fbein${d}`, 150, 340, -75, -b); x.restore(); }
-  x.save(); x.translate(0, -462 * s + p.hy * 0.2); x.rotate(p.hr * 0.4); band(x, p.band, 0, 104); x.restore();
-  hode(x, n, { ...p, hy: -556 * s + p.hy });
-  for (const f of p.floker || []) { x.save(); x.translate(f.x, f.y + (f.y < -480 ? p.hy : 0)); x.rotate(f.r + Math.sin(f.rist * 30) * 0.16 * f.rist); const q = 0.35 + 0.65 * f.liv; x.scale(q, q); x.shadowColor = 'rgba(40,16,50,.28)'; x.shadowBlur = 6; x.shadowOffsetY = 2; del(x, n + '-floke', 132, 110, -66, -55); x.restore(); }
-  if (p.pote > 0) { const v = p.poteS > 0 ? 1 : -1; x.save(); x.translate(v * 92, -300); x.rotate(v * (-1.7 - p.pote * 0.95)); x.scale(1, 1.1); del(x, n + '-pote', 120, 190, -60, -20); x.restore(); }
+  if (p.form === 'sitter') { x.save(); x.translate(20, -14); skyggeUnder(x, 330, 46, 0.5); x.restore(); } else if (p.form !== 'hopper') skyggeUnder(x, p.form === 'sover' ? 430 : 400, 44, 0.42);
+  Dukke.tegn(x, id, p.form, p);
+  if (p.form === 'sitter') { const s = SITT[id], E = HOYDE / (s.fot - s.topp); x.save(); x.transform(1, 0, -p.len, 1, 0, 0); pynt(x, p.band, (s.hals + 70 - s.fot) * E); x.restore(); }
+}
+// hodet i en sirkel med midten i (cx, cy)
+function portrett(x, id, cx, cy, r, { lukket = false, glad = false, rufs = false } = {}) {
+  const s = SITT[id], im = Bilder[`${id}-${lukket ? 'lukket' : rufs ? 'bustete' : glad && Bilder[id + '-glad'] ? 'glad' : 'sitter'}`], b = 510;
+  x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); x.drawImage(im, s.cx - b / 2, s.topp - 20, b, b, cx - r * 0.98, cy - r * 0.95, r * 1.96, r * 1.96); x.restore();
 }

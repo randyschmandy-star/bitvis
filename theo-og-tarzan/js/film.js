@@ -1,8 +1,10 @@
 // Filmsnutter over stua mens den valgte katten spiser eller drikker. Mangler en snutt, brukes de tegnede kattene i stedet.
 // x er hvor i bildet (0-1) katt og skål har midten, så utsnittet blir riktig på telefon.
-// mat: snutten viser bare den slags mat.
 const FILMER = {
-  'theo-spis': { fil: 'film/theo-spiser.mp4', x: 0.42, mat: 'torr' },
+  'theo-spis': { fil: 'film/theo-spiser.mp4', x: 0.42 },
+  'theo-drikk': { fil: 'film/theo-drikker.mp4', x: 0.42 },
+  'tarzan-spis': { fil: 'film/tarzan-spiser.mp4', x: 0.42 },
+  'tarzan-drikk': { fil: 'film/tarzan-drikker.mp4', x: 0.42 },
 };
 const Film = (() => {
   const boks = document.querySelector('#film'), v = boks.querySelector('video'); let vil = null, naa = null, url = {};
