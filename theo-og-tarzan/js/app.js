@@ -34,11 +34,11 @@ function sjekkNiva() {
 // ---- runden: når et stell er over, kommer neste ønske
 const innsats = { theo: {}, tarzan: {} }; // hvor mye katten har fått av hvert stell siden sist
 const NOK = { lek: 18, kos: 12, pels: 24 };
-const EFFEKT = { lek: (n) => `${n} ble tørst og rufsete av all leken.`, pels: (n) => `${n} er fin i pelsen og vil gjerne ha kos.`, kos: (n) => `All kosen gjorde ${n} sulten.`, mat: (n) => `${n} ble tørst av maten.`, vann: () => '' };
+const EFFEKT = { lek: (n) => `${n} ble tørst og rufsete av all leken.`, pels: (n) => `${n} er fin i pelsen og vil gjerne ha kos.`, kos: (n) => `All kosen gjorde ${n} sulten.`, mat: () => '', vann: () => '' };
 function ferdigMed(ider, b) {
-  const L = ider.map((id) => [id, utfort(S, id, b)]), n = ider.map((id) => KATTER[id].navn), trott = L.filter((q) => q[1]).map((q) => q[0]);
-  const t = ider.length > 1 && b === 'lek' ? `${n.join(' og ')} ble tørste og rufsete av all leken.` : EFFEKT[b](n[0]); if (t) si(t, 3600);
-  for (const id of trott) { const a = Scene.A[id]; a.gjesp = 1.5; Scene.dryss('hjerte', a.x, a.y - 300, 16, { br: 230, ho: 160, v: 140, opp: 90, liv: 2 }); Scene.dryss('stjerne', a.x, a.y - 300, 8, { br: 230, ho: 160, v: 160, opp: 80, liv: 1.7 }); Lyd.spill('dag'); si(`${KATTER[id].navn} har fått alt og er god og trøtt. Nå er det tid for en hvil.`, 5000); }
+  const L = ider.map((id) => [id, utfort(S, id, b)]), nye = L.filter((q) => q[1] === 'nytt').map((q) => KATTER[q[0]].navn), trott = L.filter((q) => q[1] === 'ferdig').map((q) => q[0]);
+  const t = !nye.length ? '' : nye.length > 1 && b === 'lek' ? `${nye.join(' og ')} ble tørste og rufsete av all leken.` : EFFEKT[b](nye[0]); if (t) si(t, 3600);
+  for (const id of trott) { const a = Scene.A[id]; a.gjesp = 1.5; Scene.dryss('hjerte', a.x, a.y - 300, 16, { br: 230, ho: 160, v: 140, opp: 90, liv: 2 }); Scene.dryss('stjerne', a.x, a.y - 300, 8, { br: 230, ho: 160, v: 160, opp: 80, liv: 1.7 }); Lyd.spill('dag'); si(`${KATTER[id].navn} har fått alt og er god og trøtt. Legg ${KATTER[id].navn} i senga, så er du ferdig.`, 5000); }
   lagre(); bar(true); chips();
 }
 // kos, lek og børsting er over når fingeren er løftet og knapperaden er tilbake
@@ -46,12 +46,19 @@ function sjekkInnsats() {
   if (modus || Scene.peker.nede) return;
   for (const b of ['lek', 'pels', 'kos']) { const F = IDER.filter((id) => innsats[id][b] >= NOK[b]); if (F.length) { for (const id of F) innsats[id][b] = 0; return ferdigMed(F, b); } }
 }
+// når begge har fått alt og er lagt, er det trygt å legge fra seg spillet
+function alleFerdige() {
+  const alle = doVerdi(S) >= 50 && IDER.every((id) => { const k = S.katter[id]; return k.fornoyd && (k.gjor === 'sov' || (k.sovn > 60 && !k.gjor)); });
+  if (!IDER.every((id) => S.katter[id].fornoyd)) { S.ferdigVist = false; return; }
+  if (!alle || S.ferdigVist || modus || !$('#dlg').hidden) return; S.ferdigVist = true; lagre(); skriv('Theo og Tarzan fikk alt de trengte.'); Lyd.spill('dag');
+  dialog('<div class="par"></div><h2>Alt er gjort!</h2><p>Theo og Tarzan har fått alt de trenger, og har det fint i noen timer.</p><p>Nå kan du legge fra deg spillet.</p><button class="ferdig" data-g="lukk">Ha det, katter!</button>'); par();
+}
 function hendte(id, hva, t, min) {
   const k = S.katter[id], n = KATTER[id].navn, a = Scene.A[id];
   if (hva === 'ferdig-spis') { Lyd.spill('bra'); Scene.dryss('hjerte', a.x, a.y - 220, 5, { br: 120 }); skriv(`${n} har spist opp maten.`); etterpaa(a); ferdigMed([id], 'mat'); }
   if (hva === 'ferdig-drikk') { Scene.dryss('drape', a.x, a.y - 180, 4, { g: 300, liv: 0.8 }); etterpaa(a); ferdigMed([id], 'vann'); }
   if (hva === 'ferdig-do') { hjem(id); if (S.sand.length === 4) si('Kattedoen begynner å bli full.'); }
-  if (hva === 'ferdig-sov') { a.gjesp = 1.5; skriv(`${n} våknet etter å ha sovet i ${tidOrd(min)}.`); hjem(id); if (!erNatt(t)) si(`${n} er uthvilt og klar for lek.`, 3600); }
+  if (hva === 'ferdig-sov') { a.gjesp = 1.5; skriv(`${n} våknet etter å ha sovet i ${tidOrd(min)}.`); hjem(id); if (!erNatt(t)) si(`${n} er uthvilt og har det helt fint.`, 3600); }
   if (hva.startsWith('ferdig')) { lagre(); bar(true); }
 }
 // etter maten vasker katten seg i ansiktet før den går
@@ -242,7 +249,7 @@ function tikk() {
   if (gap > 20000 || gap < 0) { const r = taIgjen(S, naa); Scene.plasser(); bar(); chips(); if (r.min > 30 && S.sett) { if (modus) settModus(null); if ($('#dlg').hidden || $('[data-g=hei]')) tilbake(r); } lagre(); return; }
   for (const id of IDER) { const k = S.katter[id], a = Scene.A[id]; if (k.gjor || k.skal || a.sprett >= 0 || (modus && (id === S.valgt || modus === 'lek'))) continue; const v = vil(S, id, naa); if (ved(v)) { if (naa > ledig) server(id, v); } else if (v) sendTil(id, v, false, 200); }
   for (const mat of [true, false]) if (!IDER.some((id) => [S.katter[id].gjor, S.katter[id].skal].includes(mat ? 'spis' : 'drikk'))) iSkaal(S, mat, 0); // rester blir ikke stående
-  steg(S, naa, gap / 60000, hendte, true, naa - S.aktiv < 180000 ? AAPENT : 1); S.sist = naa; sjekkInnsats(); sjekkNiva(); glede(); bar(true);
+  steg(S, naa, gap / 60000, hendte, true); S.sist = naa; sjekkInnsats(); alleFerdige(); sjekkNiva(); glede(); bar(true);
 }
 let hvil = 0, hopp = 0, spart = 0;
 function visFilm() {
