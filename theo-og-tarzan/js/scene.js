@@ -102,8 +102,10 @@ const Scene = (() => {
     }
     if (!k.gjor) { k.x = Math.round(a.x); k.y = Math.round(a.y); }
   }
+  const i0 = (id) => IDER.indexOf(id);
   function ansikt(id, dt, modus) {
-    const a = A[id], k = S.katter[id], sover = k.gjor === 'sov' && !a.gar, h = humor(S, id), e = ease(dt, 6);
+    const a = A[id], k = S.katter[id], sover = k.gjor === 'sov' && !a.gar, e = ease(dt, 6);
+    a.sorg = lerp(a.sorg ?? sorg(S, id), sorg(S, id), ease(dt, 1.6)); a.trost = lerp(a.trost || 0, a.kj > 0 ? 0.6 : modus === 'lek' ? 0.7 : 0, ease(dt, 3)); const tr = a.sorg * (1 - a.trost); // kos og lek trøster litt med en gang
     a.hale += dt * (a.kj > 0.2 ? 1.5 : modus === 'lek' ? 4 : 1.7); a.kj = Math.max(0, a.kj - dt * 0.8);
     a.blunk -= dt; if (a.blunk < -0.24) { a.blunk = Math.random() < 0.18 ? 0.12 : 2 + Math.random() * 4.5; if (k.sovn < 30) a.kos = 1.6; } // trøtte katter blunker langsomt
     a.neste -= dt;
@@ -112,15 +114,17 @@ const Scene = (() => {
       if (v < 0.5) { a.hell = 2.4; a.hv = Math.random() < 0.5 ? -1 : 1; } else if (v < 0.7) a.kos = 1.6; // heller på hodet, eller blunker sakte til deg
     }
     for (const q of ['gjesp', 'mjau', 'vask', 'hell', 'kos']) a[q] = Math.max(0, (a[q] || 0) - dt);
+    if (!sover && !k.gjor && !a.gar && tr > 0.4 && (a.klag = (a.klag ?? 3 + i0(id) * 4) - dt) < 0) { a.klag = 17 - tr * 9 + Math.random() * 5; a.mjau = 0.7; if (Date.now() - S.aktiv < 90000 && !modus) Lyd.spill('mjau', KATTER[id].stemme * 0.82); }
     // blikk mot fingeren, leken eller litt rundt
     const hodeY = a.y - 290; let tx = Math.sin(tid * 0.31 + (id === 'theo' ? 2 : 0)) * Math.sin(tid * 0.17) * 0.8, ty = Math.sin(tid * 0.23 + 1) * 0.25;
     const se = modus === 'lek' ? leke : tid - peker.sist < 2.5 ? peker : null;
     if (se) { tx = klem((se.x - a.x) / 230, -1, 1); ty = klem((se.y - hodeY) / 230, -1, 1); }
     a.sx = lerp(a.sx, tx, e); a.sy = lerp(a.sy, ty, e);
     const rykk = (f) => { const u = Math.sin(tid * 1.3 + f) - 0.985; return u > 0 ? Math.sin(tid * 26) * 0.5 * Math.min(1, u * 160) : 0; }, i = id === 'theo' ? 0 : 2;
-    a.ov = lerp(a.ov, rykk(1 + i) - (h < 32 ? 0.45 : 0) - a.sx * 0.05, ease(dt, 16)); a.oh = lerp(a.oh, rykk(4 + i) + (h < 32 ? 0.45 : 0) - a.sx * 0.05, ease(dt, 16));
-    a.blid = lerp(a.blid, h > 45 || a.kj > 0 ? 1 : 0, ease(dt, 2.5));
-    const p = { hr: a.sx * 0.05 + Math.sin(tid * 0.7 + i) * 0.014, hy: Math.sin(tid * 0.9 + i) * 1.5, sx: a.sx, sy: a.sy, apen: 1, halefase: a.hale, halekraft: 1, pust: Math.sin(tid * (sover ? 1.5 : 2.2) + i), oreV: a.ov, oreH: a.oh, band: k.band, blid: a.blid, lys: lysNaa() };
+    a.ov = lerp(a.ov, rykk(1 + i) - tr * 1.35 - a.sx * 0.05, ease(dt, 16)); a.oh = lerp(a.oh, rykk(4 + i) + tr * 1.35 - a.sx * 0.05, ease(dt, 16));
+    a.blid = lerp(a.blid, a.sorg < 0.02 || a.kj > 0 ? 1 : 0, ease(dt, 2.5));
+    const p = { hr: a.sx * 0.05 + Math.sin(tid * 0.7 + i) * 0.014, hy: Math.sin(tid * 0.9 + i) * 1.5, sx: a.sx, sy: a.sy, apen: 1, halefase: a.hale, halekraft: 1, pust: Math.sin(tid * (sover ? 1.5 : 2.2) + i), oreV: a.ov, oreH: a.oh, band: k.band, blid: a.blid, sorg: tr, taare: klem((tr - 0.5) / 0.5, 0, 1), tid: tid + i * 0.8, lys: lysNaa() };
+    p.hy += tr * 15; p.sy += tr * 0.3; p.halekraft = 1 - tr * 0.7; if (tr > 0.75 && !rolig) p.hy += Math.max(0, Math.sin(tid * 9)) * Math.max(0, Math.sin(tid * 0.9 + i)) * 5; // hikster
     if (a.blunk < 0) p.apen *= Math.abs(1 + a.blunk / 0.12);
     if (a.hell > 0) p.hr += a.hv * 0.13 * myk(Math.min(1, a.hell * 1.6, (2.4 - a.hell) * 2.2));
     if (a.kos > 0) p.apen = Math.min(p.apen, 1 - myk(Math.min(1, a.kos * 2.4, (1.6 - a.kos) * 2.4)));
@@ -141,8 +145,8 @@ const Scene = (() => {
   // ---- ved skåla når det ikke vises film: katten ligger på huk og dupper med hodet
   const ringer = [];
   function maaltid(id, dt, spis) {
-    const a = A[id], P = STED[spis ? 'mat' : 'vann'], v = a.side || 1; a.mt += dt; const n = Math.floor(a.mt / (spis ? 0.62 : 0.36)), T = 0.5 - 0.5 * Math.cos(a.mt / (spis ? 0.62 : 0.36) * Math.PI * 2);
-    if (a.bitNr !== n) { a.bitNr = n; if (n % 6 !== 5) { if (id === S.valgt && !Film.vil) Lyd.spill(spis ? 'tygg' : 'lepj'); if (!spis) ringer.push({ x: P.x + v * 20, t: 0, s: 1 }); } }
+    const a = A[id], P = STED[spis ? 'mat' : 'vann'], v = a.side || 1; a.mt += dt; const n = Math.floor(a.mt / (spis ? 0.42 : 0.3)), T = 0.5 - 0.5 * Math.cos(a.mt / (spis ? 0.42 : 0.3) * Math.PI * 2);
+    if (a.bitNr !== n) { a.bitNr = n; if (n % 6 !== 5) { if (id === S.valgt && !Film.vil) Lyd.spill(spis ? 'knas' : 'slurp'); if (!spis) ringer.push({ x: P.x + v * 20, t: 0, s: 1 }); } }
     return { dupp: n % 6 === 5 ? 0 : T };
   }
   function vannflate(dt) { // ringer som brer seg i vannet
@@ -180,10 +184,10 @@ const Scene = (() => {
   }
   const gangbilde = (id, g) => (Math.floor(g) % 2 ? 'gaar3' : 'gaar1');
   const IK = { mat: 'skaal-mat-full', vann: 'skaal-vann-full', kos: 'hjerte', lek: 'fjaer', pels: 'borste', sovn: 'seng-blaa', do: 'kattedo' };
-  function onske(id) { const k = S.katter[id]; if (k.gjor || A[id].gar || k.skal) return null; let b = null, v = 30; for (const q of BEHOV) if (k[q] < v) { v = k[q]; b = q; } if (!b && S.sand.length >= 6) b = 'do'; return b; }
+  function onske(id) { const k = S.katter[id]; if (k.gjor || A[id].gar || k.skal) return null; return verst(S, id).b ?? (k.sovn < 30 ? 'sovn' : null); }
   const bobleSted = (id) => ({ x: A[id].x + (id === 'theo' ? 118 : -118), y: A[id].y - 402 });
   function boble(id) {
-    const b = onske(id); if (!b) return; const q = bobleSted(id), v = id === 'theo' ? 1 : -1; x.save(); x.translate(q.x, q.y + (rolig ? 0 : Math.sin(tid * 2.2) * 4)); x.shadowColor = 'rgba(46,31,117,.35)'; x.shadowBlur = 14; x.shadowOffsetY = 5; x.fillStyle = '#fff';
+    const b = onske(id); if (!b) return; const q = bobleSted(id), v = id === 'theo' ? 1 : -1; x.save(); x.translate(q.x, q.y + (rolig ? 0 : Math.sin(tid * (2.2 + A[id].sorg * 4)) * (4 + A[id].sorg * 4))); x.shadowColor = 'rgba(46,31,117,.35)'; x.shadowBlur = 14; x.shadowOffsetY = 5; x.fillStyle = '#fff';
     x.beginPath(); x.ellipse(0, 0, 57, 47, 0, 0, 7); x.moveTo(-v * 34, 30); x.quadraticCurveTo(-v * 40, 58, -v * 62, 66); x.quadraticCurveTo(-v * 26, 64, -v * 8, 42); x.fill(); x.shadowColor = 'transparent';
     const im = Bilder[IK[b]], f = Math.min(76 / im.width, 62 / im.height); x.drawImage(im, -im.width * f / 2, -im.height * f / 2, im.width * f, im.height * f); x.restore();
   }

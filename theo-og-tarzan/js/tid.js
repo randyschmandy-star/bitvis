@@ -5,11 +5,12 @@ const KATTER = {
 };
 const IDER = ['theo', 'tarzan'];
 const BEHOV = ['mat', 'vann', 'kos', 'lek', 'pels', 'sovn'];
-const PER_TIME = { mat: 7, vann: 8, kos: 6, lek: 6, pels: 2.5, sovn: 6 }; // så mye går ned per time når de er våkne
+const PER_TIME = { mat: 14, vann: 16, kos: 12, lek: 12, pels: 5, sovn: 6 }; // så mye går ned per time når de er våkne
+const I_SOVNE = 0.12; // så mye av farten behovene har når kattene sover, så en natt ikke gjør dem ulykkelige
 const SMAK = 8000; // en mett katt tar en smakebit så lenge (ms)
 const GULV = 4, MAKS_BORTE = 30 * 24 * 60; // minutter
 const klem = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
-const erNatt = (t) => { const h = new Date(t).getHours(); return h >= 21 || h < 7; };
+const erNatt = (t) => { const d = new Date(t), h = d.getHours() + d.getMinutes() / 60; return h >= 19.5 || h < 7; };
 const nyKatt = (o) => ({ mat: 46, vann: 52, kos: 60, lek: 40, pels: 55, sovn: 84, venn: 0, gjor: null, skal: null, lur: false, sidenDo: 120, x: 0, y: 0, band: { farge: 'roed', pynt: 'bjelle' }, ...o });
 const nyttSpill = (naa) => ({
   v: 1, start: naa, sist: naa, aktiv: naa, lyd: true, sett: false, valgt: 'theo',
@@ -19,7 +20,11 @@ const nyttSpill = (naa) => ({
 });
 const doVerdi = (S) => klem(100 - S.sand.length * 14, GULV);
 const niva = (k) => { let n = 1; while (n < 10 && k.venn >= 10 * (n + 1) * n) n++; return n; };
-const humor = (S, id) => { const k = S.katter[id], v = [...BEHOV.map((b) => k[b]), doVerdi(S)]; return Math.min(...v) * 0.4 + (v.reduce((a, b) => a + b, 0) / v.length) * 0.6; };
+// Hvor ulykkelig katten er: 0 så lenge alt er halvfullt eller mer, og så gradvis til 1 når noe er tomt
+const verst = (S, id) => { let b = null, v = 50; for (const q of ['mat', 'vann', 'kos', 'lek', 'pels']) if (S.katter[id][q] < v) { v = S.katter[id][q]; b = q; } const d = doVerdi(S); if (d < v) { v = d; b = 'do'; } return { b, v }; };
+const sorg = (S, id) => (S.katter[id].gjor === 'sov' ? 0 : klem((50 - verst(S, id).v) / 42, 0, 1));
+const grad = (s) => (s <= 0 ? 0 : s < 0.25 ? 1 : s < 0.5 ? 2 : s < 0.8 ? 3 : 4); // glad, litt, trist, veldig trist, fortvilt
+const humor = (S, id) => { const k = S.katter[id], v = [...BEHOV.map((b) => k[b]), doVerdi(S)]; return Math.min(100 - 94 * klem((50 - verst(S, id).v) / 42, 0, 1), Math.min(...v) * 0.4 + (v.reduce((a, b) => a + b, 0) / v.length) * 0.6); };
 const nyKlump = (S) => { const i = S.sand.length; if (i < 7) S.sand.push({ x: 14 + ((i * 37 + S.start % 23) % 72), y: 22 + ((i * 29 + S.start % 17) % 56) }); };
 
 // Det katten vil gjøre av seg selv akkurat nå
@@ -50,7 +55,7 @@ function filmFerdig(S, id, t, si) {
 function steg(S, t, dt, si) {
   for (const id of IDER) {
     const k = S.katter[id], sover = k.gjor === 'sov', film = filmet?.id === id, del = film ? Math.min(1, dt * 60000 / Math.max(filmet.igjen(), 1)) : 0;
-    for (const b of BEHOV) if (!(sover && b === 'sovn')) k[b] = klem(k[b] - PER_TIME[b] / 60 * dt * (sover ? 0.35 : 1), Math.min(GULV, k[b]));
+    for (const b of BEHOV) if (!(sover && b === 'sovn')) k[b] = klem(k[b] - PER_TIME[b] / 60 * dt * (sover ? I_SOVNE : 1), Math.min(GULV, k[b]));
     if (!sover) k.sidenDo += dt;
     if (sover) { k.sovn = klem(k.sovn + 24 / 60 * dt); if (!erNatt(t) && (k.sovn >= 99.5 || (k.lur && k.sovn >= 85 && t - k.fra > 20 * 60000 && !k.lagt))) { k.lagt = false; slutt(S, id, t, si); } }
     else if (k.smak && (k.gjor === 'spis' || k.gjor === 'drikk')) { // mett, men smaker likevel
@@ -81,4 +86,4 @@ function taIgjen(S, naa) {
   }
   S.sist = naa; return sum;
 }
-if (typeof module !== 'undefined') module.exports = { nyttSpill, taIgjen, steg, vil, begynn, humor, niva, doVerdi, KATTER, IDER, BEHOV };
+if (typeof module !== 'undefined') module.exports = { nyttSpill, taIgjen, steg, vil, begynn, humor, sorg, grad, verst, niva, doVerdi, KATTER, IDER, BEHOV };

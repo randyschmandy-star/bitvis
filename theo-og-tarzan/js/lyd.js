@@ -1,8 +1,6 @@
 // Alle lydene lages her, uten lydfiler.
 const Lyd = (() => {
   let c = null, ut = null;
-  // uten dette kan iPad legge om lyden når en filmsnutt starter
-  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* eldre nettlesere */ }
   const paa = () => S.lyd;
   const start = () => {
     if (!c) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; c = new A(); ut = c.createGain(); ut.gain.value = 0.5; ut.connect(c.destination); }
@@ -55,13 +53,15 @@ const Lyd = (() => {
     klokke: () => { tone(1568, 0, 0.5, { v: 0.14 }); tone(2093, 0.07, 0.6, { v: 0.1 }); },
     male: () => { for (let i = 0; i < 12; i++) tone(58, i * 0.06, 0.05, { type: 'sawtooth', v: 0.2 }); },
     knas: () => { for (let i = 0; i < 3; i++) sus(i * 0.05, 0.04, 1500 + Math.random() * 900, 0.35); },
-    tygg: () => { sus(0, 0.05, 1100 + Math.random() * 500, 0.16); tone(150, 0, 0.05, { til: 90, v: 0.06 }); },
-    lepj: () => { sus(0, 0.06, 900, 0.12); tone(520 + Math.random() * 120, 0.02, 0.07, { til: 860, v: 0.06 }); },
     slurp: () => { sus(0, 0.09, 700, 0.25); tone(420, 0, 0.08, { til: 640, v: 0.07 }); },
     borst: () => sus(0, 0.16, 1900, 0.12),
     skrap: () => sus(0, 0.22, 2300, 0.3),
     sprett: () => tone(260, 0, 0.18, { til: 620, v: 0.18 }),
     mjau: (h = 1) => mjau(h),
   };
-  return { spill(navn, a) { if (!paa()) return; try { if (start()) L[navn](a); } catch { /* uten lyd */ } }, start, purr, stille() { c?.suspend().catch(() => {}); } };
+  return { spill(navn, a) { if (!paa()) return; try {
+    if (!start()) return; if (c.state === 'running') return L[navn](a);
+    // er lyden ikke i gang ennå, spilles den bare hvis det går raskt. Ellers ville alt som ventet, komme på en gang
+    const n = performance.now(); c.resume().then(() => { if (performance.now() - n < 300) L[navn](a); }).catch(() => {});
+  } catch { /* uten lyd */ } }, start, purr, stille() { c?.suspend().catch(() => {}); } };
 })();

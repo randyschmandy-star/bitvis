@@ -1,11 +1,11 @@
 // Filmsnutter over stua mens den valgte katten spiser eller drikker. Mangler en snutt, brukes de tegnede kattene i stedet.
 // x er hvor i bildet (0-1) katt og skål har midten, så utsnittet blir riktig på telefon. Snutten spilles én gang og er ferdig etter slutt sekunder.
-// tygg og lepj er sekundene i snutten der munnen lukkes og der tunga tar vann, så lydene treffer bildet.
+// knas og slurp er sekundene i snutten der munnen lukkes og der tunga tar vann, så lydene treffer bildet.
 const FILMER = {
-  'theo-spis': { fil: 'film/theo-spiser.mp4', x: 0.42, slutt: 7.2, tygg: [0.95, 1.2, 1.45, 2, 2.35, 2.6, 3.15, 3.7, 3.9, 4.4, 5, 5.55], lepj: [6.3] },
-  'theo-drikk': { fil: 'film/theo-drikker.mp4', x: 0.42, slutt: 6, tygg: [], lepj: [1.3, 1.7, 2.1, 2.5, 2.75, 3.05, 3.4, 3.65, 4.35] },
-  'tarzan-spis': { fil: 'film/tarzan-spiser.mp4', x: 0.42, slutt: 7.2, tygg: [0.85, 1.1, 1.35, 2.1, 2.55, 2.8, 3.15, 3.55, 3.9, 4.3, 4.8, 5.25], lepj: [5.9] },
-  'tarzan-drikk': { fil: 'film/tarzan-drikker.mp4', x: 0.42, slutt: 6.4, tygg: [], lepj: [1.25, 1.5, 1.9, 2.25, 2.6, 2.95, 3.25, 3.6, 3.95, 4.85] },
+  'theo-spis': { fil: 'film/theo-spiser.mp4', x: 0.42, slutt: 7.2, knas: [0.95, 1.2, 1.45, 2, 2.35, 2.6, 3.15, 3.7, 3.9, 4.4, 5, 5.55] },
+  'theo-drikk': { fil: 'film/theo-drikker.mp4', x: 0.42, slutt: 6, slurp: [1.3, 1.7, 2.1, 2.5, 2.75, 3.05, 3.4, 3.65] },
+  'tarzan-spis': { fil: 'film/tarzan-spiser.mp4', x: 0.42, slutt: 7.2, knas: [0.85, 1.1, 1.35, 2.1, 2.55, 2.8, 3.15, 3.55, 3.9, 4.3, 4.8, 5.25] },
+  'tarzan-drikk': { fil: 'film/tarzan-drikker.mp4', x: 0.42, slutt: 6.4, slurp: [1.25, 1.5, 1.9, 2.25, 2.6, 2.95, 3.25, 3.6, 3.95] },
 };
 const Film = (() => {
   const boks = document.querySelector('#film'), v = boks.querySelector('video'); let vil = null, naa = null, url = {}, sett = 0, fra = 0;
@@ -25,7 +25,7 @@ const Film = (() => {
   // kalles for hvert bilde: spiller lydene som hører til, og sier fra når snutten er ferdig
   function folg() {
     if (!vil || vil !== naa || !boks.classList.contains('paa')) return false;
-    const F = FILMER[vil], t = v.currentTime; for (const l of ['tygg', 'lepj']) if (F[l].some((s) => s > sett && s <= t)) Lyd.spill(l);
+    const F = FILMER[vil], t = v.currentTime; for (const l of ['knas', 'slurp']) if (F[l]?.some((s) => s > sett && s <= t)) Lyd.spill(l);
     sett = Math.max(sett, t); return v.ended || t >= F.slutt || performance.now() - fra > 15000; // står den fast, går spillet videre likevel
   }
   const forbered = () => Object.keys(FILMER).reduce((p, n) => p.then(() => hent(n)), Promise.resolve());
