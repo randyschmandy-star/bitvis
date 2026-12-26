@@ -110,7 +110,7 @@ function bar(bareTall) {
 // ---- katteportrettene øverst
 // ett ord for hver grad: litt, trist, veldig trist, fortvilt
 const TILSTAND = { mat: ['Litt sulten', 'Sulten', 'Skrubbsulten'], vann: ['Litt tørst', 'Tørst', 'Kjempetørst'], kos: ['Vil ha kos', 'Savner kos', 'Ensom og trist'], lek: ['Vil leke', 'Kjeder seg', 'Veldig trist'], pels: ['Litt bustete', 'Bustete', 'Full av floker'], do: ['Doen er full', 'Doen er full', 'Doen er skitten'] };
-const uttrykk = (id) => { const s = sorg(S, id); return { apen: S.katter[id].gjor === 'sov' ? 0 : 1, blid: s > 0 ? 0 : 1, sorg: s, taare: klem((s - 0.5) / 0.5), tid: NAA() / 1000 % 1000, oreV: -s * 1.35, oreH: s * 1.35, sy: s * 0.3 }; };
+const uttrykk = (id) => { const s = sorg(S, id); return { apen: S.katter[id].gjor === 'sov' ? 0 : 1, blid: s > 0 ? 0 : 1, sorg: s, uttrykk: ansiktFor(s), taare: klem((s - 0.5) / 0.5), tid: NAA() / 1000 % 1000, oreV: ansiktFor(s) ? 0 : -s * 1.35, oreH: ansiktFor(s) ? 0 : s * 1.35, sy: s * 0.3 }; };
 function tilstand(id) { const k = S.katter[id]; if (k.gjor === 'sov') return 'Sover'; if (k.gjor === 'spis') return 'Spiser'; if (k.gjor === 'drikk') return 'Drikker'; if (k.gjor === 'do') return 'På do'; if (k.ko) return 'Venter på tur'; const g = grad(sorg(S, id)); return g === 4 ? 'Fortvilt' : g ? TILSTAND[verst(S, id).b][g - 1] : k.sovn < 30 ? 'Trøtt' : ['mat', 'vann', 'kos', 'lek', 'pels'].every((b) => k[b] >= 95) && doVerdi(S) > 80 ? 'Helt fornøyd' : 'Har det fint'; }
 function chips() {
   const w = $('#katter');

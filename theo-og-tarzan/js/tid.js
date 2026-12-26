@@ -22,6 +22,8 @@ const doVerdi = (S) => klem(100 - S.sand.length * 14, GULV);
 const niva = (k) => { let n = 1; while (n < 10 && k.venn >= 10 * (n + 1) * n) n++; return n; };
 // Hvor ulykkelig katten er: 0 så lenge alt er halvfullt eller mer, og så gradvis til 1 når noe er tomt
 const verst = (S, id) => { let b = null, v = 50; for (const q of ['mat', 'vann', 'kos', 'lek', 'pels']) if (S.katter[id][q] < v) { v = S.katter[id][q]; b = q; } const d = doVerdi(S); if (d < v) { v = d; b = 'do'; } return { b, v }; };
+// hvilket bilde katten har: 0 vanlig, 1 trist, 2 fortvilt
+const ansiktFor = (s) => (s >= 0.72 ? 2 : s >= 0.3 ? 1 : 0);
 const sorg = (S, id) => (S.katter[id].gjor === 'sov' ? 0 : klem((50 - verst(S, id).v) / 42, 0, 1));
 const grad = (s) => (s <= 0 ? 0 : s < 0.25 ? 1 : s < 0.5 ? 2 : s < 0.8 ? 3 : 4); // glad, litt, trist, veldig trist, fortvilt
 const humor = (S, id) => { const k = S.katter[id], v = [k.mat, k.vann, k.kos, k.lek, k.pels, doVerdi(S)]; return Math.min(100 - 94 * klem((50 - verst(S, id).v) / 42, 0, 1), Math.min(...v) * 0.4 + (v.reduce((a, b) => a + b, 0) / v.length) * 0.6); };

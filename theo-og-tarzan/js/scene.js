@@ -12,6 +12,7 @@ const Scene = (() => {
   const A = {}; const part = []; const fnugg = Array.from({ length: 70 }, (_, i) => ({ x: (i * 97) % 380, y: (i * 61) % 390, r: 1 + (i % 4) * 0.8, f: 14 + (i % 5) * 7, w: i }));
   const leke = { type: 'fjaer', x: 940, y: 640, vx: 0, vy: 0, r: 0, sist: 0 };
   const peker = { x: 0, y: 0, nede: false, sist: -9 };
+  const naermere = (v, m, d) => v + klem(m - v, -d, d);
   const lagA = () => ({ x: 0, y: 0, mal: null, dir: 1, gang: 0, gar: 0, blunk: 2 + Math.random() * 3, kj: 0, sx: 0, sy: 0, hopp: 0, sprett: -1, ro: 0, gjesp: 0, mjau: 0, vask: 0, neste: 4 + Math.random() * 6, hale: Math.random() * 6, ov: 0, oh: 0, side: 0, mt: 0, bitNr: -1, rist: 0, vent: 0, skift: 0, form: '', len: 0, press: 0, blid: 0, stryk: null });
   const lerp = (a, b, t) => a + (b - a) * t;
   const ease = (dt, f) => 1 - Math.exp(-dt * f);
@@ -117,9 +118,11 @@ const Scene = (() => {
     if (se) { tx = klem((se.x - a.x) / 230, -1, 1); ty = klem((se.y - hodeY) / 230, -1, 1); }
     a.sx = lerp(a.sx, tx, e); a.sy = lerp(a.sy, ty, e);
     const rykk = (f) => { const u = Math.sin(tid * 1.3 + f) - 0.985; return u > 0 ? Math.sin(tid * 26) * 0.5 * Math.min(1, u * 160) : 0; }, i = id === 'theo' ? 0 : 2;
-    a.ov = lerp(a.ov, rykk(1 + i) - tr * 1.35 - a.sx * 0.05, ease(dt, 16)); a.oh = lerp(a.oh, rykk(4 + i) + tr * 1.35 - a.sx * 0.05, ease(dt, 16));
+    const oreS = 1.35 * (1 - Math.min(1, a.uttr || 0)); // på de triste bildene henger ørene allerede
+    a.ov = lerp(a.ov, rykk(1 + i) - tr * oreS - a.sx * 0.05, ease(dt, 16)); a.oh = lerp(a.oh, rykk(4 + i) + tr * oreS - a.sx * 0.05, ease(dt, 16));
+    const ans = a.kj > 0.3 || a.kos > 0 || a.vask > 0 ? 0 : ansiktFor(tr); a.uttr = naermere(a.uttr ?? ans, ans, dt * 2.2); // med lukkede øyne og kos ser katten fornøyd ut en stund
     a.blid = lerp(a.blid, a.sorg < 0.02 || a.kj > 0 ? 1 : 0, ease(dt, 2.5));
-    const p = { hr: a.sx * 0.05 + Math.sin(tid * 0.7 + i) * 0.014, hy: Math.sin(tid * 0.9 + i) * 1.5, sx: a.sx, sy: a.sy, apen: 1, halefase: a.hale, halekraft: 1, pust: Math.sin(tid * (sover ? 1.5 : 2.2) + i), oreV: a.ov, oreH: a.oh, band: k.band, blid: a.blid, sorg: tr, taare: klem((tr - 0.5) / 0.5, 0, 1), tid: tid + i * 0.8, lys: lysNaa() };
+    const p = { hr: a.sx * 0.05 + Math.sin(tid * 0.7 + i) * 0.014, hy: Math.sin(tid * 0.9 + i) * 1.5, sx: a.sx, sy: a.sy, apen: 1, halefase: a.hale, halekraft: 1, pust: Math.sin(tid * (sover ? 1.5 : 2.2) + i), oreV: a.ov, oreH: a.oh, band: k.band, blid: a.blid, sorg: tr, uttrykk: a.uttr, taare: klem((tr - 0.5) / 0.5, 0, 1), tid: tid + i * 0.8, lys: lysNaa() };
     p.hy += tr * 15; p.sy += tr * 0.3; p.halekraft = 1 - tr * 0.7; if (tr > 0.75 && !rolig) p.hy += Math.max(0, Math.sin(tid * 9)) * Math.max(0, Math.sin(tid * 0.9 + i)) * 5; // hikster
     if (a.blunk < 0) p.apen *= Math.abs(1 + a.blunk / 0.12);
     if (a.hell > 0) p.hr += a.hv * 0.13 * myk(Math.min(1, a.hell * 1.6, (2.4 - a.hell) * 2.2));
@@ -184,7 +187,7 @@ const Scene = (() => {
   const bobleSted = (id) => ({ x: A[id].x + (id === 'theo' ? 118 : -118), y: A[id].y - 402 });
   function boble(id) {
     const b = onske(id); if (!b) return; const q = bobleSted(id), v = id === 'theo' ? 1 : -1; x.save(); x.translate(q.x, q.y + (rolig ? 0 : Math.sin(tid * (2.2 + A[id].sorg * 4)) * (4 + A[id].sorg * 4))); x.shadowColor = 'rgba(46,31,117,.35)'; x.shadowBlur = 14; x.shadowOffsetY = 5; x.fillStyle = '#fff';
-    x.beginPath(); x.ellipse(0, 0, 57, 47, 0, 0, 7); x.moveTo(-v * 34, 30); x.quadraticCurveTo(-v * 40, 58, -v * 62, 66); x.quadraticCurveTo(-v * 26, 64, -v * 8, 42); x.fill(); x.shadowColor = 'transparent';
+    x.beginPath(); x.ellipse(0, 0, 57, 47, 0, v > 0 ? 7 : 0, v > 0 ? 0 : 7, v > 0); /* samme vei rundt som spissen, ellers blir det hull der de møtes */ x.moveTo(-v * 34, 30); x.quadraticCurveTo(-v * 40, 58, -v * 62, 66); x.quadraticCurveTo(-v * 26, 64, -v * 8, 42); x.fill(); x.shadowColor = 'transparent';
     const im = Bilder[IK[b]], f = Math.min(76 / im.width, 62 / im.height); x.drawImage(im, -im.width * f / 2, -im.height * f / 2, im.width * f, im.height * f); x.restore();
   }
 
