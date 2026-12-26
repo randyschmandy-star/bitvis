@@ -3,9 +3,26 @@ const Lyd = (() => {
   let c = null, ut = null;
   const paa = () => S.lyd;
   const start = () => {
-    if (!c) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; c = new A(); ut = c.createGain(); ut.gain.value = 0.5; ut.connect(c.destination); }
+    if (!c) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; try { c = new A({ latencyHint: 'balanced' }); } catch { c = new A(); } ut = c.createGain(); ut.gain.value = 0.5; ut.connect(c.destination); lagFerdig(); }
     if (c.state !== 'running') c.resume().catch(() => {});
     return true;
+  };
+  // De korte lydene regnes ut én gang på forhånd og spilles av som ferdige opptak. Lages de i øyeblikket, blir de
+  // stykket opp når enheten har mye å gjøre, for eksempel mens en filmsnutt spilles av.
+  const KORTE = { knas: [6, 0.2], slurp: [3, 0.16], borst: [3, 0.2], skrap: [2, 0.26], plopp: [1, 0.2], trykk: [1, 0.14], hell: [1, 0.62], sprett: [1, 0.24] }, ferdige = {};
+  function lagFerdig() {
+    const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O) return;
+    for (const [n, [antall, lengde]] of Object.entries(KORTE)) for (let i = 0; i < antall; i++) {
+      const hc = c, hu = ut; try {
+        const o = new O(1, Math.ceil(hc.sampleRate * lengde), hc.sampleRate); c = o; ut = o.destination; L[n](); o.oncomplete = (e) => (ferdige[n] ??= []).push(e.renderedBuffer); o.startRendering()?.catch?.(() => {});
+      } catch { /* da lages lyden i øyeblikket */ } finally { c = hc; ut = hu; }
+    }
+  }
+  const forrige = {};
+  const spillAv = (navn, a) => {
+    const F = ferdige[navn]; if (!F?.length) return L[navn](a);
+    let i = Math.floor(Math.random() * F.length); if (F.length > 1 && i === forrige[navn]) i = (i + 1) % F.length; forrige[navn] = i;
+    const s = c.createBufferSource(); s.buffer = F[i]; s.connect(ut); s.start();
   };
   const tone = (f, t, lengde, { til = f, type = 'sine', v = 0.3 } = {}) => {
     const n = c.currentTime + t, o = c.createOscillator(), a = c.createGain();
@@ -60,8 +77,8 @@ const Lyd = (() => {
     mjau: (h = 1) => mjau(h),
   };
   return { spill(navn, a) { if (!paa()) return; try {
-    if (!start()) return; if (c.state === 'running') return L[navn](a);
+    if (!start()) return; if (c.state === 'running') return spillAv(navn, a);
     // er lyden ikke i gang ennå, spilles den bare hvis det går raskt. Ellers ville alt som ventet, komme på en gang
-    const n = performance.now(); c.resume().then(() => { if (performance.now() - n < 300) L[navn](a); }).catch(() => {});
+    const n = performance.now(); c.resume().then(() => { if (performance.now() - n < 300) spillAv(navn, a); }).catch(() => {});
   } catch { /* uten lyd */ } }, start, purr, stille() { c?.suspend().catch(() => {}); } };
 })();
