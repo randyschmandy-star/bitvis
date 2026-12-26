@@ -22,7 +22,7 @@ const Scene = (() => {
   function maal(id, hva) {
     if (hva === 'spis' || hva === 'drikk') { // én på hver side av skåla, og aldri oppå hverandre
       const P = STED[hva === 'spis' ? 'mat' : 'vann'], b = id === 'theo' ? 'tarzan' : 'theo', bh = S.katter[b].gjor || S.katter[b].skal;
-      let v = hva === 'spis' ? -1 : 1; if (bh === hva && A[b]?.side) v = -A[b].side; if (A[id]) A[id].side = v;
+      let v = -1; /* samme side som i filmen */ if (bh === hva && A[b]?.side) v = -A[b].side; if (A[id]) A[id].side = v;
       return { x: P.x + v * AVSTAND, y: P.y - 16 };
     }
     if (hva === 'do') return { x: STED.do.x, y: STED.do.y - 74 };

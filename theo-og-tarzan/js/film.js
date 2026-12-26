@@ -12,11 +12,12 @@ const Film = (() => {
   v.muted = true; v.loop = false; v.playsInline = true;
   // hele fila hentes på forhånd, for Safari spiller ikke av film fra lageret bit for bit
   function hent(n) { return (url[n] ??= fetch(FILMER[n].fil).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => URL.createObjectURL(b)).catch(() => { delete url[n]; return null; })); }
-  async function vis(n) {
+  async function vis(n, speil) {
     if (!FILMER[n]) n = null; if (n === vil) return; vil = n;
     if (!n) { boks.classList.remove('paa'); setTimeout(() => { if (!vil) { v.pause(); naa = null; } }, 500); return; }
     const u = await hent(n); if (vil !== n) return; if (!u) { vil = null; return; }
     boks.style.setProperty('--x', FILMER[n].x * 100 + '%');
+    v.style.transform = speil ? 'scaleX(-1)' : ''; // ligger katten på den andre siden av skåla, snus snutten
     if (naa !== n) { boks.classList.remove('paa'); v.src = u; naa = n; } else v.currentTime = 0;
     sett = 0; fra = performance.now();
     try { await v.play(); } catch { vil = null; return; } // får vi ikke spille av, vises den tegnede katten

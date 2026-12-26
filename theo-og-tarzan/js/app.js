@@ -232,7 +232,7 @@ function tikk() {
 let hvil = 0, hopp = 0, spart = 0;
 function visFilm() {
   const n = `${S.valgt}-${K().gjor}`, f = FILMER[n], a = Scene.A[S.valgt];
-  Film.vis(f && !modus && !a.gar && Scene.kam.fri === null ? n : null);
+  Film.vis(f && !modus && !a.gar && Scene.kam.fri === null ? n : null, a.side === 1);
   filmet = Film.paa && f ? { id: S.valgt, igjen: () => Film.igjen } : null;
   if (Film.folg()) { filmFerdig(S, S.valgt, NAA(), hendte); Film.vis(null); }
 }
