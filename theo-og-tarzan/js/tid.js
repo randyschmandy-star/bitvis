@@ -24,7 +24,8 @@ const niva = (k) => { let n = 1; while (n < 10 && k.venn >= 10 * (n + 1) * n) n+
 const verst = (S, id) => { let b = null, v = 50; for (const q of ['mat', 'vann', 'kos', 'lek', 'pels']) if (S.katter[id][q] < v) { v = S.katter[id][q]; b = q; } const d = doVerdi(S); if (d < v) { v = d; b = 'do'; } return { b, v }; };
 const sorg = (S, id) => (S.katter[id].gjor === 'sov' ? 0 : klem((50 - verst(S, id).v) / 42, 0, 1));
 const grad = (s) => (s <= 0 ? 0 : s < 0.25 ? 1 : s < 0.5 ? 2 : s < 0.8 ? 3 : 4); // glad, litt, trist, veldig trist, fortvilt
-const humor = (S, id) => { const k = S.katter[id], v = [...BEHOV.map((b) => k[b]), doVerdi(S)]; return Math.min(100 - 94 * klem((50 - verst(S, id).v) / 42, 0, 1), Math.min(...v) * 0.4 + (v.reduce((a, b) => a + b, 0) / v.length) * 0.6); };
+const humor = (S, id) => { const k = S.katter[id], v = [k.mat, k.vann, k.kos, k.lek, k.pels, doVerdi(S)]; return Math.min(100 - 94 * klem((50 - verst(S, id).v) / 42, 0, 1), Math.min(...v) * 0.4 + (v.reduce((a, b) => a + b, 0) / v.length) * 0.6); };
+const HELT = 99.5; // fra hit regnes et behov som fullt
 const nyKlump = (S) => { const i = S.sand.length; if (i < 7) S.sand.push({ x: 14 + ((i * 37 + S.start % 23) % 72), y: 22 + ((i * 29 + S.start % 17) % 56) }); };
 
 // Det katten vil gjøre av seg selv akkurat nå
@@ -45,7 +46,7 @@ function slutt(S, id, t, si) { const k = S.katter[id], g = k.gjor; k.gjor = null
 // Vises det film av måltidet, varer måltidet like lenge som filmen: { id, igjen: () => ms }
 let filmet = null;
 function filmFerdig(S, id, t, si) {
-  const k = S.katter[id], mat = k.gjor === 'spis', b = mat ? 'mat' : 'vann', m = k.smak ? 0 : Math.max(0, Math.min(99 - k[b], (mat ? S.matskaal.mengde : S.vannskaal) * 2));
+  const k = S.katter[id], mat = k.gjor === 'spis', b = mat ? 'mat' : 'vann', m = k.smak ? 0 : Math.max(0, Math.min(100 - k[b], (mat ? S.matskaal.mengde : S.vannskaal) * 2));
   filmet = null; if (!mat && k.gjor !== 'drikk') return; k[b] += m; k.venn += mat ? m / 14 * (S.matskaal.type === KATTER[id].liker ? 1.6 : 1) : m / 20;
   if (mat) { S.matskaal.mengde = klem(S.matskaal.mengde - m / 2); if (S.matskaal.mengde < 0.5) S.matskaal.mengde = 0; } else { S.vannskaal = klem(S.vannskaal - m / 2); if (S.vannskaal < 0.5) S.vannskaal = 0; }
   slutt(S, id, t, si); k.smak = false;
@@ -57,18 +58,18 @@ function steg(S, t, dt, si) {
     const k = S.katter[id], sover = k.gjor === 'sov', film = filmet?.id === id, del = film ? Math.min(1, dt * 60000 / Math.max(filmet.igjen(), 1)) : 0;
     for (const b of BEHOV) if (!(sover && b === 'sovn')) k[b] = klem(k[b] - PER_TIME[b] / 60 * dt * (sover ? I_SOVNE : 1), Math.min(GULV, k[b]));
     if (!sover) k.sidenDo += dt;
-    if (sover) { k.sovn = klem(k.sovn + 24 / 60 * dt); if (!erNatt(t) && (k.sovn >= 99.5 || (k.lur && k.sovn >= 85 && t - k.fra > 20 * 60000 && !k.lagt))) { k.lagt = false; slutt(S, id, t, si); } }
+    if (sover) { k.sovn = klem(k.sovn + 24 / 60 * dt); if (!erNatt(t) && (k.sovn >= 99.9 || (k.lur && k.sovn >= 85 && t - k.fra > 20 * 60000 && !k.lagt))) { k.lagt = false; slutt(S, id, t, si); } }
     else if (k.smak && (k.gjor === 'spis' || k.gjor === 'drikk')) { // mett, men smaker likevel
       const mat = k.gjor === 'spis'; if (mat) S.matskaal.mengde = klem(S.matskaal.mengde - 60 * dt); else S.vannskaal = klem(S.vannskaal - 60 * dt);
       if (film) continue; if (t - k.fra >= SMAK || (mat ? S.matskaal.mengde : S.vannskaal) < 0.5) { slutt(S, id, t, si); k.smak = false; }
     } else if (k.gjor === 'spis') {
-      const m = Math.min(film ? del * (99 - k.mat) : 400 * dt, 99 - k.mat, S.matskaal.mengde * 2);
+      const m = Math.min(film ? del * (100 - k.mat) : 400 * dt, 100 - k.mat, S.matskaal.mengde * 2);
       if (m > 0) { k.mat += m; S.matskaal.mengde = klem(S.matskaal.mengde - m / 2); k.venn += m / 14 * (S.matskaal.type === KATTER[id].liker ? 1.6 : 1); }
-      if (!film && (k.mat >= 98.5 || S.matskaal.mengde < 0.5)) { if (S.matskaal.mengde < 0.5) S.matskaal.mengde = 0; slutt(S, id, t, si); }
+      if (!film && (k.mat >= 99.9 || S.matskaal.mengde < 0.5)) { if (S.matskaal.mengde < 0.5) S.matskaal.mengde = 0; slutt(S, id, t, si); }
     } else if (k.gjor === 'drikk') {
-      const m = Math.min(film ? del * (99 - k.vann) : 420 * dt, 99 - k.vann, S.vannskaal * 2);
+      const m = Math.min(film ? del * (100 - k.vann) : 420 * dt, 100 - k.vann, S.vannskaal * 2);
       if (m > 0) { k.vann += m; S.vannskaal = klem(S.vannskaal - m / 2); k.venn += m / 20; }
-      if (!film && (k.vann >= 98.5 || S.vannskaal < 0.5)) { if (S.vannskaal < 0.5) S.vannskaal = 0; slutt(S, id, t, si); }
+      if (!film && (k.vann >= 99.9 || S.vannskaal < 0.5)) { if (S.vannskaal < 0.5) S.vannskaal = 0; slutt(S, id, t, si); }
     } else if (k.gjor === 'do') { if (t - k.fra >= 7000) { k.sidenDo = 0; nyKlump(S); slutt(S, id, t, si); } }
   }
 }

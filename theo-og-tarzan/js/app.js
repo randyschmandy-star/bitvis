@@ -56,13 +56,13 @@ const GJOR = {
   gimat(type) {
     const ny = MATEN.find((m) => m[0] === type); S.matskaal = { type, mengde: 100 }; const f = { torr: '#B87840', vat: '#9A5540', laks: '#F58A62', kylling: '#EBC48E' }[type];
     Scene.dryss('kule', STED.mat.x, STED.mat.y - 300, 26, { br: 80, ho: 120, v: 30, opp: -160, g: 900, liv: 1, k: f, m: STED.mat.y - 84 }); Lyd.spill('knas'); setTimeout(() => Lyd.spill('knas'), 160); settModus(null);
-    const v = K(), sov = v.gjor === 'sov', mett = v.mat > 92; server('spis', mett);
-    si(sov ? `${N()} våknet av matlukta.` : mett ? `${N()} er mett, men tar gjerne en smakebit.` : KATTER[S.valgt].liker === type ? `${ny[1]}! Det er det beste ${N()} vet.` : `${N()} får ${ny[2]}.`);
+    const v = K(), sov = v.gjor === 'sov', mett = v.mat >= HELT; server('spis', mett);
+    si(sov ? `${N()} våknet av matlukta.` : mett ? `${N()} er helt mett, men tar gjerne en smakebit.` : KATTER[S.valgt].liker === type ? `${ny[1]}! Det er det beste ${N()} vet.` : `${N()} får ${ny[2]}.`);
     const b = S.katter[andre()]; if (!b.gjor && !b.skal && b.mat < 70) setTimeout(() => { if (!b.gjor && !b.skal) sendTil(andre(), 'spis'); }, 900); ferdig();
   },
   vann() {
-    S.vannskaal = 100; Scene.dryss('drape', STED.vann.x, STED.vann.y - 300, 22, { br: 60, ho: 120, v: 20, opp: -160, g: 900, liv: 1, m: STED.vann.y - 78 }); Lyd.spill('hell'); const v = K(), sov = v.gjor === 'sov', mett = v.vann > 92; server('drikk', mett);
-    si(sov ? `${N()} våknet og vil ha en slurk.` : mett ? `${N()} er ikke så tørst, men tar en slurk.` : 'Friskt, kaldt vann!');
+    S.vannskaal = 100; Scene.dryss('drape', STED.vann.x, STED.vann.y - 300, 22, { br: 60, ho: 120, v: 20, opp: -160, g: 900, liv: 1, m: STED.vann.y - 78 }); Lyd.spill('hell'); const v = K(), sov = v.gjor === 'sov', mett = v.vann >= HELT; server('drikk', mett);
+    si(sov ? `${N()} våknet og vil ha en slurk.` : mett ? `${N()} er helt utørst, men tar gjerne en slurk.` : 'Friskt, kaldt vann!');
     const id = andre(), b = S.katter[id]; if (!b.gjor && !b.skal && b.vann < 70) setTimeout(() => { if (!b.gjor && !b.skal) sendTil(id, 'drikk'); }, 900); ferdig(); bar();
   },
   kos() { stopp(); settModus('kos'); },
@@ -76,7 +76,7 @@ const GJOR = {
   },
   sovn() {
     const v = K(); if (v.gjor === 'sov') { vekk(S.valgt); si(`God morgen, ${N()}!`); Lyd.spill('mjau', KATTER[S.valgt].stemme); }
-    else if (v.sovn > 93 && !erNatt(NAA())) si(`${N()} er lys våken og vil ikke legge seg.`); else { v.gjor = null; sendTil(S.valgt, 'sov', true); si(`Sov godt, ${N()}.`); } ferdig(); bar();
+    else if (v.sovn >= HELT && !erNatt(NAA())) si(`${N()} er lys våken og vil ikke legge seg.`); else { v.gjor = null; sendTil(S.valgt, 'sov', true); si(`Sov godt, ${N()}.`); } ferdig(); bar();
   },
   do() { doDialog(); },
   band() { stopp(); settModus('band'); },
@@ -113,7 +113,7 @@ function bar(bareTall) {
 // ett ord for hver grad: litt, trist, veldig trist, fortvilt
 const TILSTAND = { mat: ['Litt sulten', 'Sulten', 'Skrubbsulten'], vann: ['Litt tørst', 'Tørst', 'Kjempetørst'], kos: ['Vil ha kos', 'Savner kos', 'Ensom og trist'], lek: ['Vil leke', 'Kjeder seg', 'Veldig trist'], pels: ['Litt bustete', 'Bustete', 'Full av floker'], do: ['Doen er full', 'Doen er full', 'Doen er skitten'] };
 const uttrykk = (id) => { const s = sorg(S, id); return { apen: S.katter[id].gjor === 'sov' ? 0 : 1, blid: s > 0 ? 0 : 1, sorg: s, taare: klem((s - 0.5) / 0.5), tid: NAA() / 1000 % 1000, oreV: -s * 1.35, oreH: s * 1.35, sy: s * 0.3 }; };
-function tilstand(id) { const k = S.katter[id]; if (k.gjor === 'sov') return 'Sover'; if (k.gjor === 'spis') return 'Spiser'; if (k.gjor === 'drikk') return 'Drikker'; if (k.gjor === 'do') return 'På do'; const g = grad(sorg(S, id)); return g === 4 ? 'Fortvilt' : g ? TILSTAND[verst(S, id).b][g - 1] : k.sovn < 30 ? 'Trøtt' : 'Har det fint'; }
+function tilstand(id) { const k = S.katter[id]; if (k.gjor === 'sov') return 'Sover'; if (k.gjor === 'spis') return 'Spiser'; if (k.gjor === 'drikk') return 'Drikker'; if (k.gjor === 'do') return 'På do'; const g = grad(sorg(S, id)); return g === 4 ? 'Fortvilt' : g ? TILSTAND[verst(S, id).b][g - 1] : k.sovn < 30 ? 'Trøtt' : ['mat', 'vann', 'kos', 'lek', 'pels'].every((b) => k[b] >= 95) && doVerdi(S) > 80 ? 'Helt fornøyd' : 'Har det fint'; }
 function chips() {
   const w = $('#katter');
   if (!w.children.length) w.innerHTML = IDER.map((id) => `<button class="chip" data-katt="${id}"><canvas width="144" height="144"></canvas><span><b>${KATTER[id].navn}</b><em></em></span></button>`).join('');
@@ -180,7 +180,7 @@ lerret.addEventListener('pointermove', (e) => {
   const d = Math.min(l, 60); grep.teller = (grep.teller || 0) + d;
   if (modus === 'borst') {
     const b = Scene.borst(id, p, dx, dy), for_ = k.pels, B = Scene.borsten; a.kj = Math.max(a.kj, 0.75); Lyd.purr(true);
-    const igjen = Pels.maal(id) / Math.max(B.bust, 0.01), glatt = igjen < 0.035; k.pels = klem(Math.max(k.pels, B.fra + (100 - B.fra) * (glatt ? 1 : 1 - igjen))); k.venn += (k.pels - for_) * 0.2;
+    const igjen = Pels.maal(id) / Math.max(B.bust, 0.01), glatt = igjen < 0.08; k.pels = klem(Math.max(k.pels, B.fra + (100 - B.fra) * (glatt ? 1 : 1 - igjen))); k.venn += (k.pels - for_) * 0.2;
     if (b > 0.35 && (grep.dott = (grep.dott || 0) + d) > 45) { grep.dott = 0; Scene.dryss('tuft', p.x, p.y, 2, { k: id, g: 110, opp: 50, liv: 1.7, br: 40, v: 110, s: 0.95 }); }
     if (glatt && B.bust > 0) { B.bust = 0; Pels.sett(id, 0); Scene.dryss('stjerne', a.x, a.y - 220, 14, { br: 230, ho: 320, liv: 1.6 }); Lyd.spill('bra'); si(`${KATTER[id].navn} skinner!`); }
     if (grep.teller > 90) { grep.teller = 0; Lyd.spill('borst'); }

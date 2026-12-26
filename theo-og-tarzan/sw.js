@@ -1,5 +1,5 @@
 // Gjør at spillet virker uten nett. Nett først, så en ny versjon kommer med en gang; lageret brukes når nettet er borte.
-const LAGER = 'theo-og-tarzan-6';
+const LAGER = 'theo-og-tarzan-7';
 const FILER = ['./', ...['theo-spiser', 'theo-drikker', 'tarzan-spiser', 'tarzan-drikker'].map((n) => `film/${n}.mp4`), 'manifest.json', 'css/style.css', 'font/gabarito.woff2', 'ikon/ikon-192.png', 'ikon/apple-touch-icon.png', ...['tid', 'lager', 'lyd', 'katt', 'scene', 'film', 'app'].map((n) => `js/${n}.js`),
   ...['borste', 'do', 'dott-tarzan', 'dott-theo', 'fjaer', 'fjaer-dott', 'halsband', 'hjerte', 'i-kylling', 'i-laks', 'i-torr', 'i-vat', 'kattedo', 'klump', 'mus', 'noste', 'noste-rull', 'rom-dag', 'rom-kveld', 'sand', 'seng-blaa', 'seng-rosa', 'skaal-mat-full', 'skaal-mat-tom', 'skaal-vann-full', 'skaal-vann-tom', 'spade', 'tarzan-bustete', 'tarzan-gaar1', 'tarzan-gaar3', 'tarzan-glad', 'tarzan-hopper', 'tarzan-lukket', 'tarzan-lurer', 'tarzan-sitter', 'tarzan-sover', 'theo-bustete', 'theo-gaar1', 'theo-gaar3', 'theo-glad', 'theo-hopper', 'theo-lukket', 'theo-lurer', 'theo-sitter', 'theo-sover', 'vann'].map((n) => `img/${n}.webp`)];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(LAGER).then((c) => c.addAll(FILER)).then(() => self.skipWaiting())));
