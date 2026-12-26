@@ -209,6 +209,7 @@ const Scene = (() => {
   function foto() {
     const v = document.querySelector('#film video'), film = document.querySelector('#film').classList.contains('paa'), c = document.createElement('canvas'), y = c.getContext('2d'); c.width = 800; c.height = 600;
     if (film) { const q = Math.min(v.videoWidth / 4, v.videoHeight / 3); y.drawImage(v, klem(v.videoWidth * 0.45 - q * 2, 0, v.videoWidth - q * 4), v.videoHeight - q * 3, q * 4, q * 3, 0, 0, 800, 600); return c; }
+    if (Eget.paa) { const g = Eget.paa.midt(), m = Eget.skjerm(g.x, g.y), h = Math.min(H, Eget.skjerm(0, g.h).y - Eget.skjerm(0, 0).y, B * 0.75), b = h * 4 / 3; y.drawImage(lerret, klem(m.x - b / 2, 0, B - b) * D, klem(m.y - h / 2, 0, H - h) * D, b * D, h * D, 0, 0, 800, 600); return c; }
     const [q, tx, ty] = Q(), a = A[S.valgt], m = tilSkjerm(a.x, a.y - 190); let h = klem(560 * q, Math.min(220, H), H), b = h * 4 / 3; if (b > B) { b = B; h = b * 3 / 4; }
     const X = klem(m.x - b / 2, 0, B - b), Y = klem(m.y - h / 2, 0, H - h), f = 800 / b; y.setTransform(f, 0, 0, f, -X * f, -Y * f);
     for (const [i, im] of [...rom.children].slice(0, 2).entries()) { if (i) y.globalAlpha = natt; if (!i || natt > 0.01) y.drawImage(im, tx, ty, VERDEN.b * q, VERDEN.h * q); } y.globalAlpha = 1; y.drawImage(lerret, 0, 0, B, H); return c;
@@ -243,7 +244,7 @@ const Scene = (() => {
   const traff = (p) => { for (const id of [...IDER].sort((a, b) => A[b].y - A[a].y)) { const a = A[id], sov = S.katter[id].gjor === 'sov' && !a.gar, dx = Math.abs(p.x - a.x), dy = a.y - p.y; if (dx < (sov ? 200 : 118) && dy > -50 && dy < (sov ? 175 : 430)) return id; } return null; };
   const traffBoble = (p) => IDER.find((id) => { const b = bobleSted(id); return onske(id) && Math.hypot(p.x - b.x, p.y - b.y) < 62; });
   return {
-    A, kam, leke, peker, plasser, maal, gaTil, storrelse, borst, kjenn, borsten, tegn, tilRom, tilSkjerm, dryss, traff, traffBoble, onske, foto, IK, get s() { return s; }, get bredde() { return B / s; }, get tid() { return tid; },
+    A, kam, leke, peker, plasser, maal, gaTil, storrelse, borst, kjenn, borsten, tegn, tilRom, tilSkjerm, dryss, traff, traffBoble, onske, foto, tegnPart, IK, get s() { return s; }, get bredde() { return B / s; }, get tid() { return tid; },
     start(l, r) { lerret = l; x = l.getContext('2d'); rom = r; romNatt = r.lastElementChild; Dukke.start(); dognet(); },
   };
 })();

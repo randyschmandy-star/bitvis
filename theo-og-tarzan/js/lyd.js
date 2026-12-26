@@ -98,6 +98,7 @@ const Lyd = (() => {
     borst: () => sus(0, 0.16, 1900, 0.12),
     skrap: () => sus(0, 0.22, 2300, 0.3),
     sprett: () => tone(260, 0, 0.18, { til: 620, v: 0.18 }),
+    hjerte: () => { tone(62, 0, 0.13, { til: 44, v: 0.9 }); tone(124, 0, 0.1, { til: 80, v: 0.35 }); tone(54, 0.24, 0.16, { til: 40, v: 0.75 }); tone(108, 0.24, 0.12, { til: 70, v: 0.28 }); }, // litt overtone, ellers høres det ikke på en liten høyttaler
     kamera: () => { sus(0, 0.05, 2600, 0.4); sus(0.09, 0.07, 1700, 0.3); },
     mjau: (h = 1) => mjau(h),
   };
@@ -105,5 +106,5 @@ const Lyd = (() => {
     if (!start()) return; if (c.state === 'running') return spillAv(navn, a);
     // er lyden ikke i gang ennå, spilles den bare hvis det går raskt. Ellers ville alt som ventet, komme på en gang
     const n = performance.now(); c.resume().then(() => { if (performance.now() - n < 300) spillAv(navn, a); }).catch(() => {});
-  } catch { /* uten lyd */ } }, start, purr, maaltid, musikk, stille() { c?.suspend().catch(() => {}); } };
+  } catch { /* uten lyd */ } }, fugl(sang) { if (!paa()) return; try { if (start() && c.state === 'running') for (const [f, t, l, til] of sang) tone(f, t, l, { til, v: f < 1200 ? 0.22 : 0.13, type: f < 1200 ? 'sawtooth' : 'sine' }); } catch { /* uten lyd */ } }, start, purr, maaltid, musikk, stille() { c?.suspend().catch(() => {}); } };
 })();

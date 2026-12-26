@@ -63,7 +63,7 @@ const Foto = (() => {
   function tekst() {
     const g = IDER.map((id) => [KATTER[id].navn, Scene.A[id], S.katter[id]]), n = N(), k = K(), a = Scene.A[S.valgt];
     if (k.gjor === 'spis') return `${n} spiser`; if (k.gjor === 'drikk') return `${n} drikker`; if (g.every((q) => q[2].gjor === 'sov')) return 'Begge sover'; if (k.gjor === 'sov') return `${n} sover`;
-    if (a.sprett >= 0) return `${n} i hopp`; if (modus === 'lek') return `${n} leker`; if (modus === 'kos') return `${n} får kos`; if (modus === 'borst') return `${n} blir børstet`; if (modus === 'band') return `${n} med fint halsbånd`; if (modus === 'gjemsel' && Gjemsel.skjult) return `Hvor er ${n}?`;
+    if (a.sprett >= 0) return `${n} i hopp`; if (modus === 'lek') return `${n} leker`; if (modus === 'kos') return `${n} får kos`; if (modus === 'borst') return `${n} blir børstet`; if (modus === 'band') return `${n} med fint halsbånd`; if (Eget.paa) return Eget.paa.tekst(); if (modus === 'triks') return `${n} øver på triks`; if (modus === 'gjemsel' && Gjemsel.skjult) return `Hvor er ${n}?`;
     return 'Theo og Tarzan';
   }
   let opptatt_ = false;

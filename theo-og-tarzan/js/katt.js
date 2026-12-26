@@ -15,7 +15,7 @@ const UTTRYKK = ['sitter', 'trist', 'fortvilt'];
 const OYNE = { theo: [SITT.theo.oye, [250, 426, 308, 37], [250, 427, 307, 35]], tarzan: [SITT.tarzan.oye, [257, 443, 328, 40], [255, 445, 320, 41]] };
 const oyneNaa = (id, u) => { const i = Math.min(1, Math.floor(u)); return OYNE[id][i].map((v, j) => v + (OYNE[id][i + 1][j] - v) * (u - i)); };
 // de andre posituren: b er bredden i rommet før KS, cx og fot er andeler av bildet
-const POSITUR = { sover: { b: 1045, cx: 0.5, fot: 0.985 }, gaar: { b: 1060, cx: 0.5, fot: 0.975 }, hopper: { b: 1480, cx: 0.5, fot: 0.93 }, lurer: { b: 1330, cx: 0.58, fot: 0.965 }, rull: { b: 1385, cx: 0.46, fot: 0.965 }, bakfra: { b: 520, cx: 0.45, fot: 0.965 } };
+const POSITUR = { sover: { b: 1045, cx: 0.5, fot: 0.985 }, gaar: { b: 1060, cx: 0.5, fot: 0.975 }, hopper: { b: 1480, cx: 0.5, fot: 0.93 }, lurer: { b: 1330, cx: 0.58, fot: 0.965 }, rull: { b: 1385, cx: 0.46, fot: 0.965 }, bakfra: { b: 520, cx: 0.42, fot: 0.975 } };
 // der den løftede poten er i bildet, for vinkingen
 const POTE = { theo: [545, 470], tarzan: [55, 480] };
 const POSITURER = ['sitter', 'lukket', 'bustete', 'glad', 'trist', 'fortvilt', 'sover', 'gaar1', 'gaar3', 'hopper', 'lurer'];
