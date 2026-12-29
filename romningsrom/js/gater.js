@@ -6,8 +6,8 @@ const tekstAv=t=>typeof t==='function'?t():t;
 const knappEl=(klasse,html,ved,navn)=>{const b=document.createElement('button');b.type='button';b.className=klasse;b.innerHTML=html;if(navn)b.setAttribute('aria-label',navn);b.onclick=()=>ved(b);return b};
 
 // Fargeknapper som bytter farge når de trykkes
-function fargelas({navn='Fargelås',intro,riktig,feil,ok}){
-  si(intro);const a=ark(`<h1>${navn}</h1><p>Trykk på knappene for å bytte farge.</p><div class="rad"></div><button class="stor" type="button">Prøv</button>`),rad=a.querySelector('.rad');
+function fargelas({navn='Fargelås',intro,riktig,feil,ok,over=''}){
+  si(intro);const a=ark(`<h1>${navn}</h1>${over}<p>Trykk på knappene for å bytte farge.</p><div class="rad"></div><button class="stor" type="button">Prøv</button>`),rad=a.querySelector('.rad');
   S.farge.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.className='farge';const vis=()=>{const n=S.farge[i];b.style.background=n<0?'#fff':FARGER[n][1];b.setAttribute('aria-label',`Knapp ${i+1}: ${n<0?'ingen farge':FARGER[n][0]}`)};vis();b.onclick=()=>{S.farge[i]=(S.farge[i]+1)%6;Lyd('trykk');vis()};rad.append(b)});
   a.querySelector('.stor').onclick=()=>{if(S.farge.every((n,i)=>n===riktig[i])){lukk();ok()}else{rist(rad);si(tekstAv(feil))}};
 }
