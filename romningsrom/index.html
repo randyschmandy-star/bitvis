@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Rømningsrom</title>
+<meta name="claude:search" content="Fem rømningsrom for barn, sett rett ovenfra og tegnet med fargeblyant på rutepapir: Piratkahytten, Loftet, Heksekjøkkenet, Lekebutikken og Romstasjonen. Spilleren styrer en jente ved å skyve fingeren på skjermen, finner ting, løser gåter og åpner døra. Escape room, kodelås, puslespill.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rømningsrom">
+<meta name="theme-color" content="#F6FAFE">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/ikon-180.png">
+<link rel="icon" href="img/ikon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="rom" aria-label="Rommet sett ovenfra"></canvas>
+<header id="topp">
+  <div id="navn"></div>
+  <div id="melding" role="status"><span id="tekst"></span><button id="les" type="button" aria-label="Les teksten igjen"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15h7l9-8v26l-9-8H6z" fill="#2B2B44"/><path d="M27 14q5 6 0 12M31 9q9 11 0 22"/></svg><span>Les igjen</span></button></div>
+  <button id="hint" type="button" aria-label="Hint fra Tiko"><img alt=""></button>
+  <button id="pause" type="button" aria-label="Pause"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 10v20M26 10v20" stroke-width="6"/></svg></button>
+</header>
+<button id="lyd" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15h7l9-8v26l-9-8H6z" fill="#2B2B44"/><path class="paa" d="M27 14q5 6 0 12M31 9q9 11 0 22"/><path class="kryss" d="M27 15l10 10M37 15L27 25"/></svg><span id="lydtekst">Lyd på</span></button>
+<div id="sekk" role="group" aria-label="Tingene dine"></div>
+<button id="bruk" type="button"><img id="brukbilde" alt=""><span id="bruktekst">Se</span></button>
+<div id="ring" aria-hidden="true" hidden><i></i></div>
+<div id="funn" aria-hidden="true"><img alt=""><span></span></div>
+<div id="slor" hidden><section id="ark" role="dialog" aria-modal="true"></section></div>
+<main id="meny" hidden><h1>Rømningsrom</h1><p id="menytekst"></p><div id="romkort"></div></main>
+<script src="js/maal.js"></script>
+<script src="js/lyd.js"></script>
+<script src="js/opplesing.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/gater.js"></script>
+<script src="js/piratkahytten.js"></script>
+<script src="js/loftet.js"></script>
+<script src="js/heksekjokkenet.js"></script>
+<script src="js/lekebutikken.js"></script>
+<script src="js/romstasjonen.js"></script>
+<script src="js/start.js"></script>
+</body>
+</html>
