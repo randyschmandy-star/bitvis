@@ -1,7 +1,7 @@
 // Gjør at spillet virker uten nett. Nett først, så en ny versjon kommer med en gang; lageret brukes når nettet er borte.
-const LAGER = 'romningsrom-2';
-const ROM = ['pirat', 'loft', 'heks', 'leke', 'rom', 'ubaat', 'museum', 'sirkus', 'slott', 'vinter'];
-const FILER = ['./', 'manifest.json', 'css/style.css', 'font/patrickhand.woff2', 'img/ikon-192.png', 'img/ikon-180.png', 'img/felles.webp', 'js/tale/felles.json', ...ROM.flatMap((r) => [`img/${r}.webp`, `img/${r}-gulv.webp`, `js/tale/${r}.json`]), ...['maal', 'lyd', 'opplesing', 'motor', 'gater', 'gater2', 'piratkahytten', 'loftet', 'heksekjokkenet', 'lekebutikken', 'romstasjonen', 'ubaaten', 'museet', 'sirkuset', 'slottet', 'vinterhytta', 'start'].map((n) => `js/${n}.js`)];
+const LAGER = 'romningsrom-3';
+const ROM = ['pirat', 'loft', 'heks', 'leke', 'rom', 'ubaat', 'museum', 'sirkus', 'slott', 'vinter', 'pyramide', 'bakeri', 'tog', 'gard', 'detektiv'];
+const FILER = ['./', 'manifest.json', 'css/style.css', 'font/patrickhand.woff2', 'img/ikon-192.png', 'img/ikon-180.png', 'img/felles.webp', 'js/tale/felles.json', ...ROM.flatMap((r) => [`img/${r}.webp`, `img/${r}-gulv.webp`, `js/tale/${r}.json`]), ...['maal', 'lyd', 'opplesing', 'motor', 'gater', 'gater2', 'gater3', 'piratkahytten', 'loftet', 'heksekjokkenet', 'lekebutikken', 'romstasjonen', 'ubaaten', 'museet', 'sirkuset', 'slottet', 'vinterhytta', 'pyramiden', 'bakeriet', 'nattoget', 'bondegarden', 'detektivkontoret', 'start'].map((n) => `js/${n}.js`)];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(LAGER).then((c) => c.addAll(FILER)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((n) => Promise.all(n.filter((k) => k.startsWith('romningsrom-') && k !== LAGER).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
