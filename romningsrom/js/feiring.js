@@ -31,7 +31,7 @@ function feir(r,b){
 // Alle ti rommene i en verden er løst: pokal, gave og ny verden
 function feirVerden(i){
   const v=VERDENER[i],n=VERDENER[i+1],[pl,id]=v.gave,vare=UTVALG[pl].find(x=>x[0]===id);Lyd('fanfare');konfetti(2.2);
-  const a=ark(`<div class="verdenfest"><h1>${v.navn} er klart!</h1><div class="rad"><img class="pokal" src="${jenteUrl('pokal')}" alt="Pokal"><div class="gave"></div></div><p>Du får ${vare[1].toLowerCase()} og 100 mynter.${n?` Nå er «${n.navn}» åpen!`:' Du har løst hele spillet!'}</p><div class="kol"></div></div>`,false);
+  const a=ark(`<div class="verdenfest"><h1>${v.navn} er fullført!</h1><div class="rad"><img class="pokal" src="${jenteUrl('pokal')}" alt="Pokal"><div class="gave"></div></div><p>Du får ${vare[1].toLowerCase()} og 100 mynter.${n?` Nå er «${n.navn}» åpen!`:' Du har løst hele spillet!'}</p><div class="kol"></div></div>`,false);
   a.querySelector('.gave').append(vareBilde(pl,id));si(n?'Alle ti rommene er løst! En helt ny verden er åpen.':'Alle rommene er løst! Du er verdensmester i rømningsrom!');
   const d=a.querySelector('.kol');d.append(knappEl('stor','Prøv premien',()=>{stoppFest();PROFIL.paa[pl]=id;lagreProfil();if(pl==='venn')nullstillFolge();faneNr=FANER.findIndex(f=>f.includes(pl));jentemeny(()=>visMeny('',n?i+1:i))}),knappEl('stor lys',n?`Gå til ${n.navn}`:'Velg rom',()=>{stoppFest();visMeny('',n?i+1:i)}));
 }
