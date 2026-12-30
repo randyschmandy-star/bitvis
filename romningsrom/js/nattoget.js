@@ -4,7 +4,7 @@
 {
 const STOPP=[['Tangen','6.20'],['Odden','7.05'],['Granli','7.45'],['Elvebakken','8.15'],['Toppen','9.30']];
 const blink=()=>blinklys({navn:'Lyset i mørket',intro:'Noen blinker til toget! Tell blinkene. Det er tre tall.',tall:[4,1,6]});
-const panelet=()=>knekkoden({navn:'Fargekoden',intro:'Finn tre farger i riktig rekkefølge. Alle fargene er forskjellige.',kode:[3,0,2],farger:5,maks:8,feil:'Ikke ennå. Bruk prikkene til å tenke ut neste forsøk.',tomt:'Velg tre farger først.',ok(){sett('spor');Lyd('tog');si(f('handtak')?'Grønt lys! Stasjonen er rett foran oss. Dra i bremsen!':'Grønt lys! Stasjonen er rett foran oss. Nå må toget bremse.')}});
+const panelet=()=>knekkoden({navn:'Fargekoden',intro:'Her må du prøve deg fram. Velg tre forskjellige farger, og trykk på Prøv.',kode:[3,0,2],farger:5,maks:8,feil:'Ikke ennå. Hake er riktig, pil betyr feil plass, og kryss er feil farge.',tomt:'Velg tre farger først.',ok(){sett('spor');Lyd('tog');si(f('handtak')?'Grønt lys! Stasjonen er rett foran oss. Dra i bremsen!':'Grønt lys! Stasjonen er rett foran oss. Nå må toget bremse.')}});
 const bremse=()=>{if(!f('spor')){Lyd('feil');return si('Rødt lys! Toget får ikke lov til å stoppe her.')}sett('stopp');Lyd('krra');si('Iiik! Toget står stille. Døra har fått grønt lys.')};
 ROMLISTE.push({
   id:'romningsrom-tog',sett:'tog',ver:3,navn:'Nattoget',katt:'Tarzan',premie:'i_billett',ferdig:'Du kom deg av toget i Månebyen.',
@@ -51,7 +51,7 @@ ROMLISTE.push({
     if(har('kort')&&f('briller'))return['kort','Hvem spiller kabal?','Gi kortene til konduktøren.'];
     if(har('panelnokkel'))return['panel','Nå kan du få grønt lys.','Bruk nøkkelen på styrepanelet til høyre.'];
     if(har('klut'))return['klut','Noe er fullt av dugg.','Bruk kluten på vinduet.'];
-    if(f('panel')&&!f('spor'))return['spor','En fylt prikk betyr riktig farge på riktig plass.','Prøv tre nye farger, og se hva prikkene sier.','Koden har rød, blå og grønn.','Koden er grønn, rød og blå.'];
+    if(f('panel')&&!f('spor'))return['spor','Hake betyr at fargen står på riktig plass.','Prøv tre nye farger, og se på merkene.','Koden har rød, blå og grønn.','Koden er grønn, rød og blå.'];
     if(har('handtak'))return['handtak','Hva mangler et håndtak?','Bruk håndtaket på bremsen.'];
     if(f('spor')&&f('handtak'))return['brems','Vi har grønt lys!','Dra i bremsen nede til høyre.'];
     if(!f('vaken'))return['bord','Konduktøren drømmer om kaffe.','Ta koppen på spisebordet oppe til høyre.'];
