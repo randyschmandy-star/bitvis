@@ -10,9 +10,9 @@ const juvel=n=>function(){sett(n);mist(n);Lyd('bit');if(antall()===3)return ring
 const parene=()=>par({navn:'Bilder i veggen',intro:'Veggen er full av luker! Finn to og to som er like.',bra:'Et par! Finn resten også.',ok(){sett('par');Lyd('apne');finn('ankh','Alle parene! En luke gikk opp, og der lå en gullnøkkel.')}});
 const mosaikken=()=>speilmosaikk({navn:'Mosaikk',intro:'Lag speilbildet på høyre side. Trykk på rutene for å bytte farge.',ok(){sett('mosaikk');Lyd('apne');finn('rodstein','Så fint! En rød juvel trillet ut av veggen.')}});
 ROMLISTE.push({
-  id:'romningsrom-pyramide',sett:'pyramide',navn:'Pyramiden',katt:'Tiko',premie:'i_skarabe',ferdig:'Du kom deg ut av pyramiden.',
+  id:'romningsrom-pyramide',sett:'pyramide',ver:2,navn:'Pyramiden',katt:'Tiko',premie:'i_skarabe',ferdig:'Du kom deg ut av pyramiden.',
   intro:'Steindøra gled igjen bak deg! Finn de tre juvelene, og kom deg ut av pyramiden.',velkommen:'Solskiva midt i rommet mangler tre juveler. Finn dem!',
-  start:()=>({x:180,y:285,v:1.6,sekk:[],valgt:null,f:{},ringer:[3,6,4],mosaikk:Array(15).fill(0)}),
+  start:()=>({x:180,y:285,v:1.6,sekk:[],valgt:null,f:{},ringer:[3,6,4],mosaikk:Array(20).fill(0)}),
   vegg:[[160,32],[940,32],[1064,156],[1064,414],[940,538],[160,538],[36,414],[36,156]],
   ting:{floyte:{navn:'Fløyta',en:'en fløyte'},gulstein:{navn:'Den gule juvelen',en:'en gul juvel'},blastein:{navn:'Den blå juvelen',en:'en blå juvel'},rodstein:{navn:'Den røde juvelen',en:'en rød juvel'},ankh:{navn:'Gullnøkkelen',en:'en gullnøkkel'},bandasje:{navn:'Bandasjen',en:'en bandasje'},flis:{navn:'Flisa',en:'en blå flis'},lampe:{navn:'Oljelampa',en:'en oljelampe'},skarabe:{navn:'Skarabeen',en:'en skarabé'},daddel:{navn:'Dadlene',en:'to dadler'}},
   objekter:[

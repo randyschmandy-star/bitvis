@@ -1,7 +1,13 @@
 // Gjør at spillet virker uten nett. Nett først, så en ny versjon kommer med en gang; lageret brukes når nettet er borte.
-const LAGER = 'romningsrom-3';
-const ROM = ['pirat', 'loft', 'heks', 'leke', 'rom', 'ubaat', 'museum', 'sirkus', 'slott', 'vinter', 'pyramide', 'bakeri', 'tog', 'gard', 'detektiv'];
-const FILER = ['./', 'manifest.json', 'css/style.css', 'font/patrickhand.woff2', 'img/ikon-192.png', 'img/ikon-180.png', 'img/felles.webp', 'js/tale/felles.json', ...ROM.flatMap((r) => [`img/${r}.webp`, `img/${r}-gulv.webp`, `js/tale/${r}.json`]), ...['maal', 'lyd', 'opplesing', 'motor', 'gater', 'gater2', 'gater3', 'piratkahytten', 'loftet', 'heksekjokkenet', 'lekebutikken', 'romstasjonen', 'ubaaten', 'museet', 'sirkuset', 'slottet', 'vinterhytta', 'pyramiden', 'bakeriet', 'nattoget', 'bondegarden', 'detektivkontoret', 'start'].map((n) => `js/${n}.js`)];
+// Den første verdenen lagres med en gang. Resten hentes stille etterpå, når siden sier fra (se start.js).
+const LAGER = 'romningsrom-4';
+const FORST = ['pirat', 'loft', 'heks', 'leke', 'rom', 'ubaat', 'museum', 'sirkus', 'slott', 'vinter'];
+const SIDEN = ['bakeri', 'gard', 'post', 'tog', 'fyr', 'pyramide', 'drivhus', 'bibliotek', 'detektiv', 'gruve', 'film', 'lab', 'tempel', 'robot', 'spokelse', 'luftskip', 'klokke', 'bank', 'trollmann', 'drage'];
+const rom = (r) => [`img/${r}.webp`, `img/${r}-gulv.webp`, `js/tale/${r}.json`];
+const FILER = ['./', 'manifest.json', 'css/style.css', 'font/patrickhand.woff2', 'img/ikon-192.png', 'img/ikon-180.png', 'img/felles.webp', 'img/jente.webp', 'js/tale/felles.json', ...FORST.flatMap(rom), ...['maal', 'lyd', 'opplesing', 'verdener', 'jenta', 'motor', 'gater', 'gater2', 'gater3', 'gater4', 'feiring', 'piratkahytten', 'loftet', 'heksekjokkenet', 'lekebutikken', 'romstasjonen', 'ubaaten', 'museet', 'sirkuset', 'slottet', 'vinterhytta', 'pyramiden', 'bakeriet', 'nattoget', 'bondegarden', 'detektivkontoret', 'postkontoret', 'fyret', 'drivhuset', 'biblioteket', 'gruva', 'filmstudioet', 'laboratoriet', 'jungeltempelet', 'robotfabrikken', 'spokelseshuset', 'luftskipet', 'klokketaarnet', 'bankhvelvet', 'trollmannstaarnet', 'dragehula', 'start'].map((n) => `js/${n}.js`)];
+let henter = null;
+const resten = () => henter ??= (async () => { const c = await caches.open(LAGER); for (const f of SIDEN.flatMap(rom)) if (!await c.match(f)) await c.add(f); })().catch(() => { henter = null; });
+self.addEventListener('message', (e) => { if (e.data === 'resten') e.waitUntil(resten()); });
 self.addEventListener('install', (e) => e.waitUntil(caches.open(LAGER).then((c) => c.addAll(FILER)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((n) => Promise.all(n.filter((k) => k.startsWith('romningsrom-') && k !== LAGER).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

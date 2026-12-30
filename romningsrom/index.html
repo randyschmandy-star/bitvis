@@ -17,7 +17,8 @@
 <body>
 <canvas id="rom" aria-label="Rommet sett ovenfra"></canvas>
 <header id="topp">
-  <div id="navn"></div>
+  <button id="meg" type="button" aria-label="Kle på jenta"><canvas class="meg"></canvas></button>
+  <div id="romtittel"><div id="navn"></div><div id="stj" role="img"></div></div>
   <div id="melding" role="status"><span id="tekst"></span><button id="les" type="button" aria-label="Les teksten igjen"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15h7l9-8v26l-9-8H6z" fill="#2B2B44"/><path d="M27 14q5 6 0 12M31 9q9 11 0 22"/></svg><span>Les igjen</span></button></div>
   <button id="hint" type="button" aria-label="Hint fra Tiko"><img alt=""></button>
   <button id="pause" type="button" aria-label="Pause"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 10v20M26 10v20" stroke-width="6"/></svg></button>
@@ -28,14 +29,19 @@
 <div id="ring" aria-hidden="true" hidden><i></i></div>
 <div id="funn" aria-hidden="true"><img alt=""><span></span></div>
 <div id="slor" hidden><section id="ark" role="dialog" aria-modal="true"></section></div>
-<main id="meny" hidden><h1>Rømningsrom</h1><p id="menytekst"></p><div id="romkort"></div></main>
+<main id="meny" hidden><button id="megmeny" type="button" aria-label="Kle på jenta"><canvas class="meg"></canvas><span class="penger"><img id="myntbilde" alt="mynter"><b></b></span></button><h1>Rømningsrom</h1><div id="verdener" role="group" aria-label="Verdener"></div><p id="menytekst"></p><div id="romkort"></div></main>
+<canvas id="fest" aria-hidden="true" hidden></canvas>
 <script src="js/maal.js"></script>
 <script src="js/lyd.js"></script>
 <script src="js/opplesing.js"></script>
+<script src="js/verdener.js"></script>
+<script src="js/jenta.js"></script>
 <script src="js/motor.js"></script>
 <script src="js/gater.js"></script>
 <script src="js/gater2.js"></script>
 <script src="js/gater3.js"></script>
+<script src="js/gater4.js"></script>
+<script src="js/feiring.js"></script>
 <script src="js/piratkahytten.js"></script>
 <script src="js/loftet.js"></script>
 <script src="js/heksekjokkenet.js"></script>
@@ -51,6 +57,21 @@
 <script src="js/nattoget.js"></script>
 <script src="js/bondegarden.js"></script>
 <script src="js/detektivkontoret.js"></script>
+<script src="js/postkontoret.js"></script>
+<script src="js/fyret.js"></script>
+<script src="js/drivhuset.js"></script>
+<script src="js/biblioteket.js"></script>
+<script src="js/gruva.js"></script>
+<script src="js/filmstudioet.js"></script>
+<script src="js/laboratoriet.js"></script>
+<script src="js/jungeltempelet.js"></script>
+<script src="js/robotfabrikken.js"></script>
+<script src="js/spokelseshuset.js"></script>
+<script src="js/luftskipet.js"></script>
+<script src="js/klokketaarnet.js"></script>
+<script src="js/bankhvelvet.js"></script>
+<script src="js/trollmannstaarnet.js"></script>
+<script src="js/dragehula.js"></script>
 <script src="js/start.js"></script>
 </body>
 </html>

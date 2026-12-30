@@ -1,13 +1,13 @@
 // Rom: Nattoget.
 // Løsning: hattehylle → fløyte → vekk konduktøren. Køye → briller → konduktøren. Koffert, pakk alt → billett → konduktøren → panelnøkkel → panelet, still sporvekslene.
-// Spisebord → klut → vinduet: Månebyen. Rutetavla: Månebyen 7 45 → skapet 7-4-5 → håndtak → bremsen. Når toget er framme og bremset, er døra åpen.
+// Spisebord → klut → vinduet: Månebyen. Rutetavla: Månebyen 7.45, og toget er 15 minutter forsinket → skapet 8-0-0 → håndtak → bremsen. Når toget er framme og bremset, er døra åpen.
 {
 const TIDER=[['Havna','6.20'],['Skogen','8.15'],['Månebyen','7.45'],['Fjellet','9.30']];
 const pakke=()=>pakkekoffert({navn:'Koffert',intro:'Kofferten er full av rot. Dra tingene på plass, så alt får rom.',ok(){sett('koffert');Lyd('apne');finn('billett','Klikk! Kofferten gikk igjen. Under den lå det en billett.')}});
 const sporet=()=>sporveksler({navn:'Skinner',intro:'Trykk på de gule prikkene for å snu sporet. Først til vannet, så til Månebyen.',feil:{vann:'Toget må fylle vann på veien.',stein:'Stopp! Det ligger en stein på skinnene.',sted:'Dette er ikke Månebyen. Prøv et annet spor.'},ok(){sett('spor');Lyd('tog');si(f('handtak')?'Tut, tut! Vi er framme i Månebyen. Dra i bremsen!':'Tut, tut! Vi er framme i Månebyen. Nå må toget bremse.')}});
 const bremse=()=>{if(!f('spor')){Lyd('feil');return si('Ikke stopp her! Toget er midt i skogen.')}sett('stopp');Lyd('krra');si('Iiik! Toget står stille. Døra har fått grønt lys.')};
 ROMLISTE.push({
-  id:'romningsrom-tog',sett:'tog',navn:'Nattoget',katt:'Tarzan',premie:'i_billett',ferdig:'Du kom deg av toget i Månebyen.',
+  id:'romningsrom-tog',sett:'tog',ver:2,navn:'Nattoget',katt:'Tarzan',premie:'i_billett',ferdig:'Du kom deg av toget i Månebyen.',
   intro:'Du skal av i Månebyen, men toget kjører feil vei! Få det dit, og stopp det.',velkommen:'Toget må til Månebyen og stoppe der. Konduktøren sover visst!',
   start:()=>({x:180,y:285,v:1.6,sekk:[],valgt:null,f:{},siffer:[0,0,0],spor:[0,0,1,0,1],pakk:Array(6).fill(null)}),
   vegg:[[90,92],...bue([1010,92],[1060,92],[1060,142],5),...bue([1060,428],[1060,478],[1010,478],5),...bue([90,478],[40,478],[40,428],5),...bue([40,142],[40,92],[90,92],5)],
@@ -20,9 +20,9 @@ ROMLISTE.push({
     {navn:'Vindu',x:376,y:108,w:78,h:26,bilde:()=>f('vindu')?'vinduRent':'vindu',verb:()=>'Se ut',feil:'Duggen blir ikke borte av det.',se(){if(!f('vindu'))return si('Vinduet er fullt av dugg.');this.ut()},ut(){si('Et skilt suser forbi: Månebyen, ti minutter. Når kommer toget dit?')},bruk:{klut(){sett('vindu');mist('klut');Lyd('bit');this.ut()}}},
     {navn:'Sete',x:464,y:122,w:60,h:46,bilde:()=>'seteRod',verb:()=>'Sitt',se:()=>si('Dunk-dunk, dunk-dunk. Det er deilig å kjøre tog.')},
     {navn:'Sete',x:538,y:122,w:60,h:46,bilde:()=>'seteBla',verb:()=>'Let',se:()=>si('Mellom setene ligger det tretten kjeksmuler.')},
-    {navn:'Rutetavle',x:636,y:114,w:78,h:36,bilde:()=>'rutetavle',verb:()=>'Les',se(){ark(`<h1>Rutetavle</h1><table class="tabell">${TIDER.map(([s,t])=>`<tr><td>${s}</td><td>${t}</td></tr>`).join('')}</table>`);si('Her står det når toget kommer til hver stasjon.')}},
+    {navn:'Rutetavle',x:636,y:114,w:78,h:36,bilde:()=>'rutetavle',verb:()=>'Les',se(){ark(`<h1>Rutetavle</h1><table class="tabell">${TIDER.map(([s,t])=>`<tr><td>${s}</td><td>${t}</td></tr>`).join('')}</table>`);si('Slik er planen. Men i dag er toget femten minutter forsinket!')}},
     {navn:'Koffert',x:738,y:122,w:68,h:48,bilde:()=>f('koffert')?'koffert':'koffertRot',verb:()=>f('koffert')?'Se':'Pakk',feil:'Kofferten er full nok.',se(){f('koffert')?si('Kofferten er lukket. Ikke rør den!'):pakke()}},
-    {navn:'Skap',x:832,y:120,w:50,h:44,bilde:()=>f('skap')?'skapApen':'skap',verb:()=>f('skap')?'Se':'Åpne',feil:'Skapet har ikke nøkkelhull. Det vil ha tre tall.',se(){if(f('skap'))return si('Bare en skiftenøkkel som sitter fast.');sifferlas({navn:'Skap',intro:'På skapet står det: Når er vi framme i Månebyen?',kode:[7,4,5],feil:()=>f('vindu')?'Ikke riktig. Finn Månebyen på rutetavla.':'Ikke riktig. Finn tiden på rutetavla.',ok(){sett('skap');Lyd('apne');finn('handtak','Skapet gikk opp! Der lå det et håndtak.')}})}},
+    {navn:'Skap',x:832,y:120,w:50,h:44,bilde:()=>f('skap')?'skapApen':'skap',verb:()=>f('skap')?'Se':'Åpne',feil:'Skapet har ikke nøkkelhull. Det vil ha tre tall.',se(){if(f('skap'))return si('Bare en skiftenøkkel som sitter fast.');sifferlas({navn:'Skap',intro:'På skapet står det: Når er vi framme i Månebyen?',kode:[8,0,0],feil:()=>f('vindu')?'Ikke riktig. Finn Månebyen på rutetavla, og husk at toget er forsinket.':'Ikke riktig. Finn tiden på rutetavla.',ok(){sett('skap');Lyd('apne');finn('handtak','Skapet gikk opp! Der lå det et håndtak.')}})}},
     {navn:'Spisebord',x:930,y:122,w:74,h:46,bilde:()=>f('klut')?'spisebordTomt':'spisebord',verb:()=>f('klut')?'Smak':'Ta',se(){if(f('klut'))return si('Suppa er kald. Den skvulper i svingene.');sett('klut');finn('klut','En ren klut. Hva kan den tørke av?')}},
     {navn:'Kaffemaskin',x:1024,y:192,w:50,h:44,bilde:()=>'kaffe',verb:()=>'Se',se:()=>si('Kaffe er bare for voksne. Den lukter rart.')},
     {navn:'Styrepanel',x:1024,y:290,w:54,h:90,bilde:()=>'panel'+(f('spor')?2:f('panel')?1:0),verb:()=>f('panel')&&!f('spor')?'Styr':'Se',feil:'Det passer ikke i låsen på panelet.',se(){if(f('spor'))return si('Alle lampene er grønne. Vi er på rett spor.');if(f('panel'))return sporet();si('Panelet er låst. Bare konduktøren har nøkkel.')},bruk:{panelnokkel(){sett('panel');mist('panelnokkel');Lyd('apne');sporet()}}},
@@ -58,7 +58,7 @@ ROMLISTE.push({
     if(!f('koye'))return['koye','Noen har sovet med brillene på.','Let under puta i køya.'];
     if(!f('koffert'))return['koffert','Kofferten lukker seg ikke.','Pakk kofferten. Begynn med de største tingene.','Den gule skal øverst til høyre, og den røde øverst til venstre.'];
     if(!f('klut'))return['bord','Det ligger noe nyttig på spisebordet.','Ta kluten på spisebordet.'];
-    return['skap','Skapet vil vite når vi er i Månebyen.','Les på rutetavla.','Koden er sju, fire og fem.'];
+    return['skap','Skapet vil vite når vi er i Månebyen.','Les på rutetavla. Legg til femten minutter.','Et kvarter etter kvart på åtte er klokka åtte.','Koden er åtte, null og null.'];
   }
 });
 }
