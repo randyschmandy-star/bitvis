@@ -10,12 +10,11 @@ const PROV=new URLSearchParams(location.search).has('alt'),NOK=n=>(PROV?'prov-':
 const lesLager=(n,ellers)=>{try{return JSON.parse(localStorage.getItem(NOK(n)))??ellers}catch(e){return ellers}},skrivLager=(n,v)=>{try{localStorage.setItem(NOK(n),JSON.stringify(v))}catch(e){}};
 const STJERNER=6,TELLER=3; // hun starter med seks, og høyst tre teller til slutt
 let PROFIL=null;
-const lagreProfil=()=>skrivLager('romningsrom-profil',PROFIL);
+// -2: alle begynte på nytt da de 15 gamle rommene fikk nye oppgaver 30.12.2026
+const lagreProfil=()=>skrivLager('romningsrom-profil-2',PROFIL);
 function hentProfil(){
-  PROFIL=lesLager('romningsrom-profil',null)||{penger:PROV?3000:0,eier:{},paa:{},stj:{},betalt:{},gaver:[]};
-  // Rom som ble løst før stjernene kom, teller som løst med tre stjerner
-  for(const id of lesLager('romningsrom-klart',[]))if(!(id in PROFIL.stj)){PROFIL.stj[id]=TELLER;const l=lonn(id,TELLER,false);PROFIL.betalt[id]=l;PROFIL.penger+=l}
-  VERDENER.forEach((v,i)=>{if(helt(v))giGave(i)}); // alle ti var løst fra før, så hun får premien også
+  PROFIL=lesLager('romningsrom-profil-2',null)||{penger:PROV?3000:0,eier:{},paa:{},stj:{},betalt:{},gaver:[]};
+  VERDENER.forEach((v,i)=>{if(helt(v))giGave(i)}); // en verden som alt er løst, gir premien
   lagreProfil();
 }
 const giGave=i=>{if(PROFIL.gaver.includes(i))return;const[pl,id]=VERDENER[i].gave;PROFIL.gaver.push(i);PROFIL.penger+=100;(PROFIL.eier[pl]??=[]).push(id)};

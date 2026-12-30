@@ -1,6 +1,6 @@
 // Gjør at spillet virker uten nett. Nett først, så en ny versjon kommer med en gang; lageret brukes når nettet er borte.
 // Den første verdenen lagres med en gang. Resten hentes stille etterpå, når siden sier fra (se start.js).
-const LAGER = 'romningsrom-5';
+const LAGER = 'romningsrom-6';
 const FORST = ['pirat', 'loft', 'heks', 'leke', 'rom', 'ubaat', 'museum', 'sirkus', 'slott', 'vinter'];
 const SIDEN = ['bakeri', 'gard', 'post', 'tog', 'fyr', 'pyramide', 'drivhus', 'bibliotek', 'detektiv', 'gruve', 'film', 'lab', 'tempel', 'robot', 'spokelse', 'luftskip', 'klokke', 'bank', 'trollmann', 'drage'];
 const rom = (r) => [`img/${r}.webp`, `img/${r}-gulv.webp`, `js/tale/${r}.json`];
