@@ -14,6 +14,8 @@ let PROFIL=null;
 const lagreProfil=()=>skrivLager('romningsrom-profil-2',PROFIL);
 function hentProfil(){
   PROFIL=lesLager('romningsrom-profil-2',null)||{penger:PROV?3000:0,eier:{},paa:{},stj:{},betalt:{},gaver:[]};
+  // Lønnen økte 30.12.2026 (før var den 10, 20 og 30). Rom som alt var løst, får forskjellen én gang
+  if(!PROFIL.lonn2){for(const id in PROFIL.betalt){const mer=grunn(id)-10*(Math.max(0,verdenTil(id))+1);PROFIL.betalt[id]+=mer;PROFIL.penger+=mer}PROFIL.lonn2=1}
   VERDENER.forEach((v,i)=>{if(helt(v))giGave(i)}); // en verden som alt er løst, gir premien
   lagreProfil();
 }
@@ -21,8 +23,8 @@ const giGave=i=>{if(PROFIL.gaver.includes(i))return;const[pl,id]=VERDENER[i].gav
 const romAv=sett=>ROMLISTE.find(r=>r.sett===sett),verdenTil=id=>VERDENER.findIndex(v=>v.rom.some(s=>romAv(s)&&romAv(s).id===id));
 const lost=id=>id in PROFIL.stj,antallLost=v=>v.rom.filter(s=>romAv(s)&&lost(romAv(s).id)).length,helt=v=>antallLost(v)===v.rom.length;
 const apenVerden=i=>PROV||i===0||helt(VERDENER[i-1])&&apenVerden(i-1);
-// Mynter for et rom: litt for å løse det, ti per stjerne, og ekstra når hun ikke brukte noen hint
-const lonn=(id,score,uten)=>10*(Math.max(0,verdenTil(id))+1)+10*score+(uten?30:0);
+// Mynter for et rom: 100, 150 eller 200 for å løse det (etter verden), ti per stjerne, og ekstra når hun ikke brukte noen hint
+const GRUNN=[100,150,200],grunn=id=>GRUNN[Math.min(2,Math.max(0,verdenTil(id)))],lonn=(id,score,uten)=>grunn(id)+10*score+(uten?30:0);
 // Regner ut stjerner og mynter når døra åpnes. Spiller hun rommet igjen, får hun bare det hun ikke har fått før.
 function registrer(rom,igjen){
   const score=Math.min(TELLER,igjen),uten=igjen===STJERNER,l=lonn(rom.id,score,uten),for_=PROFIL.betalt[rom.id]||0,tjent=Math.max(0,l-for_),vi=verdenTil(rom.id),v=VERDENER[vi],varHel=v&&helt(v);
