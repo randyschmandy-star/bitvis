@@ -146,13 +146,13 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:none}
 #stj{display:flex;height:calc(27*var(--u))}#stj img{width:calc(27*var(--u));height:calc(27*var(--u))}#stj .mistet{animation:mistet .9s}
 @keyframes mistet{0%{transform:scale(1)}30%{transform:scale(2.4) rotate(30deg)}100%{transform:scale(1)}}
 #megmeny{position:absolute;left:calc(22*var(--u));top:calc(18*var(--u));border:0;background:none;display:flex;flex-direction:column;align-items:center;z-index:1}#megmeny canvas{width:calc(136*var(--u));height:calc(136*var(--u));border-radius:50%;border:calc(4*var(--u)) solid var(--blekk);background:#fff}
-.penger{display:flex;align-items:center;justify-content:center;gap:calc(6*var(--u));width:max-content;margin:0 auto;background:#fff;border:calc(3*var(--u)) solid var(--blekk);border-radius:20px;padding:0 calc(16*var(--u)) 0 calc(6*var(--u));font-size:calc(32*var(--u));line-height:1.25}.penger b{font-weight:400}.penger img{width:calc(36*var(--u));height:calc(36*var(--u))}#megmeny .penger{margin-top:calc(-20*var(--u))}
+.penger{display:flex;align-items:center;justify-content:center;gap:calc(6*var(--u));width:max-content;margin:0 auto;background:#fff;border:calc(3*var(--u)) solid var(--blekk);border-radius:20px;padding:0 calc(16*var(--u)) 0 calc(6*var(--u));font-size:calc(32*var(--u));line-height:1.25}.penger b{font-weight:400}.penger img{width:calc(36*var(--u));height:calc(36*var(--u))}#megmeny .penger{position:relative;z-index:1;margin-top:calc(-12*var(--u))} /* z-index: Safari tegner ellers lerretet over myntene */
 #ark p.smaa{font-size:calc(23*var(--u));color:#59627C;max-width:none;white-space:pre-line}
 .imeny #slor{z-index:8}
 #fest{position:absolute;inset:0;z-index:9;pointer-events:none}
 /* Menyen hennes */
 #ark.bred{padding:calc(20*var(--u)) calc(24*var(--u))}
-.skap{display:flex;gap:calc(24*var(--u));align-items:stretch}.dukke{position:relative;width:calc(400*var(--u))}#dukka{position:static;width:100%;height:auto;aspect-ratio:560/760}.dukke .penger{position:absolute;left:calc(14*var(--u));top:calc(14*var(--u))}
+.skap{display:flex;gap:calc(24*var(--u));align-items:stretch}.dukke{position:relative;width:calc(400*var(--u))}#dukka{position:static;width:100%;height:auto;aspect-ratio:560/760}.dukke .penger{position:absolute;z-index:1;left:calc(14*var(--u));top:calc(14*var(--u))}
 #dukka.hopp{animation:hopp .5s}@keyframes hopp{40%{transform:translateY(calc(-22*var(--u))) scale(1.02)}}
 .skaphoyre{width:calc(656*var(--u));display:flex;flex-direction:column;gap:calc(12*var(--u))}
 .faner{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(8*var(--u))}.fane{font-size:calc(25*var(--u));height:calc(46*var(--u));border-width:calc(3*var(--u));border-radius:14px 17px 13px 16px;white-space:nowrap}.fane.valgt{background:#FFE98A}
