@@ -15,8 +15,10 @@ function hentProfil(){
   PROFIL=lesLager('romningsrom-profil',null)||{penger:PROV?3000:0,eier:{},paa:{},stj:{},betalt:{},gaver:[]};
   // Rom som ble løst før stjernene kom, teller som løst med tre stjerner
   for(const id of lesLager('romningsrom-klart',[]))if(!(id in PROFIL.stj)){PROFIL.stj[id]=TELLER;const l=lonn(id,TELLER,false);PROFIL.betalt[id]=l;PROFIL.penger+=l}
+  VERDENER.forEach((v,i)=>{if(helt(v))giGave(i)}); // alle ti var løst fra før, så hun får premien også
   lagreProfil();
 }
+const giGave=i=>{if(PROFIL.gaver.includes(i))return;const[pl,id]=VERDENER[i].gave;PROFIL.gaver.push(i);PROFIL.penger+=100;(PROFIL.eier[pl]??=[]).push(id)};
 const romAv=sett=>ROMLISTE.find(r=>r.sett===sett),verdenTil=id=>VERDENER.findIndex(v=>v.rom.some(s=>romAv(s)&&romAv(s).id===id));
 const lost=id=>id in PROFIL.stj,antallLost=v=>v.rom.filter(s=>romAv(s)&&lost(romAv(s).id)).length,helt=v=>antallLost(v)===v.rom.length;
 const apenVerden=i=>PROV||i===0||helt(VERDENER[i-1])&&apenVerden(i-1);
@@ -26,7 +28,7 @@ const lonn=(id,score,uten)=>10*(Math.max(0,verdenTil(id))+1)+10*score+(uten?30:0
 function registrer(rom,igjen){
   const score=Math.min(TELLER,igjen),uten=igjen===STJERNER,l=lonn(rom.id,score,uten),for_=PROFIL.betalt[rom.id]||0,tjent=Math.max(0,l-for_),vi=verdenTil(rom.id),v=VERDENER[vi],varHel=v&&helt(v);
   PROFIL.stj[rom.id]=Math.max(PROFIL.stj[rom.id]||0,score);PROFIL.betalt[rom.id]=Math.max(for_,l);PROFIL.penger+=tjent;
-  const nyVerden=!!v&&!varHel&&helt(v);if(nyVerden&&!PROFIL.gaver.includes(vi)){PROFIL.gaver.push(vi);PROFIL.penger+=100;(PROFIL.eier[v.gave[0]]??=[]).push(v.gave[1])}
+  const nyVerden=!!v&&!varHel&&helt(v);if(nyVerden)giGave(vi);
   lagreProfil();return{score,uten,tjent,ekstra:uten&&tjent>=30?30:0,verden:nyVerden?vi:-1};
 }
 function nesteRom(rom){
