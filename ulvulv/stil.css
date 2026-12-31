@@ -126,3 +126,10 @@ nav button,.kn{min-height:46px;padding:8px 18px;background:var(--flate);border:1
 #ark .start h1{font-size:clamp(28px,6vw,42px)}
 @media(max-height:900px){.start{padding-block:36px}.start .merkelogo{width:min(200px,70%);margin-bottom:12px}.start .figur i{width:54px}}
 @media(max-height:480px){.start{padding-block:20px}.start .merkelogo{width:120px;margin:2px 18px 4px 0}#ark .start h1{font-size:27px}#ark .frihetsbrev .hvem{display:inline-block;margin:0 14px 0 0;font-size:20px}.start .figurer{display:inline-flex;vertical-align:middle}.start .figur{grid-auto-flow:column;align-items:center;gap:10px;min-width:0;padding:4px 12px}.figur i{width:40px}}
+a.kn{display:inline-flex;align-items:center;color:#fff;text-decoration:none}
+/* Gullmyntene: under knappene øverst og i hintvinduet */
+.mynter{display:flex}.mynter i{width:var(--m);aspect-ratio:1;background:url(img/mynt.webp) 0 0/100% 100%;border-radius:50%}
+.mynter .brukt{background:#0006;box-shadow:inset 0 0 0 1.5px #8a6a3a}
+#mynter{--m:28px;position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 54px)}#mynter .mynter{gap:4px}
+#ark .mynter{--m:clamp(38px,11vw,52px);gap:8px;margin:4px 0 16px}
+@media(max-width:700px),(max-height:480px){#mynter{--m:22px;top:calc(max(12px,env(safe-area-inset-top)) + 50px)}}

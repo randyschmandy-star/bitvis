@@ -17,11 +17,21 @@ const si=t=>{$('#melding').textContent=t};
 // --- telling: sier fra til ulvulv-scene.no når et spill startes og fullføres. Ingenting om spilleren sendes. Prøvekjøring telles ikke ---
 function tell(h,mer={}){try{if(!/(^|\.)ulvulv-scene\.no$|\.github\.io$/.test(location.hostname)||localStorage.getItem('ulvulv-ikke-tell'))return;navigator.sendBeacon('https://ulvulv-scene.no/fanget/teller.php',new URLSearchParams({h,...mer}))}catch{}}
 
+// --- åpnet inne i Messenger, Facebook eller Instagram: videre til den vanlige nettleseren ---
+// Android får beskjeden så snart spillet er lastet. iPhone og iPad slipper det bare gjennom etter et trykk, om i det hele tatt, så der vises et ark med knapp.
+const APPEN=/FBAN|FBAV|FB_IAB|Messenger|Instagram/.test(navigator.userAgent),ANDROID=/Android/.test(navigator.userAgent);
+const UT=(ANDROID?'intent':'x-safari-https')+'://'+location.host+location.pathname+(ANDROID?'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end':'');
+function utAvAppen(videre){if(!APPEN)return videre();const hvor=ANDROID?'nettleseren':'Safari';$('#ark').className='frihet';
+  $('#ark').replaceChildren(el('div',{class:'frihetsbrev start'},el('img',{class:'merkelogo',src:'img/ulvulv.webp',alt:'UlvUlv'}),el('h1',{},'Spill på hele skjermen'),el('p',{},`Spillet passer best utenfor denne appen. Trykk på knappen for å åpne det i ${hvor}.`),
+    el('p',{},'Skjer det ingenting? Trykk på de tre prikkene i hjørnet og velg å åpne siden i nettleseren.')),
+    el('div',{class:'rad',style:'justify-content:center'},el('a',{class:'kn hoved',href:UT},`Åpne i ${hvor}`),el('button',{class:'kn',type:'button',onclick(){lukk();videre()}},'Spill her likevel')));$('#slor').hidden=false;
+  if(ANDROID)setTimeout(()=>{try{if(!sessionStorage.ute){sessionStorage.ute=1;location.href=UT}}catch{}},300)}
+
 // --- lyd, laget i koden ---
 const Lyd=(()=>{let a;
   const paa=()=>{a??=new(window.AudioContext||window.webkitAudioContext)();if(a.state==='suspended')a.resume();return a};
   const tone=(fr,t=0,l=.15,v=.12,type='triangle')=>{if(S?.stille)return;try{paa();const o=a.createOscillator(),g=a.createGain(),n=a.currentTime+t;o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+l);o.connect(g).connect(a.destination);o.start(n);o.stop(n+l)}catch{}};
-  return{klikk(){if(S?.stille)return;try{paa();klikkBuffer(a).then(b=>{if(!b)return;const q=a.createBufferSource(),g=a.createGain();g.gain.value=KLIKKSTYRKE;q.buffer=b;q.connect(g).connect(a.destination);q.start()})}catch{}},funn:()=>{tone(392,0,.2);tone(587,.09,.3)},feil:()=>{tone(150,0,.16);tone(112,.12,.25)},laas:()=>{tone(90,0,.07,.2,'square');tone(330,.08,.1);tone(494,.17,.4)},
+  return{klikk(){if(S?.stille)return;try{paa();klikkBuffer(a).then(b=>{if(!b)return;const q=a.createBufferSource(),g=a.createGain();g.gain.value=KLIKKSTYRKE;q.buffer=b;q.connect(g).connect(a.destination);q.start()})}catch{}},funn:()=>{tone(392,0,.2);tone(587,.09,.3)},feil:()=>{tone(150,0,.16);tone(112,.12,.25)},mynt:()=>{tone(1319,0,.12,.07,'sine');tone(1976,.07,.45,.07,'sine')},laas:()=>{tone(90,0,.07,.2,'square');tone(330,.08,.1);tone(494,.17,.4)},
     seier:()=>[262,330,392,523,659].forEach((x,i)=>tone(x,i*.14,.8,.1)),
     streng(fr){if(S?.stille)return;try{paa();const n=a.sampleRate*1.6|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0),p=a.sampleRate/fr|0;for(let i=0;i<n;i++)d[i]=i<p?Math.random()*2-1:(d[i-p]+d[i-p+1])*.4985;const s=a.createBufferSource(),g=a.createGain();g.gain.value=.28;s.buffer=b;s.connect(g).connect(a.destination);s.start()}catch{}}}})();
 
@@ -38,6 +48,11 @@ function lukk(){Musikk.demp(false);$('#slor').hidden=true;$('#ark').replaceChild
 const apent=()=>!$('#slor').hidden;
 $('#slor').addEventListener('click',e=>{if(e.target===$('#slor')&&$('#ark .lukk'))lukk()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ark .lukk'))lukk()});
+
+// --- gullmynter: hver mynt kan byttes i ett hint ---
+const MYNTER=6,mynter=()=>Math.max(0,MYNTER-S.brukt);
+const myntrad=()=>{const k=mynter();return el('div',{class:'mynter',role:'img','aria-label':`${k} av ${MYNTER} gullmynter igjen`},...Array.from({length:MYNTER},(_,i)=>el('i',i<k?{}:{class:'brukt'})))};
+function tegnMynter(){if(!$('#mynter'))$('#topp').append(el('div',{id:'mynter'}));$('#mynter').replaceChildren(myntrad())}
 
 // --- mann eller kvinne ---
 function figurvalg(){const k=[['mann','Mann'],['kvinne','Kvinne']].map(([n,t])=>el('button',{type:'button',class:'figur','aria-pressed':S.figur===n,onclick(){Lyd.klikk();S.figur=n;lagre();k.forEach(b=>b.setAttribute('aria-pressed',b.dataset.figur===n))},'data-figur':n},el('i',{style:`background-image:url(img/${n}.webp)`}),el('span',{},t)));return el('div',{class:'figurer',role:'group','aria-labelledby':'hvem'},...k)}
@@ -116,8 +131,8 @@ function runde(t){const dt=Math.min(.05,(t-sist)/1000||0);sist=t;
 // --- start ---
 const nytt=()=>({f:{},sekk:[],valgt:null,x:BANE.start[0],y:BANE.start[1],tid:0,hint:0,brukt:0,stille:S?.stille||false,zoom:S?.zoom||false,figur:S?.figur||'mann'});
 async function begynn(b){BANE=b;await Promise.all([...Object.entries(b.bilder).map(([n,s])=>new Promise((ja,nei)=>{const i=new Image;i.onload=ja;i.onerror=nei;i.src=s;IM[n]=i})),document.fonts.load('20px Elite')]);
-  S={figur:'mann',...(les()||nytt())};if(S.f.ute)S=nytt();lagNett();bygg();klar=true;zoomvis();maal();tegnSekk();requestAnimationFrame(runde);BANE.aapning(S.tid>3)}
-function omstart(){S=nytt();Musikk.oppdater();sti=[];etter=null;retning='ned';laast=false;$('#svart').classList.remove('paa');bygg();tegnSekk();maal();lagre();BANE.aapning(false)}
+  S={figur:'mann',...(les()||nytt())};if(S.f.ute)S=nytt();lagNett();bygg();klar=true;zoomvis();maal();tegnSekk();tegnMynter();requestAnimationFrame(runde);utAvAppen(()=>BANE.aapning(S.tid>3))}
+function omstart(){S=nytt();Musikk.oppdater();sti=[];etter=null;retning='ned';laast=false;$('#svart').classList.remove('paa');bygg();tegnSekk();tegnMynter();maal();lagre();BANE.aapning(false)}
 $('#zoom').onclick=()=>{if(!klar||laast||apent())return;Lyd.klikk();S.zoom=!S.zoom;zoomvis();lagre()};
 $('#hint').onclick=()=>{if(!laast&&klar&&!apent())BANE.hint()};
 $('#meny').onclick=()=>{if(laast||!klar||apent())return;ark('Meny',el('p',{style:'margin-bottom:6px',id:'hvem'},'Hvem du spiller som'),figurvalg(),el('p',{},'Trykk på gulvet for å gå, og på ting for å undersøke dem. Trykk først på noe i sekken for å bruke det på en ting i rommet eller sammen med noe annet du har. Spillet lagres av seg selv.'),

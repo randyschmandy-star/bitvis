@@ -115,9 +115,11 @@ aapning(igjen){if(igjen)return si('Velkommen tilbake. Du er fortsatt innelåst.'
   $('#ark').className='frihet';
   $('#ark').replaceChildren(el('div',{class:'frihetsbrev start'},el('img',{class:'merkelogo',src:'img/ulvulv.webp',alt:'UlvUlv'}),el('h1',{},'Innelåst på UlvUlv Scene'),
     el('p',{},'Det kunngjøres herved at du sovnet i sofaen, og at de andre har gått hjem. Klokken er over tre, strømmen er borte, og ytterdøra er låst.'),
-    el('p',{},'Trykk på gulvet for å gå, og på ting for å undersøke dem. Det du finner, legger seg i sekken nederst.'),
+    el('p',{},'Trykk på gulvet for å gå, og på ting for å undersøke dem. Det du finner, legger seg i sekken nederst. Du har seks gullmynter, og hver av dem kan byttes i ett hint.'),
     el('p',{class:'hvem',id:'hvem'},'Hvem vil du være?'),figurvalg()),kn('Se deg rundt',a,'hoved'));$('#ark').scrollTop=0;$('#slor').hidden=false},
-hint(){const n=HINT.find(h=>!h[0]());if(!n)return;const vis=()=>ark('Hint',...n.slice(1,1+S.hint).map(t=>el('p',{},t)),...(S.hint<n.length-1?[el('div',{class:'rad'},kn(S.hint===0?'Gi meg et hint':S.hint===n.length-2?'Vis løsningen':'Et hint til',()=>{S.hint++;S.brukt++;lagre();vis()},'hoved'))]:[]),el('p',{style:'margin-top:12px'},`Hint brukt: ${S.brukt}`));vis()}
+hint(){const n=HINT.find(h=>!h[0]());if(!n)return;const vis=()=>{const k=mynter(),mer=S.hint<n.length-1;ark('Hint',myntrad(),...n.slice(1,1+S.hint).map(t=>el('p',{},t)),
+  ...(!mer?[]:k?[el('p',{},k===1?'Du har én mynt igjen. Et hint koster én.':`Du har ${k} mynter igjen. Et hint koster én.`),el('div',{class:'rad'},kn(S.hint===0?'Gi meg et hint':S.hint===n.length-2?'Vis løsningen':'Et hint til',()=>{if(!mynter())return;S.hint++;S.brukt++;lagre();Lyd.mynt();tegnMynter();vis()},'hoved'))]
+    :[el('p',{},'Alle myntene er brukt. Herfra må du klare deg selv.')]))};vis()}
 });
 function sikring(){gateSikring([7,12,5,10,3,2,15],31,()=>{if(f('strom'))return;lukk();sett('strom');Lyd.laas();si('Et dunk, og lyset kommer på. Bak baren tennes det fiolette lyset.')})}
 function koble(){mist('kabel');sett('kabel');Lyd.laas();si(f('strom')?'Kabelen går fra gitaren til forsterkeren. Den begynner å summe.':'Kabelen er på plass, men forsterkeren har ikke strøm.')}

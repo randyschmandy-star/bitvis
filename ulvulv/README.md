@@ -16,3 +16,7 @@ Spillet ligger på https://randyschmandy-star.github.io/bitvis/ulvulv/. Siden p�
 
 - Musikken i `musikk/` og UlvUlv-logoene eies av eieren av dette repoet og kan ikke brukes uten tillatelse.
 - Klikkelyden er fra Kenney (CC0). Skriftene er Special Elite (Apache 2.0), Alegreya Sans og IM Fell English (begge SIL Open Font License).
+
+Seks gullmynter (`MYNTER` i `motor.js`): hvert hint koster én, og når alle er brukt, gis det ikke flere hint. Mynten tegnes av `mynt.py`.
+
+Åpnes spillet inne i Messenger, Facebook eller Instagram, tilbyr `utAvAppen()` å åpne det i den vanlige nettleseren. På Android prøves det automatisk én gang.
