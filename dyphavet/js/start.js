@@ -15,9 +15,9 @@ const Start=(()=>{const $=i=>document.getElementById(i);let naa=1,meldT=0,handli
   function sonemeny(){hvemknapper();const m=$('soneliste');m.innerHTML=SONER.map((s,z)=>{let st=0;for(let i=1;i<=20;i++)st+=Lager.d.stj[z*20+i]||0;const aa=Lager.apen(z*20+1);return`<button data-z="${z}"${aa?'':' class="stengt"'}><i style="background:linear-gradient(${s.himmel})"></i><b>${s.navn}</b><span>${z*20+1} til ${z*20+20}</span><em>${st} av 60</em></button>`}).join('');$('soner2').hidden=false;m.querySelector(`[data-z="${Math.floor((Lager.neste()-1)/20)}"]`).scrollIntoView({block:'center'})}
   const mal=k=>{const w=k.clientWidth,h=k.clientHeight;if(!w)return;k.dataset.w=w;const d=Math.min(1.5,devicePixelRatio||1);k.width=w*d;k.height=h*d;const x=k.getContext('2d');x.scale(d,d);Hav.bak(x,w,h,+k.dataset.z)};
   function spill(n,dykk){naa=n;$('kart').hidden=true;$('spill').hidden=false;$('vunnet').hidden=true;melding();Brett.start(n,true);if(dykk){Lyd.spill('dykk');const s=$('spill');s.classList.remove('dykk');void s.offsetWidth;s.classList.add('dykk')}
-    const z=Math.floor((n-1)/20);if((n-1)%20===0&&!Lager.d.sett.includes(z)){Lager.d.sett.push(z);Lager.lagre();sider=[];$('fok').textContent='Skjønner';forklar(z)}
-    // Voksne som hopper over starten, får reglene samlet på det første brettet
-    else if(Lager.d.hvem==='voksen'&&!Lager.d.sett.includes(0)){Lager.d.sett.push(0);Lager.lagre();sider=[0,1,2,3,4];nesteside()}}
+    const z=Math.floor((n-1)/20);// Voksne som hopper over starten, får reglene til og med Blågrotta samlet på det første brettet
+    if(Lager.d.hvem==='voksen'&&!Lager.d.sett.includes(0)){Lager.d.sett.push(0,1,2,3,4);Lager.lagre();sider=[0,1,2,3,4];nesteside()}
+    else if((n-1)%20===0&&!Lager.d.sett.includes(z)){Lager.d.sett.push(z);Lager.lagre();sider=[];$('fok').textContent='Skjønner';forklar(z)}}
   // Hjelpeknappen: én side for hver hindring som er på brettet nå, vanskeligste nye først
   const HJELP=[[43,f=>f.las.length===3],[8,f=>f.las.length===2],[2,f=>f.las.length===1],[25,f=>f.kiste||f.nok],[38,f=>f.puls],[33,f=>f.virvel],[29,f=>f.trang],[17,f=>f.fisk>0],[14,f=>f.sprekk!=null],[12,f=>f.ikke!=null],[7,f=>f.ring!=null],[6,f=>f.ut],[5,f=>f.is>0],[3,f=>f.fast],[4,f=>f.cap<4],[1,f=>f.h.some(Boolean)]];
   let sider=[];const nesteside=()=>{const z=sider.shift();if(z==null)$('forklaring').hidden=true;else{forklar(z);$('fok').textContent=sider.length?`Neste (${sider.length} til)`:'Skjønner'}};
