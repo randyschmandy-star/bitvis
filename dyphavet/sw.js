@@ -1,6 +1,6 @@
 // Gjør at spillet virker uten nett. Nett først, så en ny versjon kommer med en gang; lageret brukes når nettet er borte.
-const LAGER = 'dyphavet-2';
-const FILER = ['./', 'manifest.json', 'css/style.css', 'font/jost.woff2', 'ikon/ikon-192.png', 'ikon/apple-touch-icon.png', ...['regler', 'nivaer', 'data', 'lager', 'lyd', 'form', 'tegn', 'hav', 'brett', 'start'].map((n) => `js/${n}.js`)];
+const LAGER = 'dyphavet-3';
+const FILER = ['./', 'manifest.json', 'css/style.css', 'font/jost.woff2', 'ikon/ikon-192.png', 'ikon/apple-touch-icon.png', ...['regler', 'nivaer', 'data', 'lager', 'lyd', 'form', 'tegn', 'hav2', 'hav', 'brett', 'start'].map((n) => `js/${n}.js`)];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(LAGER).then((c) => c.addAll(FILER)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((n) => Promise.all(n.filter((k) => k.startsWith('dyphavet-') && k !== LAGER).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

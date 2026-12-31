@@ -3,12 +3,12 @@ const Brett=(()=>{const $=i=>document.getElementById(i),TAU=Math.PI*2,DEL=5;let 
   const lag_=()=>{const k=document.createElement('canvas');return[k,k.getContext('2d')]},[lysL,lc]=lag_(),[bakL,bc]=lag_(),[gl1,g1]=lag_(),[gl2,g2]=lag_();
   const uskarp=(k,x,fra,del)=>{const w=Math.ceil(fra.width/del),h=Math.ceil(fra.height/del);if(k.width!==w||k.height!==h){k.width=w;k.height=h}else x.clearRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(fra,0,0,w,h)};
   const rolig=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let nr=0,z=0,regel=[],V=[],angre=[],rute=null,valgt=-1,trekk=0,hjelp={hint:false,ekstra:false},W=0,H=0,sk=1,dpr=1,maksDpr=2,rader=[],hell=[],gnist=[],plank=[],dyr=[],hint=null,ferdige=0,seier=false,paa=false,sist=0,bilder=0,treg=0;
+  let nr=0,z=0,regel=[],V=[],angre=[],rute=null,valgt=-1,trekk=0,hjelp={hint:false,ekstra:false},W=0,H=0,sk=1,dpr=1,maksDpr=2,rader=[],hell=[],gnist=[],fly=[],plank=[],dyr=[],hint=null,ferdige=0,seier=false,paa=false,sist=0,bilder=0,treg=0;
   const kl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),inn=t=>t<.5?2*t*t:1-(2-2*t)**2/2;
 
   function start(n,fortsett){nr=n;z=Math.floor((n-1)/20);const N=lesNivaa(n);regel=N.s;rute=N.l;angre=[];trekk=0;hjelp={hint:false,ekstra:false};const p=Lager.d.paag;
     if(fortsett&&p&&p.n===n){regel=p.regel;trekk=p.trekk;hjelp=p.hjelp;angre=p.angre||[];rute=trekk||hjelp.ekstra?null:rute}
-    hell=[];gnist=[];hint=null;valgt=-1;seier=false;ferdige=regel.filter(Regler.ferdig).length;V=regel.map(Tegn.visn);$('nivaa').textContent='Nivå '+n;$('sted').textContent=`${SONER[z].navn}, ${DYBDE(n).toLocaleString('nb-NO')} m`;paa=true;plasser(true);tall()}
+    hell=[];gnist=[];fly=[];hint=null;valgt=-1;seier=false;ferdige=regel.filter(Regler.ferdig).length;V=regel.map(Tegn.visn);$('nivaa').textContent='Nivå '+n;$('sted').textContent=`${SONER[z].navn}, ${DYBDE(n).toLocaleString('nb-NO')} m`;paa=true;plasser(true);tall()}
   function lagre(){Lager.d.paag=trekk?{n:nr,regel,trekk,hjelp,angre:angre.slice(-60)}:null;Lager.lagre()}
   function tall(){$('trekk').textContent=trekk+' trekk';$('angre').disabled=!angre.length;$('paany').disabled=!trekk&&!hjelp.ekstra;$('ekstra').disabled=hjelp.ekstra}
 
@@ -38,7 +38,8 @@ const Brett=(()=>{const $=i=>document.getElementById(i),TAU=Math.PI*2,DEL=5;let 
     c.fillStyle=Tegn.bl(f,'#ffffff',.45);for(let i=0;i<4;i++){const u=(h.t*5+i*.25)%1;c.beginPath();c.arc(xe+(i%2?1:-1)*(6+i*4)*u*sk,ye-Math.sin(u*Math.PI)*(9+i*3)*sk,(2.6-u*1.6)*sk,0,TAU);c.fill()}}
   const sprut=(x,y,f,n)=>{for(let i=0;i<n;i++){const a=Math.random()*TAU,s=60+Math.random()*190;gnist.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-130,t:0,l:.6+Math.random()*.6,f:i%3?f:'#ffffff',r:(2+Math.random()*4)*sk,v:Math.random()*6})}};
 
-  function etter(h){const v=V[h.b],f=FARGER[h.c];if(v.sprekk!=null)v.sprekk=h.sprekk;if(h.res.ferdig){v.propp=.001;Lyd.spill('ferdig',ferdige++);sprut(v.x,v.y-v.g.H*sk,f,26);
+  function etter(h){const v=V[h.b],f=FARGER[h.c];if(v.sprekk!=null)v.sprekk=h.sprekk;if(h.res.snudd){v.snu=1;Lyd.spill('virvel')}V.forEach((m,i)=>{if(m.puls){m.puls=regel[i]?.puls||m.puls}});if(h.res.nokkel){const A=V[h.a];A.nok=false;Lyd.spill('nokkel');V.forEach((m,i)=>{if(m.kiste)fly.push({x0:A.x,y0:A.y-40*sk,x1:m.x,y1:m.y-m.g.H*.48*sk,t:0,i})})}
+    if(h.res.ferdig){v.propp=.001;Lyd.spill('ferdig',ferdige++);sprut(v.x,v.y-v.g.H*sk,f,26);
       h.res.apnet.forEach(i=>{const m=V[i];m.las=m.las.filter(x=>x!==h.c);sprut(m.x,m.y-m.g.H*sk,f,10);if(!m.las.length){m.borte=[1];m.avd=.001}else m.lasB=1;setTimeout(()=>Lyd.spill('laas'),220)});
       V.forEach((m,i)=>{if(m.fisk>0){m.fisk--;if(m.fisk<=0){m.fisk=0;m.dro=.001;sprut(m.x,m.y-m.g.H*.6*sk,'#ffd98a',12);setTimeout(()=>Lyd.spill('fisk'),220)}else m.lasB=1}if(m.is>0){m.is--;if(m.is<=0){m.is=0;m.smelt=1;sprut(m.x,m.y-m.g.H*.5*sk,'#cdf3ff',18);setTimeout(()=>Lyd.spill('is'),220)}else m.lasB=1}})}
     if(h.vant)setTimeout(()=>paa&&seier&&Start.vunnet(nr,trekk,3-hjelp.hint-hjelp.ekstra),850)}
@@ -56,7 +57,7 @@ const Brett=(()=>{const $=i=>document.getElementById(i),TAU=Math.PI*2,DEL=5;let 
 
   function tegn(dt,t){c.setTransform(dpr,0,0,dpr,0,0);c.drawImage(bakL,0,0,W,H);Hav.svom(c,dyr,z,W,H,rolig?0:dt,rolig?0:t);hell=hell.filter(h=>steg(h,dt));const lofter=new Set(hell.map(h=>h.a));
     V.forEach((v,i)=>{const p=hint&&(hint[0]===i||hint[1]===i)&&Math.sin(t*6+(hint[1]===i?Math.PI:0))>0;v.lof+=((valgt===i||p?1:0)-v.lof)*kl(dt*16);if(v.lof<.001)v.lof=0;v.rist=Math.max(0,v.rist-dt*3);v.lasB=Math.max(0,v.lasB-dt*2.4);v.slv+=(-v.sl*130-v.slv*3.2)*dt;v.sl=kl(v.sl+v.slv*dt,-.22,.22);
-      if(v.propp>0&&v.propp<1)v.propp=Math.min(1,v.propp+dt*2.6);if(v.avd>0&&(v.avd+=dt*1.5)>=1){v.avd=0;v.borte=[]}if(v.dro>0&&(v.dro+=dt*.9)>=1)v.dro=0;if(v.smelt>0)v.smelt=Math.max(0,v.smelt-dt*1.3);if(v.ut||v.ikke!=null)v.manet=kl((v.manet??1)+(lofter.has(i)?-dt*7:dt*4));
+      if(v.propp>0&&v.propp<1)v.propp=Math.min(1,v.propp+dt*2.6);if(v.avd>0&&(v.avd+=dt*1.5)>=1){v.avd=0;v.borte=[]}if(v.dro>0&&(v.dro+=dt*.9)>=1)v.dro=0;if(v.snu>0)v.snu=Math.max(0,v.snu-dt*1.800);if(v.puls)v.apen+=((v.puls===1?1:0)-v.apen)*kl(dt*9);if(v.opna>0&&(v.opna+=dt*1.700)>=1)v.opna=0;if(v.smelt>0)v.smelt=Math.max(0,v.smelt-dt*1.3);if(v.ut||v.ikke!=null)v.manet=kl((v.manet??1)+(lofter.has(i)?-dt*7:dt*4));
       if(!rolig)v.bob.forEach(b=>{b.t+=dt*(.1+b.r*.05);if(b.t>1){b.t=0;b.x=Math.random()*2-1}});
       if(!lofter.has(i)){v.a=0;v.o=[v.x+Math.sin(v.rist*34)*7*v.rist*sk,v.y-v.lof*26*sk]}});
     // Gløden: væsken tegnes smått, gjøres uskarp ved nedskalering og legges på som lys
@@ -65,7 +66,8 @@ const Brett=(()=>{const $=i=>document.getElementById(i),TAU=Math.PI*2,DEL=5;let 
     plank.forEach(p=>{if(!rolig){p.y-=p.v*dt;p.x+=Math.sin(t*.6+p.f)*7*dt;if(p.y<-5)p.y=H+5}c.fillStyle=`rgba(170,255,242,${.2+.3*Math.abs(Math.sin(t*.8+p.f))})`;c.beginPath();c.arc(p.x,p.y,p.r,0,TAU);c.fill()});
     V.forEach((v,i)=>{if(lofter.has(i))return;const h=kl(1-(v.y-v.o[1])/(60*sk));c.save();c.translate(v.x,v.y+2*sk);c.scale(sk,sk*.17);c.fillStyle=Tegn.rad(c,0,0,64,[0,`rgba(0,10,24,${.6*h})`],[.6,`rgba(0,10,24,${.3*h})`],[1,'rgba(0,10,24,0)']);c.fillRect(-70,-70,140,140);c.restore()});
     V.forEach((v,i)=>{if(!lofter.has(i)){const s=hell.filter(h=>h.b===i);flaske(v,t,s.length?()=>s.forEach(straale):null)}});lofter.forEach(i=>flaske(V[i],t));
-    if(valgt>=0||hint){const i=hint?hint[1]:-1;if(i>=0){const v=V[i];c.fillStyle='#ffd23e';c.save();c.translate(v.x,v.y-(v.g.H+(v.ut||v.ikke!=null||v.las.length?72:26))*sk+Math.sin(t*6)*5*sk);c.scale(sk,sk);c.beginPath();c.moveTo(-15,-20);c.lineTo(15,-20);c.lineTo(0,0);c.fill();c.restore()}}
+    if(valgt>=0||hint){const i=hint?hint[1]:-1;if(i>=0){const v=V[i];c.fillStyle='#ffd23e';c.save();c.translate(v.x,v.y-(v.g.H+(v.ut||v.ikke!=null||v.las.length||v.puls?72:v.trang?50:26))*sk+Math.sin(t*6)*5*sk);c.scale(sk,sk);c.beginPath();c.moveTo(-15,-20);c.lineTo(15,-20);c.lineTo(0,0);c.fill();c.restore()}}
+    fly=fly.filter(f=>{f.t+=dt*1.500;const p=inn(kl(f.t)),x=f.x0+(f.x1-f.x0)*p,y=f.y0+(f.y1-f.y0)*p-Math.sin(p*Math.PI)*90*sk;if(f.t>=1){const m=V[f.i];if(m&&m.kiste){m.kiste=false;m.opna=.001;sprut(f.x1,f.y1,'#ffd97a',14);Lyd.spill('laas')}return false}Tegn.nokkel(c,x,y,sk*1.500,p*TAU);return true});
     gnist=gnist.filter(g=>{g.t+=dt;if(g.t>g.l)return false;g.vy+=420*dt;g.x+=g.vx*dt;g.y+=g.vy*dt;c.save();c.globalAlpha=1-(g.t/g.l)**2;c.translate(g.x,g.y);c.rotate(g.v+g.t*5);c.fillStyle=g.f;c.beginPath();c.moveTo(0,-g.r*1.6);for(const[x,y]of[[1.6,0],[0,1.6],[-1.6,0],[0,-1.6]])c.quadraticCurveTo(0,0,g.r*x,g.r*y);c.fill();c.restore();return true})}
 
   const loop=t=>{if(!paa){sist=0;return}requestAnimationFrame(loop);const raa=(t-sist)/1000,dt=sist?Math.min(.034,raa):0;sist=t;
@@ -73,7 +75,7 @@ const Brett=(()=>{const $=i=>document.getElementById(i),TAU=Math.PI*2,DEL=5;let 
     if(raa<.25&&raa>0){treg+=raa;if(++bilder>=90){if(treg/bilder>.024&&maksDpr>1.25&&!hell.length&&!document.hidden){maksDpr=Math.max(1.25,Math.min(dpr,maksDpr)-.35);plasser()}bilder=treg=0}}
     tegn(dt,t/1000)};
   const stille=()=>!hell.length;
-  const settRegel=r=>{regel=r;ferdige=regel.filter(Regler.ferdig).length;V=regel.map(Tegn.visn);valgt=-1;hint=null;rute=null;seier=false;plasser();tall();lagre()};
+  const settRegel=r=>{regel=r;fly=[];ferdige=regel.filter(Regler.ferdig).length;V=regel.map(Tegn.visn);valgt=-1;hint=null;rute=null;seier=false;plasser();tall();lagre()};
   function tilbake(n=1){if(!stille()||angre.length<n)return;let r;for(let i=0;i<n;i++)r=angre.pop();trekk=Math.max(0,trekk-n);Lyd.spill('ned');settRegel(r)}
   function ekstra(){if(hjelp.ekstra||!stille()||seier)return;hjelp.ekstra=true;const r=rute;angre.forEach(s=>s.push(Regler.ror()));regel.push(Regler.ror());settRegel(regel);rute=r;Lyd.spill('loft');Lager.d.paag={n:nr,regel,trekk,hjelp,angre};Lager.lagre()}
   function visHint(){if(!stille()||seier)return;valgt=-1;if(!rute||!rute.length)rute=Regler.los(regel,14000);if(rute&&rute.length){hjelp.hint=true;hint=rute[0];lagre();return}

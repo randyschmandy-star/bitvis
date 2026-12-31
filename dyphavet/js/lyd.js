@@ -14,6 +14,8 @@ const Lyd=(()=>{let c=null,ut=null;
     laas:()=>{tone(150,0,.12,{type:'square',v:.06});tone(660,.08,.2,{til:1320,v:.16});sus(0,.1,2600,1200,.1)},
     is:()=>{for(let i=0;i<9;i++)tone(1700+Math.random()*2600,i*.035,.14,{type:'triangle',v:.08});sus(0,.3,5200,2400,.12)},
     fisk:()=>{for(let i=0;i<8;i++)tone(200+i*70+Math.random()*60,i*.05,.09,{til:420+i*90,v:.1})},
+    virvel:()=>{for(let i=0;i<10;i++)tone(300+Math.sin(i*.9)*120+i*30,i*.04,.09,{til:520+i*30,v:.07})},
+    nokkel:()=>[1319,1661,1976].forEach((f,i)=>tone(f,i*.07,.35,{type:'triangle',v:.13})),
     vunnet:()=>[523,659,784,1047,1319].forEach((f,i)=>{tone(f,i*.1,.7,{v:.15});tone(f*2,i*.1+.02,.5,{v:.05})}),
     sone:()=>[392,523,659,784,1047,784,1047,1319].forEach((f,i)=>{tone(f,i*.13,.8,{v:.15});tone(f/2,i*.13,.8,{type:'triangle',v:.08})}),
     dykk:()=>{sus(0,.6,900,240,.14,1);for(let i=0;i<9;i++)tone(300+Math.random()*500,.05+i*.05,.08,{til:900+Math.random()*500,v:.05})}};
