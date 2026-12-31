@@ -111,7 +111,7 @@ objekter:[
 {id:'mikrofon',navn:'Mikrofonstativet',flate:[226,312,270,395],staa:[278,396],se:'side',trykk:trengerLys(()=>ark('Settlista på stativet',papir(el('ol',{},...['Ulv i natt','Rust og regn','Siste runde'].map(t=>el('li',{},t))),el('p',{style:'margin-top:14px'},'Ekstranummer: Islands gamle diktsamling. Fire løse strenger, én for hver bokstav. Da åpner kista seg.'))))},
 {id:'kiste',navn:'Kista',flate:[220,398,286,458],staa:[208,434],se:'side',trykk:trengerLys(()=>si(f('kiste')?'Kista er tom.':'Ingen lås og intet nøkkelhull. På lokket er det risset inn en stemmegaffel.'))},
 {id:'glass',navn:'Skyvedøra i glass',flate:[333,358,536,425],staa:[420,362],se:'ned',trykk:()=>si('Skyvedøra er frosset fast. Snøen ligger høyt utenfor.')}],
-aapning(igjen){if(igjen)return si('Velkommen tilbake. Du er fortsatt innelåst.');si('');const a=()=>{lukk();si('Det er mørkt. Du skimter bare det som er rett ved deg.')};
+aapning(igjen){if(igjen)return si('Velkommen tilbake. Du er fortsatt innelåst.');si('');const a=()=>{tell('start');lukk();si('Det er mørkt. Du skimter bare det som er rett ved deg.')};
   $('#ark').className='frihet';
   $('#ark').replaceChildren(el('div',{class:'frihetsbrev start'},el('img',{class:'merkelogo',src:'img/ulvulv.webp',alt:'UlvUlv'}),el('h1',{},'Innelåst på UlvUlv Scene'),
     el('p',{},'Det kunngjøres herved at du sovnet i sofaen, og at de andre har gått hjem. Klokken er over tre, strømmen er borte, og ytterdøra er låst.'),
@@ -122,7 +122,7 @@ hint(){const n=HINT.find(h=>!h[0]());if(!n)return;const vis=()=>ark('Hint',...n.
 function sikring(){gateSikring([7,12,5,10,3,2,15],31,()=>{if(f('strom'))return;lukk();sett('strom');Lyd.laas();si('Et dunk, og lyset kommer på. Bak baren tennes det fiolette lyset.')})}
 function koble(){mist('kabel');sett('kabel');Lyd.laas();si(f('strom')?'Kabelen går fra gitaren til forsterkeren. Den begynner å summe.':'Kabelen er på plass, men forsterkeren har ikke strøm.')}
 function skjenk(){gateHell(()=>{if(har('glass'))return;lukk();mist('flaske');mist('maal');finn('glass');lagre();si('Nøyaktig 4 cl i et rent glass.')})}
-function seier(){lukk();laast=true;sett('dor');Lyd.seier();si('Døra går opp.');gaa(236,176,()=>{retning='opp';setTimeout(()=>$('#svart').classList.add('paa'),500);setTimeout(()=>{S.f.ute=1;lagre();const m=Math.floor(S.tid/60),s=Math.floor(S.tid%60);
+function seier(){lukk();laast=true;sett('dor');Lyd.seier();tell('ferdig',{tid:Math.round(S.tid),hint:S.brukt});si('Døra går opp.');gaa(236,176,()=>{retning='opp';setTimeout(()=>$('#svart').classList.add('paa'),500);setTimeout(()=>{S.f.ute=1;lagre();const m=Math.floor(S.tid/60),s=Math.floor(S.tid%60);
   $('#ark').className='frihet';
   $('#ark').replaceChildren(el('div',{class:'frihetsbrev'},el('img',{class:'merkelogo',src:'img/ulvulv.webp',alt:'UlvUlv'}),el('h1',{},'Du kom deg ut'),
     el('p',{},'Det kunngjøres herved at den som satt innelåst på UlvUlv Scene, ved egen kløkt har åpnet ytterdøra og vunnet sin frihet.'),el('p',{},'Du er hjertelig velkommen igjen ved en annen anledning.'),

@@ -8,6 +8,10 @@ Spillet ligger på https://randyschmandy-star.github.io/bitvis/ulvulv/. Siden p�
 
 `motor.js` er motoren, `gater.js` er gåtene, og `ulvulv.js` er banen. Løsningen står øverst i `ulvulv.js`. Endres spillet, øk `LAGER`-nummeret i `sw.js`.
 
+## Telling
+
+`server/teller.php` ligger i mappen `fanget` hos one.com og teller hvor mange ganger spillet startes og fullføres per dag. Den lagrer ingen IP-adresser, navn eller informasjonskapsler. `server/tall.php` viser tallene.
+
 ## Rettigheter
 
 - Musikken i `musikk/` og UlvUlv-logoene eies av eieren av dette repoet og kan ikke brukes uten tillatelse.

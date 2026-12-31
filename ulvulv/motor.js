@@ -14,6 +14,9 @@ function finn(n){if(!har(n)){S.sekk.push(n);S.hint=0;Lyd.funn();tegnSekk();lagre
 function mist(n){S.sekk=S.sekk.filter(x=>x!==n);if(S.valgt===n)S.valgt=null;tegnSekk();lagre()}
 const si=t=>{$('#melding').textContent=t};
 
+// --- telling: sier fra til ulvulv-scene.no når et spill startes og fullføres. Ingenting om spilleren sendes. Prøvekjøring telles ikke ---
+function tell(h,mer={}){try{if(!/(^|\.)ulvulv-scene\.no$|\.github\.io$/.test(location.hostname)||localStorage.getItem('ulvulv-ikke-tell'))return;navigator.sendBeacon('https://ulvulv-scene.no/fanget/teller.php',new URLSearchParams({h,...mer}))}catch{}}
+
 // --- lyd, laget i koden ---
 const Lyd=(()=>{let a;
   const paa=()=>{a??=new(window.AudioContext||window.webkitAudioContext)();if(a.state==='suspended')a.resume();return a};
