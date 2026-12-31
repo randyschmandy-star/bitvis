@@ -21,7 +21,7 @@ function sifferlas({navn,intro,kode,feil,ok,over='',merker=[],knapp='Åpne'}){
 }
 // Bytt plass: trykk på én, så på en annen. rekke er lista som endres, vis(ting) gir bildet
 function bytteplass({navn,intro,forklaring,klasse,rekke,riktig,vis,navnPaa,feil,ok}){
-  si(intro);const a=ark(`<h1>${navn}</h1>${forklaring}<div class="bytt ${klasse}"></div><button class="stor" type="button">Ferdig</button>`),boks=a.querySelector('.bytt');let valgt=-1;
+  si(intro);const a=ark(`<h1>${navn}</h1>${forklaring}<p class="slik">Trykk på to av dem, så bytter de plass.</p><div class="bytt ${klasse}"></div><button class="stor" type="button">Ferdig</button>`),boks=a.querySelector('.bytt');let valgt=-1;
   const tegnOpp=()=>boks.replaceChildren(...rekke.map((t,i)=>{const b=knappEl('plass'+(i===valgt?' valgt':''),vis(t),()=>{Lyd('trykk');if(valgt<0)valgt=i;else{[rekke[valgt],rekke[i]]=[rekke[i],rekke[valgt]];valgt=-1;lagre()}tegnOpp()},navnPaa(t));return b}));tegnOpp();
   a.querySelector('.stor').onclick=()=>{if(rekke.every((t,i)=>t===riktig[i])){lukk();ok()}else{rist(boks);si(feil)}};
 }
@@ -45,7 +45,7 @@ const TEGN={stjerne:'<path d="M0 -36L10 -12L36 -11L16 6L23 31L0 17L-23 31L-16 6L
 const tegnSvg=n=>`<svg viewBox="-42 -42 84 84" ${BLEKK}>${TEGN[n]||''}</svg>`;
 // Hva kommer nå? Hver rad mangler det siste tegnet
 function monster({navn,intro,rader,feil,ok}){
-  si(intro);const N=Object.keys(TEGN),a=ark(`<h1>${navn}</h1><div class="monster"></div><button class="stor" type="button">Prøv</button>`),boks=a.querySelector('.monster');
+  si(intro);const N=Object.keys(TEGN),a=ark(`<h1>${navn}</h1><p class="slik">Trykk på en gul rute til riktig bilde kommer.</p><div class="monster"></div><button class="stor" type="button">Prøv</button>`),boks=a.querySelector('.monster');
   rader.forEach((r,i)=>{const d=document.createElement('div');d.innerHTML=r.vis.map(tegnSvg).join('');const vis=()=>{b.innerHTML=S.monster[i]<0?'<b>?</b>':tegnSvg(N[S.monster[i]]);b.setAttribute('aria-label',S.monster[i]<0?'Velg tegn':N[S.monster[i]])},b=knappEl('tegnvalg','',()=>{S.monster[i]=(S.monster[i]+1)%N.length;Lyd('trykk');vis()});vis();d.append(b);boks.append(d)});
   a.querySelector('.stor').onclick=()=>{if(rader.every((r,i)=>N[S.monster[i]]===r.svar)){lukk();ok()}else{rist(boks);si(feil)}};
 }
@@ -80,7 +80,7 @@ function ledninger({intro,feil,ok}){
 // Lag et program av piler, så går roboten. #: vegg, R: robot, K: mål
 function robotkode({intro,brett,maks,bildeR,bildeK,krasj,ikkeframme,ok}){
   si(intro);const P={h:[1,0,'M8 20H31M21 9l11 11-11 11'],v:[-1,0,'M32 20H9M19 9L8 20l11 11'],o:[0,-1,'M20 32V9M9 19L20 8l11 11'],n:[0,1,'M20 8V31M9 21l11 11 11-11']},pil=k=>`<svg viewBox="0 0 40 40"><path d="${P[k][2]}"/></svg>`,D=62;
-  const a=ark(`<h1>Styr roboten</h1><div class="kode"><svg id="brett" viewBox="-3 -3 ${brett[0].length*D+6} ${brett.length*D+6}"></svg><div class="kodehoyre"><div class="piler"></div><div class="kol"><button class="stor" id="kjor" type="button">Kjør</button><button class="stor lys" id="angre" type="button">Ta bort én</button></div></div></div><div class="program"></div>`);
+  const a=ark(`<h1>Styr roboten</h1><p class="slik">Én pil er ett skritt. Legg alle pilene etter hverandre, og trykk på Kjør.</p><div class="kode"><svg id="brett" viewBox="-3 -3 ${brett[0].length*D+6} ${brett.length*D+6}"></svg><div class="kodehoyre"><div class="piler"></div><div class="kol"><button class="stor" id="kjor" type="button">Kjør</button><button class="stor lys" id="angre" type="button">Ta bort én</button></div></div></div><div class="program"></div>`);
   let start,mal,kjorer=false;brett.forEach((r,y)=>[...r].forEach((t,x)=>{if(t==='R')start=[x,y];if(t==='K')mal=[x,y]}));let pos=[...start],aktiv=-1;const prog=[];
   $('brett').innerHTML=brett.map((r,y)=>[...r].map((t,x)=>`<rect x="${x*D}" y="${y*D}" width="${D}" height="${D}" fill="${t==='#'?'#5C6796':'#DDE3F7'}" ${BLEKK}/>`+(t==='#'?`<path d="M${x*D+14} ${y*D+14}l34 34M${x*D+48} ${y*D+14}l-34 34" stroke="#26305E" stroke-width="5" stroke-linecap="round"/>`:'')).join('')).join('')+`<image href="${url(bildeK)}" x="${mal[0]*D+5}" y="${mal[1]*D+5}" width="52" height="52"/><image id="rob" href="${url(bildeR)}" x="3" y="3" width="56" height="56"/>`;
   const vis=()=>{$('rob').style.transform=`translate(${pos[0]*D}px,${pos[1]*D}px)`;a.querySelector('.program').innerHTML=Array.from({length:maks},(_,i)=>`<i class="${i===aktiv?'naa':''}">${prog[i]?pil(prog[i]):''}</i>`).join('')};vis();

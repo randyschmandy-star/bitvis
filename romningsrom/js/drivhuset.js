@@ -4,7 +4,7 @@
 {
 const FARG=[['Rød','#D8402F','#F2C230'],['Gul','#F2C230','#E8803A'],['Lilla','#8A5FC0','#F2C230'],['Hvit','#fff','#F2C230']];
 const BLOM=FARG.map(([,k,m])=>`<svg viewBox="-42 -42 84 84"><g ${BLEKK}>${Array.from({length:6},(_,i)=>`<circle cx="${(Math.cos(i*Math.PI/3)*20).toFixed(1)}" cy="${(Math.sin(i*Math.PI/3)*20).toFixed(1)}" r="14" fill="${k}"/>`).join('')}<circle r="12" fill="${m}"/></g></svg>`);
-const bedet=()=>sudoku({navn:'Blomsterbedet',intro:'Hver rad, hver kolonne og hver firkant skal ha én av hver blomst.',n:4,bw:2,bh:2,bilder:BLOM,fasit:[0,1,2,3,2,3,0,1,1,2,3,0,3,0,1,2],gitt:[0,3,6,9,12],felt:'bed',feil:'Nesten! To like blomster står på samme rad et sted.',ok(){sett('bed');finn('gjodsel','Så vakkert! Under den siste blomsten lå det en pose gjødsel.')}});
+const bedet=()=>sudoku({navn:'Blomsterbedet',intro:'Hver rad, hver kolonne og hver firkant skal ha én av hver blomst.',n:4,bw:2,bh:2,bilder:BLOM,fasit:[0,1,2,3,2,3,0,1,1,2,3,0,3,0,1,2],gitt:[0,3,6,9,12],felt:'bed',feil:'Nesten! To like blomster kan ikke stå slik. Se på de røde rutene.',ok(){sett('bed');finn('gjodsel','Så vakkert! Under den siste blomsten lå det en pose gjødsel.')}});
 const benken=()=>f('blomst')?3:f('vann')?2:f('plantet')?1:0;
 ROMLISTE.push({
   id:'romningsrom-drivhus',sett:'drivhus',navn:'Drivhuset',katt:'Tarzan',premie:'i_fro',ferdig:'Du fikk kjempeblomsten til å vokse og kom deg ut.',

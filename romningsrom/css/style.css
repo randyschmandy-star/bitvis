@@ -130,7 +130,7 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:none}
 .mistenkte{display:grid;grid-template-columns:repeat(6,calc(158*var(--u)));gap:calc(14*var(--u));justify-content:center}.fjes{height:calc(176*var(--u));border-radius:18px 22px 17px 21px;padding:calc(6*var(--u));background:#FFF9E8}.fjes.valgt{background:#FFE98A;border-color:var(--rod)}
 .mate,.dyrerad{display:grid;grid-template-columns:repeat(4,calc(150*var(--u)));gap:calc(12*var(--u));justify-content:center;grid-auto-rows:calc(130*var(--u))}.dyrerad{margin-bottom:calc(10*var(--u));grid-auto-rows:calc(116*var(--u))}.mate svg{padding:8%}
 .tabell{border-collapse:collapse;margin:0 auto;font-size:calc(40*var(--u))}.tabell td{padding:calc(8*var(--u)) calc(26*var(--u));border-bottom:calc(3*var(--u)) dashed #C9CFDC;text-align:left}
-.siffer>img{width:calc(71*var(--u));height:calc(71*var(--u));object-fit:contain}
+.siffer>img{width:calc(66*var(--u));height:calc(66*var(--u));object-fit:contain}
 /* Verdener og stjerner */
 #verdener{display:flex;gap:calc(16*var(--u))}
 .verden{width:calc(270*var(--u));padding:calc(8*var(--u)) calc(6*var(--u));border-radius:22px 26px 20px 24px;display:flex;flex-direction:column;align-items:center;gap:calc(2*var(--u));opacity:.72;border-color:#8089A3}.verden b{font-weight:400;font-size:calc(29*var(--u));line-height:1.05;white-space:nowrap}.verden span{display:flex;align-items:center;gap:calc(5*var(--u));font-size:calc(23*var(--u));line-height:1}.verden img{width:calc(27*var(--u));height:calc(27*var(--u));object-fit:contain}
@@ -202,5 +202,8 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:none}
 .sangen{display:flex;gap:calc(12*var(--u));justify-content:center;padding:calc(10*var(--u))}.sangen svg{width:calc(92*var(--u));height:calc(96*var(--u))}
 .merkeprikk{width:calc(52*var(--u));height:calc(52*var(--u))}
 .bokser.vid{grid-template-columns:repeat(2,calc(372*var(--u)))}.bokser.vid .boks>div:last-child{grid-template-columns:repeat(4,1fr);min-height:calc(145*var(--u))}
-.sudoku.tett{grid-template-columns:repeat(var(--n),calc(71*var(--u)));grid-auto-rows:calc(71*var(--u))}.sudoku.tett button{padding:calc(4*var(--u))}
+.sudoku.tett{grid-template-columns:repeat(var(--n),calc(66*var(--u)));grid-auto-rows:calc(66*var(--u))}.sudoku.tett button{padding:calc(4*var(--u))}
 .boks>.boksvekt{display:block;min-height:0;margin:0}
+
+#ark .slik{font-size:calc(23*var(--u));line-height:1.2;color:#4A5269;margin:calc(2*var(--u)) auto calc(12*var(--u));max-width:30em;text-wrap:balance}.lysforklar{display:flex;align-items:center;justify-content:center;gap:calc(12*var(--u));max-width:calc(380*var(--u))!important;text-align:left}.lysforklar svg{width:calc(76*var(--u));flex:none;fill:#FFE27A}.sudoku .krasj{background:#F7B5AC!important}.pil b{display:block;font-weight:400;font-size:calc(22*var(--u));line-height:1}
+.pil:has(b){height:auto;width:calc(92*var(--u))}
