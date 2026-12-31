@@ -7,7 +7,7 @@ const klokka=(k,s=1)=>`<svg viewBox="-42 -44 84 88"><g ${BLEKK} transform="scale
 const HJ=['hjul1','hjul2','hjul3'],settHjul=(n,t)=>function(){mist(n);sett(n);Lyd('bit');klart(t)};
 const klart=t=>{if(HJ.every(n=>f(n))&&f('olje'))return verket();si(t)};
 const gang=()=>{Lyd('tikk');si(f('verk')&&f('lodd')?'Tikk, takk! Tårnklokka går igjen! Nå må den stilles.':f('verk')?'Hjulene snurrer! Men loddet som drar klokka, mangler.':'Loddet er på plass. Men urverket står fortsatt.')};
-const verket=()=>tannhjul({navn:'Urverket',intro:'Sett hjul på de fire pinnene, så alle griper i hverandre. Noen av dem lå her fra før.',vb:'-10 30 460 310',faste:[[60,150,40],[375,112,36]],pinner:[[120.6,115,30],[187.8,162,52],[236.6,104,24],[298.2,132.7,44]],hjul:[44,24,52,30,38,18],feil:'Krrr! Noen hjul er for store eller for små.',ok(){sett('verk');gang()}});
+const verket=()=>tannhjul({navn:'Urverket',intro:'Sett hjul på de fire pinnene, så alle griper i hverandre. To hjul blir til overs.',vb:'-10 30 460 310',faste:[[60,150,40],[375,112,36]],pinner:[[120.6,115,30],[187.8,162,52],[236.6,104,24],[298.2,132.7,44]],hjul:[44,24,52,30,38,18],feil:'Krrr! Se på merkene mellom hjulene. Alle skal være haker.',ok(){sett('verk');gang()}});
 ROMLISTE.push({
   id:'romningsrom-klokke',sett:'klokke',navn:'Klokketårnet',katt:'Theo',premie:'i_hjul2',ferdig:'Du fikk tårnklokka til å gå igjen og kom deg ut.',
   intro:'Tårnklokka har stoppet, og gjøken har låst seg inne med nøkkelen. Få tida til å gå igjen!',velkommen:'Så stille det er her. Klokka har stoppet, og døra er låst!',
