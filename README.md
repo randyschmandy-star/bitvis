@@ -4,6 +4,8 @@ Et puslespill der du lager biter av dine egne bilder. Velg fra 12 til 192 biter,
 
 **Spill her:** https://randyschmandy-star.github.io/bitvis/
 
+**Alle spillene:** https://randyschmandy-star.github.io/bitvis/spill/ (mappen `spill/`)
+
 ## Legg det på Hjem-skjermen
 
 - **iPad og iPhone:** Åpne adressen i Safari, trykk på Del og velg «Legg til på Hjem-skjerm».

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Spillene våre</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Alle spillene våre på ett sted. Uten reklame.">
+<meta name="theme-color" content="#1C6ACB">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikon/ikon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="ikon/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Spillene våre</h1><button class="knapp" id="aapne" aria-haspopup="dialog">Installer spillene</button></header>
+<!-- Nytt spill: kopier en <li>, bytt adresse, ikon, navn og tekst, og legg ikonet i lista i sw.js. -->
+<ul>
+<li><a href="../dyphavet/"><img src="../dyphavet/ikon/ikon-512.png" alt="" width="512" height="512"><strong>Dyphavet</strong><span>Hell fargene mellom rørene til de er sortert.</span></a></li>
+<li><a href="../romningsrom/"><img src="../romningsrom/img/ikon.png" alt="" width="512" height="512"><strong>Rømningsrom</strong><span>Finn tingene, bruk dem riktig og kom deg ut.</span></a></li>
+<li><a href="../theo-og-tarzan/"><img src="../theo-og-tarzan/ikon/ikon-512.png" alt="" width="512" height="512"><strong>Theo og Tarzan</strong><span>Gi kattene mat, kos og lek.</span></a></li>
+<li><a href="../skattejakt/"><img src="../skattejakt/ikon/ikon-512.png" alt="" width="512" height="512"><strong>Skattejakt på ord</strong><span>Skriv ordene og åpne skattekista.</span></a></li>
+<li><a href="../kattekafe/"><img src="../kattekafe/ikon/ikon-512.png" alt="" width="512" height="512"><strong>Kattekafé</strong><span>Lag mat til kattene og innred kafeen.</span></a></li>
+<li><a href="../klatt/"><img src="../klatt/ikon/ikon-512.png" alt="" width="512" height="512"><strong>Klatt</strong><span>Tegn, stemple og fargelegg.</span></a></li>
+<li><a href="../parvis/"><img src="../parvis/ikon/ikon-512.png" alt="" width="512" height="512"><strong>Parvis</strong><span>Memory med egne bilder, alene eller to sammen.</span></a></li>
+<li><a href="../"><img src="../ikon/ikon-512.png" alt="" width="512" height="512"><strong>Bitvis</strong><span>Lag puslespill av egne bilder.</span></a></li>
+</ul>
+<dialog id="installer" aria-labelledby="tittel">
+<h2 id="tittel">Slik installerer du et spill</h2>
+<p>Da får spillet sitt eget ikon og åpnes som en app. Hva bruker du?</p>
+<div class="valg">
+<button data-os="ipad" aria-pressed="false" aria-controls="ipad">iPad eller iPhone</button>
+<button data-os="android" aria-pressed="false" aria-controls="android">Android</button>
+</div>
+<section id="ipad" hidden>
+<ol>
+<li>Åpne denne siden i <b>Safari</b>, og trykk på spillet du vil ha.</li>
+<li>Trykk på <b>Del</b>, firkanten med pil opp <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9H6v12h12V9h-2M12 15V3M8.5 6.5 12 3l3.5 3.5"/></svg>. Ser du den ikke, trykk på de tre prikkene først.</li>
+<li>Velg <b>Legg til på Hjem-skjermen</b>. Ligger det ikke i lista, trykk på <b>Vis mer</b>.</li>
+<li>Pass på at <b>Åpne som nettapp</b> er slått på, og trykk på <b>Legg til</b>.</li>
+</ol>
+<p class="obs">Installer før dere begynner å spille. Stjerner og framgang fra Safari følger ikke med til appen.</p>
+</section>
+<section id="android" hidden>
+<ol>
+<li>Åpne denne siden i <b>Chrome</b>, og trykk på spillet du vil ha.</li>
+<li>Trykk på <b>de tre prikkene</b> øverst til høyre.</li>
+<li>Velg <b>Installer og opprett snarvei</b>. På noen telefoner heter det <b>Legg til på startsiden</b>.</li>
+<li>Trykk på <b>Installer</b>.</li>
+</ol>
+<p class="obs">Skal du ha flere spill, ta Bitvis til slutt. Ellers kan Chrome tro at de andre spillene allerede er installert.</p>
+</section>
+<button class="knapp" id="lukk">Lukk</button>
+</dialog>
+<script>
+const boks=document.getElementById('installer'),valg=[...boks.querySelectorAll('[data-os]')];
+const vis=os=>valg.forEach(k=>{const paa=k.dataset.os===os;k.setAttribute('aria-pressed',paa);document.getElementById(k.dataset.os).hidden=!paa});
+valg.forEach(k=>k.addEventListener('click',()=>vis(k.dataset.os)));
+document.getElementById('aapne').addEventListener('click',()=>{vis('');boks.showModal()});
+document.getElementById('lukk').addEventListener('click',()=>boks.close());
+boks.addEventListener('click',e=>{if(e.target!==boks)return;const r=boks.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)boks.close()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
