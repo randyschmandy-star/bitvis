@@ -1,0 +1,119 @@
+// Motoren: tegner rommet, flytter figuren, holder styr på ting, lagring, lyd og vinduer.
+// Alt som hører til én bane (gjenstander, gåter, tekster) ligger i banefila og settes i BANE.
+const $=q=>document.querySelector(q),B=725,H=515,X=2; // rommet er 725 x 515 enheter, bildene har dobbelt oppløsning
+const lerret=$('#rom'),c=lerret.getContext('2d');
+let BANE,S,skala=1,tett=1,kx=0,ky=0,klar=false,laast=false;
+const f=n=>!!S.f[n],har=n=>S.sekk.includes(n);
+const el=(t,a={},...b)=>{const e=document.createElement(t);for(const k in a)k.startsWith('on')?e.addEventListener(k.slice(2),a[k]):k==='html'?e.innerHTML=a[k]:e.setAttribute(k,a[k]);e.append(...b);return e};
+
+// --- lagring ---
+const lagre=()=>{try{localStorage.setItem(BANE.id,JSON.stringify(S))}catch{}};
+const les=()=>{try{return JSON.parse(localStorage.getItem(BANE.id))}catch{return null}};
+function sett(n){S.f[n]=1;S.hint=0;bygg();lagre()}
+function finn(n){if(!har(n)){S.sekk.push(n);S.hint=0;Lyd.funn();tegnSekk();lagre()}}
+function mist(n){S.sekk=S.sekk.filter(x=>x!==n);if(S.valgt===n)S.valgt=null;tegnSekk();lagre()}
+const si=t=>{$('#melding').textContent=t};
+
+// --- lyd, laget i koden ---
+const Lyd=(()=>{let a;
+  const paa=()=>{a??=new(window.AudioContext||window.webkitAudioContext)();if(a.state==='suspended')a.resume();return a};
+  const tone=(fr,t=0,l=.15,v=.12,type='triangle')=>{if(S?.stille)return;try{paa();const o=a.createOscillator(),g=a.createGain(),n=a.currentTime+t;o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+l);o.connect(g).connect(a.destination);o.start(n);o.stop(n+l)}catch{}};
+  return{klikk(){if(S?.stille)return;try{paa();klikkBuffer(a).then(b=>{if(!b)return;const q=a.createBufferSource(),g=a.createGain();g.gain.value=KLIKKSTYRKE;q.buffer=b;q.connect(g).connect(a.destination);q.start()})}catch{}},funn:()=>{tone(392,0,.2);tone(587,.09,.3)},feil:()=>{tone(150,0,.16);tone(112,.12,.25)},laas:()=>{tone(90,0,.07,.2,'square');tone(330,.08,.1);tone(494,.17,.4)},
+    seier:()=>[262,330,392,523,659].forEach((x,i)=>tone(x,i*.14,.8,.1)),
+    streng(fr){if(S?.stille)return;try{paa();const n=a.sampleRate*1.6|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0),p=a.sampleRate/fr|0;for(let i=0;i<n;i++)d[i]=i<p?Math.random()*2-1:(d[i-p]+d[i-p+1])*.4985;const s=a.createBufferSource(),g=a.createGain();g.gain.value=.28;s.buffer=b;s.connect(g).connect(a.destination);s.start()}catch{}}}})();
+
+// --- musikk: ett spor om gangen, i løkke. Nettleseren slipper først lyd til etter et trykk, så en plate fra forrige gang starter da ---
+const Musikk=(()=>{const a=new Audio;a.loop=true;a.preload='none';let nr=0,dempet=false;
+  const oppdater=()=>{const p=S?.plate||0;if(!p||S.stille||dempet||document.hidden){a.pause();if(!p)nr=0;return}if(nr!==p){nr=p;a.src=`musikk/plate${p}.mp3`;a.volume=.4}if(a.paused)a.play().catch(()=>{})};
+  document.addEventListener('visibilitychange',oppdater);addEventListener('pointerup',()=>{if(S?.plate&&a.paused)oppdater()});
+  return{oppdater,velg(p){S.plate=p;lagre();oppdater()},demp(d){dempet=d;oppdater()},el:a}})();
+
+// --- vinduer ---
+let forFokus;
+function ark(tittel,...inn){forFokus=document.activeElement;$('#ark').replaceChildren(el('button',{class:'lukk',type:'button',onclick:lukk},'Lukk'),el('h2',{},tittel),...inn);$('#slor').hidden=false;$('#ark').scrollTop=0;$('.lukk')?.focus({preventScroll:true})}
+function lukk(){Musikk.demp(false);$('#slor').hidden=true;$('#ark').replaceChildren();forFokus?.focus?.({preventScroll:true})}
+const apent=()=>!$('#slor').hidden;
+$('#slor').addEventListener('click',e=>{if(e.target===$('#slor')&&$('#ark .lukk'))lukk()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ark .lukk'))lukk()});
+
+// --- sekken ---
+const bilde=n=>el('span',{class:'ting',style:`background-position-x:${BANE.ting[n].nr/11*100}%`});
+function tegnSekk(){$('#sekk').replaceChildren(...S.sekk.map(n=>el('button',{type:'button','data-ting':n,'aria-label':BANE.ting[n].navn,title:BANE.ting[n].navn,'aria-pressed':S.valgt===n,onclick:()=>velg(n)},bilde(n))))}
+function velg(n){if(laast||apent())return;Lyd.klikk();const h=S.valgt;
+  const t=BANE.ting[n],se=()=>{S.valgt=null;tegnSekk();si(t.navn);t.les()};
+  if(t.bareLes&&!h)return se();if(h===n){if(t.les)return se();S.valgt=null;tegnSekk();si(t.om);return}
+  const k=h&&(BANE.kombiner[h+'+'+n]||BANE.kombiner[n+'+'+h]);
+  if(k){S.valgt=null;k();tegnSekk();lagre();return}
+  S.valgt=n;tegnSekk();si(`${t.navn}. Trykk der du vil bruke den, eller trykk på den igjen for å se nærmere.`)}
+
+// --- gå: rutenett og korteste vei ---
+const R=4,NX=Math.ceil(B/R),NY=Math.ceil(H/R);let fritt;
+const inni=(p,x,y)=>{let i=false;for(let a=0,b=p.length-1;a<p.length;b=a++){const[xa,ya]=p[a],[xb,yb]=p[b];if((ya>y)!==(yb>y)&&x<(xb-xa)*(y-ya)/(yb-ya)+xa)i=!i}return i};
+function lagNett(){fritt=new Uint8Array(NX*NY);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=i*R+2,y=j*R+2;fritt[j*NX+i]=BANE.gulv.some(p=>inni(p,x,y))&&!BANE.hindre.some(p=>inni(p,x,y))}}
+const rute=(x,y)=>[Math.max(0,Math.min(NX-1,x/R|0)),Math.max(0,Math.min(NY-1,y/R|0))];
+function naermest(x,y){let b=1e9,s=null;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)if(fritt[j*NX+i]){const d=(i*R+2-x)**2+((j*R+2-y)*1.4)**2;if(d<b){b=d;s=[i,j]}}return s}
+function klarBane(a,b){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2);for(let k=0;k<=n;k++){const[i,j]=rute(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n);if(!fritt[j*NX+i])return false}return true}
+function vei(x,y){const[a0,b0]=naermest(S.x,S.y),[a1,b1]=naermest(x,y),st=b0*NX+a0,ml=b1*NX+a1,g=new Map([[st,0]]),fra=new Map(),k=[[0,st]];
+  while(k.length){let m=0;for(let i=1;i<k.length;i++)if(k[i][0]<k[m][0])m=i;const[,n]=k.splice(m,1)[0];if(n===ml)break;const i=n%NX,j=n/NX|0;
+    for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const p=i+u,q=j+v,z=q*NX+p;if(p<0||q<0||p>=NX||q>=NY||!fritt[z]||(u&&v&&(!fritt[j*NX+p]||!fritt[q*NX+i])))continue;const w=g.get(n)+Math.hypot(u,v);if(w<(g.get(z)??1e9)){g.set(z,w);fra.set(z,n);k.push([w+Math.hypot(p-a1,q-b1),z])}}}
+  if(!g.has(ml))return null;const r=[];for(let n=ml;n!==undefined;n=fra.get(n))r.unshift([n%NX*R+2,(n/NX|0)*R+2]);
+  const ut=[r[0]];let i=0;while(i<r.length-1){let j=r.length-1;while(j>i+1&&!klarBane(r[i],r[j]))j--;ut.push(r[j]);i=j}return ut.slice(1)}
+let sti=[],etter=null,retning='ned',speilet=false,steg=0;
+function gaa(x,y,da){sti=vei(x,y)||[];etter=da||null}
+
+// --- trykk ---
+const synlig=o=>!o.naar||o.naar();
+function treff(x,y,pad=0){let b=null,m=1e9;for(const o of BANE.objekter){if(!synlig(o))continue;const[a,d,e,g]=o.flate;if(x<a-pad||x>e+pad||y<d-pad||y>g+pad)continue;const s=(e-a)*(g-d);if(s<m){m=s;b=o}}return b}
+const punkt=e=>[(e.clientX+kx)/skala,(e.clientY+ky)/skala];
+lerret.addEventListener('pointerdown',e=>{if(!klar||laast||apent())return;const[x,y]=punkt(e),o=treff(x,y)||treff(x,y,7/skala*1.4),v=S.valgt;
+  if(!o){if(y>120||x>150){si('');gaa(x,y)}return}
+  si(o.navn);Lyd.klikk();gaa(...o.staa,()=>{if(o.se){retning=o.se}
+    if(v&&S.valgt===v){S.valgt=null;tegnSekk();const b=o.bruk?.[v];if(b)b();else{Lyd.feil();si(`${BANE.ting[v].navn} hjelper ikke her.`)}}else o.trykk();lagre()})});
+lerret.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&klar){const o=treff(...punkt(e));lerret.style.cursor=o?'pointer':'default';lerret.title=o?o.navn:''}});
+
+// --- tegning ---
+const IM={},scene=Object.assign(document.createElement('canvas'),{width:B*X,height:H*X}),sc=scene.getContext('2d'),maske=Object.assign(document.createElement('canvas'),{width:B*X,height:H*X}),ms=maske.getContext('2d'),mork=document.createElement('canvas'),mc=mork.getContext('2d');
+function bygg(){sc.drawImage(IM.rom,0,0);ms.clearRect(0,0,B*X,H*X);ms.drawImage(IM.maske,0,0);
+  for(const p of BANE.lapper)if(p.naar()){const[a,b,d,e]=p.flate.map(v=>v*X);sc.drawImage(IM.aapen,a,b,d-a,e-b,a,b,d-a,e-b);ms.clearRect(a,b,d-a,e-b);ms.drawImage(IM.maskeAapen,a,b,d-a,e-b,a,b,d-a,e-b)}
+  BANE.tegn?.(sc);
+  // Klipper ut hvert møbel for seg, så gulv og teppe rundt det aldri dekker figuren
+  for(const o of BANE.foran){if(o.naar&&!o.naar()){o.bit=null;continue}const xs=o.p.map(p=>p[0]),ys=o.p.map(p=>p[1]);o.bx=Math.min(...xs);o.by=Math.min(...ys);const k=o.bit=document.createElement('canvas');k.width=(Math.max(...xs)-o.bx)*X;k.height=(Math.max(...ys)-o.by)*X;const g=k.getContext('2d');
+    g.beginPath();o.p.forEach(([x,y],i)=>g[i?'lineTo':'moveTo']((x-o.bx)*X,(y-o.by)*X));g.closePath();g.save();g.clip();g.drawImage(scene,-o.bx*X,-o.by*X);g.restore();g.globalCompositeOperation='destination-in';g.drawImage(maske,-o.bx*X,-o.by*X)}}
+const strek=([[a,b],[d,e]],x)=>x<=a?b:x>=d?e:b+(e-b)*(x-a)/(d-a);
+// Forstørrelsesglasset: skalaen glir mot målet, og kameraet følger mannen
+const ZOOM=1.8;
+function zoomvis(){const b=$('#zoom');b.setAttribute('aria-pressed',!!S.zoom);b.setAttribute('aria-label',b.title=S.zoom?'Vis hele rommet':'Zoom inn på mannen')}
+function maal(){const W=innerWidth,V=innerHeight,lav=V<=480;tett=Math.min(2,devicePixelRatio||1);const bunn=lav?6:86,topp=lav?6:(W<900?64:8);
+  const pas=Math.min(W/B,(V-topp-bunn)/H);maal.grunn=Math.max(pas,W<700||lav?1.05:0);skala=maal.grunn*(S.zoom?ZOOM:1);lerret.width=W*tett;lerret.height=V*tett;lerret.style.width=W+'px';lerret.style.height=V+'px';maal.topp=topp;maal.bunn=bunn;mork.width=Math.ceil(W/2);mork.height=Math.ceil(V/2);kamera(1)}
+function kamera(k=.1){const W=innerWidth,V=innerHeight,b=B*skala,h=H*skala,fri=V-maal.topp-maal.bunn;
+  const mx=b<=W?(b-W)/2:Math.max(0,Math.min(b-W,S.x*skala-W/2)),my=h<=fri+1?(h-fri)/2-maal.topp:Math.max(-maal.topp,Math.min(h-V+maal.bunn,(S.y-40)*skala-V/2));kx+=(mx-kx)*k;ky+=(my-ky)*k}
+addEventListener('resize',()=>klar&&maal());
+const hoyde=y=>70+(y-165)/285*28;
+let sist=0;
+function runde(t){const dt=Math.min(.05,(t-sist)/1000||0);sist=t;
+  if(sti.length){const fart=(82+S.y*.12)*dt,[x,y]=sti[0],dx=x-S.x,dy=y-S.y,l=Math.hypot(dx,dy);if(Math.abs(dx)>Math.abs(dy)*.9){retning='side';speilet=dx<0}else retning=dy<0?'opp':'ned';
+    if(l<=fart){S.x=x;S.y=y;sti.shift()}else{S.x+=dx/l*fart;S.y+=dy/l*fart}steg+=dt*7;if(!sti.length){steg=0;if(!etter)lagre()}}
+  if(!sti.length&&etter){const d=etter;etter=null;d()}
+  if(!apent()&&!f('ute')&&!document.hidden)S.tid+=dt;
+  const zm=maal.grunn*(S.zoom?ZOOM:1);if(Math.abs(zm-skala)>.002){skala+=(zm-skala)*(1-Math.exp(-dt*7));kamera(sti.length?.4:1)}else{skala=zm;kamera()}
+  c.setTransform(tett,0,0,tett,0,0);c.fillStyle='#1a1919';c.fillRect(0,0,innerWidth,innerHeight);
+  c.setTransform(skala*tett,0,0,skala*tett,-kx*tett,-ky*tett);c.imageSmoothingQuality='high';c.drawImage(scene,0,0,B,H);
+  if(!S.borte){const h=hoyde(S.y),n={ned:0,opp:5,side:10}[retning]+(sti.length?1+(steg|0)%4:0),b=h*170/300;
+    c.fillStyle='#0005';c.beginPath();c.ellipse(S.x,S.y-1,h*.17,h*.055,0,0,7);c.fill();
+    c.save();c.translate(S.x,S.y+1);if(speilet&&retning==='side')c.scale(-1,1);c.drawImage(IM.mann,n*170,0,170,300,-b/2,-h,b,h);c.restore();
+    for(const o of BANE.foran)if(o.bit&&S.y<strek(o.l,S.x))c.drawImage(o.bit,o.bx,o.by,o.bit.width/X,o.bit.height/X)}
+  const m=BANE.morke?.();if(m){const r=(m.r+Math.sin(t/130)*m.flakk)*skala/2,px=(S.x*skala-kx)/2,py=((S.y-38)*skala-ky)/2;mc.globalCompositeOperation='source-over';mc.clearRect(0,0,mork.width,mork.height);mc.fillStyle=m.farge;mc.fillRect(0,0,mork.width,mork.height);mc.globalCompositeOperation='destination-out';
+    for(const[x,y,q,s]of[[px,py,r,1],...m.andre.map(([x,y,q,s])=>[(x*skala-kx)/2,(y*skala-ky)/2,q*skala/2,s])]){const g=mc.createRadialGradient(x,y,q*.15,x,y,q);g.addColorStop(0,`rgba(0,0,0,${s})`);g.addColorStop(1,'transparent');mc.fillStyle=g;mc.fillRect(0,0,mork.width,mork.height)}
+    c.setTransform(1,0,0,1,0,0);c.drawImage(mork,0,0,lerret.width,lerret.height);if(m.varm){c.globalCompositeOperation='overlay';const g=c.createRadialGradient(px*2*tett,py*2*tett,0,px*2*tett,py*2*tett,r*2*tett);g.addColorStop(0,'rgba(255,160,60,.45)');g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(0,0,lerret.width,lerret.height);c.globalCompositeOperation='source-over'}}
+  requestAnimationFrame(runde)}
+
+// --- start ---
+const nytt=()=>({f:{},sekk:[],valgt:null,x:BANE.start[0],y:BANE.start[1],tid:0,hint:0,brukt:0,stille:S?.stille||false,zoom:S?.zoom||false});
+async function begynn(b){BANE=b;await Promise.all([...Object.entries(b.bilder).map(([n,s])=>new Promise((ja,nei)=>{const i=new Image;i.onload=ja;i.onerror=nei;i.src=s;IM[n]=i})),document.fonts.load('20px Elite')]);
+  S=les()||nytt();if(S.f.ute)S=nytt();lagNett();bygg();klar=true;zoomvis();maal();tegnSekk();requestAnimationFrame(runde);BANE.aapning(S.tid>3)}
+function omstart(){S=nytt();Musikk.oppdater();sti=[];etter=null;retning='ned';laast=false;$('#svart').classList.remove('paa');bygg();tegnSekk();maal();lagre();BANE.aapning(false)}
+$('#zoom').onclick=()=>{if(!klar||laast||apent())return;Lyd.klikk();S.zoom=!S.zoom;zoomvis();lagre()};
+$('#hint').onclick=()=>{if(!laast&&klar&&!apent())BANE.hint()};
+$('#meny').onclick=()=>{if(laast||!klar||apent())return;ark('Meny',el('p',{},'Trykk på gulvet for å gå, og på en ting for å undersøke den. Trykk først på noe i sekken for å bruke det på en ting i rommet eller sammen med noe annet du har. Spillet lagres av seg selv.'),
+  el('div',{class:'rad'},el('button',{class:'kn',type:'button',onclick:e=>{S.stille=!S.stille;Musikk.oppdater();e.target.textContent=S.stille?'Slå på lyd':'Slå av lyd';lagre()}},S.stille?'Slå på lyd':'Slå av lyd'),
+  el('button',{class:'kn',type:'button',onclick:e=>{if(e.target.dataset.sikker){lukk();omstart()}else{e.target.dataset.sikker=1;e.target.textContent='Sikker? Alt slettes'}}},'Begynn på nytt')))};
