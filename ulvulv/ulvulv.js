@@ -22,7 +22,7 @@ const PLATER=[['Nordic Afternoon','Fiona Fjord & The Fiddling Hares'],['Tremolo 
 
 begynn({
 id:'ulvulv-1',start:[400,345],
-bilder:{rom:'img/rom.webp',aapen:'img/aapen.webp',mann:'img/mann.webp',maske:'img/maske.webp',maskeAapen:'img/maske-aapen.webp'},
+bilder:{rom:'img/rom.webp',aapen:'img/aapen.webp',mann:'img/mann.webp',kvinne:'img/kvinne.webp',maske:'img/maske.webp',maskeAapen:'img/maske-aapen.webp'},
 ting:{
   fyrstikker:{nr:0,navn:'Fyrstikker',om:'Noen få fyrstikker igjen i esken.'},
   lys:{nr:1,navn:'Lysestake',om:'En lysestake i messing med en stump stearinlys.'},
@@ -112,7 +112,11 @@ objekter:[
 {id:'kiste',navn:'Kista',flate:[220,398,286,458],staa:[208,434],se:'side',trykk:trengerLys(()=>si(f('kiste')?'Kista er tom.':'Ingen lås og intet nøkkelhull. På lokket er det risset inn en stemmegaffel.'))},
 {id:'glass',navn:'Skyvedøra i glass',flate:[333,358,536,425],staa:[420,362],se:'ned',trykk:()=>si('Skyvedøra er frosset fast. Snøen ligger høyt utenfor.')}],
 aapning(igjen){if(igjen)return si('Velkommen tilbake. Du er fortsatt innelåst.');si('');const a=()=>{lukk();si('Det er mørkt. Du skimter bare det som er rett ved deg.')};
-  $('#ark').replaceChildren(el('h1',{},'Innelåst på UlvUlv Scene'),el('p',{},'Du skulle bare hvile øynene litt i sofaen. Nå er klokken over tre, strømmen er borte, og de andre har gått hjem. Ytterdøra er låst.'),el('p',{},'Trykk på gulvet for å gå og på en ting for å undersøke den. Det du finner, legger seg i sekken nederst.'),kn('Se deg rundt',a,'hoved'));$('#slor').hidden=false},
+  $('#ark').className='frihet';
+  $('#ark').replaceChildren(el('div',{class:'frihetsbrev start'},el('img',{class:'merkelogo',src:'img/ulvulv.webp',alt:'UlvUlv'}),el('h1',{},'Innelåst på UlvUlv Scene'),
+    el('p',{},'Det kunngjøres herved at du sovnet i sofaen, og at de andre har gått hjem. Klokken er over tre, strømmen er borte, og ytterdøra er låst.'),
+    el('p',{},'Trykk på gulvet for å gå, og på en ting for å undersøke den. Det du finner, legger seg i sekken nederst.'),
+    el('p',{class:'hvem',id:'hvem'},'Hvem vil du være?'),figurvalg()),kn('Se deg rundt',a,'hoved'));$('#ark').scrollTop=0;$('#slor').hidden=false},
 hint(){const n=HINT.find(h=>!h[0]());if(!n)return;const vis=()=>ark('Hint',...n.slice(1,1+S.hint).map(t=>el('p',{},t)),...(S.hint<n.length-1?[el('div',{class:'rad'},kn(S.hint===0?'Gi meg et hint':S.hint===n.length-2?'Vis løsningen':'Et hint til',()=>{S.hint++;S.brukt++;lagre();vis()},'hoved'))]:[]),el('p',{style:'margin-top:12px'},`Hint brukt: ${S.brukt}`));vis()}
 });
 function sikring(){gateSikring([7,12,5,10,3,2,15],31,()=>{if(f('strom'))return;lukk();sett('strom');Lyd.laas();si('Et dunk, og lyset kommer på. Bak baren tennes det fiolette lyset.')})}
@@ -123,7 +127,7 @@ function seier(){lukk();laast=true;sett('dor');Lyd.seier();si('Døra går opp.')
   $('#ark').replaceChildren(el('div',{class:'frihetsbrev'},el('img',{class:'merkelogo',src:'img/ulvulv.webp',alt:'UlvUlv'}),el('h1',{},'Du kom deg ut'),
     el('p',{},'Det kunngjøres herved at den som satt innelåst på UlvUlv Scene, ved egen kløkt har åpnet ytterdøra og vunnet sin frihet.'),el('p',{},'Du er hjertelig velkommen igjen ved en annen anledning.'),
     el('dl',{},el('div',{},el('dt',{},'Tid'),el('dd',{},`${m}:${String(s).padStart(2,'0')}`)),el('div',{},el('dt',{},'Hint brukt'),el('dd',{},String(S.brukt)))),
-    el('p',{class:'gitt'},`Gitt på UlvUlv Scene den ${new Date().toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'}).replaceAll(' ','\u00a0')}`),el('p',{class:'navn'},'Ylva, Brage og Grim')),
+    el('p',{class:'gitt'},`Gitt på UlvUlv Scene den ${new Date().toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'}).replaceAll(' ','\u00a0')}`)),
     kn('Spill på nytt',()=>{$('#slor').hidden=true;$('#ark').className='';omstart()},'hoved'));$('#ark').scrollTop=0;$('#slor').hidden=false;$('#svart').classList.remove('paa')},1700)})}
 // Første punkt som ikke er gjort, gir hintet. Siste tekst er løsningen.
 const HINT=[

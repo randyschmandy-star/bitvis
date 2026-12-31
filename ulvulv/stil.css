@@ -107,6 +107,17 @@ nav button,.kn{min-height:46px;padding:8px 18px;background:var(--flate);border:1
 #ark .frihetsbrev p{margin:0 auto 10px;max-width:38ch;text-wrap:pretty}
 .frihetsbrev dl{display:flex;justify-content:center;gap:48px;margin:18px 0;padding:12px 0;border:solid #6b482a;border-width:1px 0}
 .frihetsbrev dt{font-size:18px}.frihetsbrev dd{margin:0;font-size:38px;line-height:1.1}
-#ark .frihetsbrev .gitt{font-size:18px;margin-bottom:2px}#ark .frihetsbrev .navn{font-size:27px;margin:0 auto;color:#6b1d14}
+#ark .frihetsbrev .gitt{font-size:18px;margin-bottom:0}
 @media(max-width:700px){.frihetsbrev{font-size:18px}}
 @media(max-height:480px){#ark.frihet{width:min(700px,100%)}.frihetsbrev{font-size:16px;line-height:1.35;padding:20px 44px;margin-bottom:8px}.merkelogo{float:left;width:150px;margin:4px 20px 8px 0}#ark .frihetsbrev h1{margin-bottom:6px;font-size:34px}#ark .frihetsbrev p{max-width:none;margin-bottom:4px}.frihetsbrev dl{clear:both;margin:8px 0;padding:4px 0}.frihetsbrev dl div{display:flex;gap:10px;align-items:baseline}.frihetsbrev dd{font-size:26px}}
+/* Valg av figur: på startarket og i menyen */
+.figurer{display:flex;gap:14px;margin-bottom:14px}
+.figur{display:grid;justify-items:center;gap:4px;width:112px;padding:8px 8px 6px;background:var(--natt);border:2px solid var(--kant);border-radius:4px}
+.figur i{display:block;width:68px;aspect-ratio:170/300;background-size:1500% 100%}
+.figur[aria-pressed=true]{border-color:var(--rav);background:#3b2c1e}
+.frihetsbrev .figurer{justify-content:center;margin:0}
+.frihetsbrev .figur{background:#fff3;border-color:#6b482a66;font-size:19px}.frihetsbrev .figur[aria-pressed=true]{background:#fff8;border-color:#6b1d14;color:#6b1d14;box-shadow:inset 0 0 0 1px #6b1d14}
+#ark .frihetsbrev .hvem{margin:14px auto 8px;font-size:24px}
+#ark .start h1{font-size:clamp(28px,6vw,42px)}
+@media(max-height:900px){.start{padding-block:36px}.start .merkelogo{width:min(200px,70%);margin-bottom:12px}.start .figur i{width:54px}}
+@media(max-height:480px){.start{padding-block:20px}.start .merkelogo{width:120px;margin:2px 18px 4px 0}#ark .start h1{font-size:27px}#ark .frihetsbrev .hvem{display:inline-block;margin:0 14px 0 0;font-size:20px}.start .figurer{display:inline-flex;vertical-align:middle}.start .figur{grid-auto-flow:column;align-items:center;width:auto;padding:4px 14px 4px 8px}.figur i{width:40px}}

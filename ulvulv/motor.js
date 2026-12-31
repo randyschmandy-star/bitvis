@@ -31,10 +31,13 @@ const Musikk=(()=>{const a=new Audio;a.loop=true;a.preload='none';let nr=0,dempe
 // --- vinduer ---
 let forFokus;
 function ark(tittel,...inn){forFokus=document.activeElement;$('#ark').replaceChildren(el('button',{class:'lukk',type:'button',onclick:lukk},'Lukk'),el('h2',{},tittel),...inn);$('#slor').hidden=false;$('#ark').scrollTop=0;$('.lukk')?.focus({preventScroll:true})}
-function lukk(){Musikk.demp(false);$('#slor').hidden=true;$('#ark').replaceChildren();forFokus?.focus?.({preventScroll:true})}
+function lukk(){Musikk.demp(false);$('#slor').hidden=true;$('#ark').replaceChildren();$('#ark').className='';forFokus?.focus?.({preventScroll:true})}
 const apent=()=>!$('#slor').hidden;
 $('#slor').addEventListener('click',e=>{if(e.target===$('#slor')&&$('#ark .lukk'))lukk()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ark .lukk'))lukk()});
+
+// --- mann eller kvinne ---
+function figurvalg(){const k=[['mann','Mann'],['kvinne','Kvinne']].map(([n,t])=>el('button',{type:'button',class:'figur','aria-pressed':S.figur===n,onclick(){Lyd.klikk();S.figur=n;lagre();k.forEach(b=>b.setAttribute('aria-pressed',b.dataset.figur===n))},'data-figur':n},el('i',{style:`background-image:url(img/${n}.webp)`}),el('span',{},t)));return el('div',{class:'figurer',role:'group','aria-labelledby':'hvem'},...k)}
 
 // --- sekken ---
 const bilde=n=>el('span',{class:'ting',style:`background-position-x:${BANE.ting[n].nr/11*100}%`});
@@ -82,7 +85,7 @@ function bygg(){sc.drawImage(IM.rom,0,0);ms.clearRect(0,0,B*X,H*X);ms.drawImage(
 const strek=([[a,b],[d,e]],x)=>x<=a?b:x>=d?e:b+(e-b)*(x-a)/(d-a);
 // Forstørrelsesglasset: skalaen glir mot målet, og kameraet følger mannen
 const ZOOM=1.8;
-function zoomvis(){const b=$('#zoom');b.setAttribute('aria-pressed',!!S.zoom);b.setAttribute('aria-label',b.title=S.zoom?'Vis hele rommet':'Zoom inn på mannen')}
+function zoomvis(){const b=$('#zoom');b.setAttribute('aria-pressed',!!S.zoom);b.setAttribute('aria-label',b.title=S.zoom?'Vis hele rommet':'Zoom inn')}
 function maal(){const W=innerWidth,V=innerHeight,lav=V<=480;tett=Math.min(2,devicePixelRatio||1);const bunn=lav?6:86,topp=lav?6:(W<900?64:8);
   const pas=Math.min(W/B,(V-topp-bunn)/H);maal.grunn=Math.max(pas,W<700||lav?1.05:0);skala=maal.grunn*(S.zoom?ZOOM:1);lerret.width=W*tett;lerret.height=V*tett;lerret.style.width=W+'px';lerret.style.height=V+'px';maal.topp=topp;maal.bunn=bunn;mork.width=Math.ceil(W/2);mork.height=Math.ceil(V/2);kamera(1)}
 function kamera(k=.1){const W=innerWidth,V=innerHeight,b=B*skala,h=H*skala,fri=V-maal.topp-maal.bunn;
@@ -100,7 +103,7 @@ function runde(t){const dt=Math.min(.05,(t-sist)/1000||0);sist=t;
   c.setTransform(skala*tett,0,0,skala*tett,-kx*tett,-ky*tett);c.imageSmoothingQuality='high';c.drawImage(scene,0,0,B,H);
   if(!S.borte){const h=hoyde(S.y),n={ned:0,opp:5,side:10}[retning]+(sti.length?1+(steg|0)%4:0),b=h*170/300;
     c.fillStyle='#0005';c.beginPath();c.ellipse(S.x,S.y-1,h*.17,h*.055,0,0,7);c.fill();
-    c.save();c.translate(S.x,S.y+1);if(speilet&&retning==='side')c.scale(-1,1);c.drawImage(IM.mann,n*170,0,170,300,-b/2,-h,b,h);c.restore();
+    c.save();c.translate(S.x,S.y+1);if(speilet&&retning==='side')c.scale(-1,1);c.drawImage(IM[S.figur],n*170,0,170,300,-b/2,-h,b,h);c.restore();
     for(const o of BANE.foran)if(o.bit&&S.y<strek(o.l,S.x))c.drawImage(o.bit,o.bx,o.by,o.bit.width/X,o.bit.height/X)}
   const m=BANE.morke?.();if(m){const r=(m.r+Math.sin(t/130)*m.flakk)*skala/2,px=(S.x*skala-kx)/2,py=((S.y-38)*skala-ky)/2;mc.globalCompositeOperation='source-over';mc.clearRect(0,0,mork.width,mork.height);mc.fillStyle=m.farge;mc.fillRect(0,0,mork.width,mork.height);mc.globalCompositeOperation='destination-out';
     for(const[x,y,q,s]of[[px,py,r,1],...m.andre.map(([x,y,q,s])=>[(x*skala-kx)/2,(y*skala-ky)/2,q*skala/2,s])]){const g=mc.createRadialGradient(x,y,q*.15,x,y,q);g.addColorStop(0,`rgba(0,0,0,${s})`);g.addColorStop(1,'transparent');mc.fillStyle=g;mc.fillRect(0,0,mork.width,mork.height)}
@@ -108,12 +111,12 @@ function runde(t){const dt=Math.min(.05,(t-sist)/1000||0);sist=t;
   requestAnimationFrame(runde)}
 
 // --- start ---
-const nytt=()=>({f:{},sekk:[],valgt:null,x:BANE.start[0],y:BANE.start[1],tid:0,hint:0,brukt:0,stille:S?.stille||false,zoom:S?.zoom||false});
+const nytt=()=>({f:{},sekk:[],valgt:null,x:BANE.start[0],y:BANE.start[1],tid:0,hint:0,brukt:0,stille:S?.stille||false,zoom:S?.zoom||false,figur:S?.figur||'mann'});
 async function begynn(b){BANE=b;await Promise.all([...Object.entries(b.bilder).map(([n,s])=>new Promise((ja,nei)=>{const i=new Image;i.onload=ja;i.onerror=nei;i.src=s;IM[n]=i})),document.fonts.load('20px Elite')]);
-  S=les()||nytt();if(S.f.ute)S=nytt();lagNett();bygg();klar=true;zoomvis();maal();tegnSekk();requestAnimationFrame(runde);BANE.aapning(S.tid>3)}
+  S={figur:'mann',...(les()||nytt())};if(S.f.ute)S=nytt();lagNett();bygg();klar=true;zoomvis();maal();tegnSekk();requestAnimationFrame(runde);BANE.aapning(S.tid>3)}
 function omstart(){S=nytt();Musikk.oppdater();sti=[];etter=null;retning='ned';laast=false;$('#svart').classList.remove('paa');bygg();tegnSekk();maal();lagre();BANE.aapning(false)}
 $('#zoom').onclick=()=>{if(!klar||laast||apent())return;Lyd.klikk();S.zoom=!S.zoom;zoomvis();lagre()};
 $('#hint').onclick=()=>{if(!laast&&klar&&!apent())BANE.hint()};
-$('#meny').onclick=()=>{if(laast||!klar||apent())return;ark('Meny',el('p',{},'Trykk på gulvet for å gå, og på en ting for å undersøke den. Trykk først på noe i sekken for å bruke det på en ting i rommet eller sammen med noe annet du har. Spillet lagres av seg selv.'),
+$('#meny').onclick=()=>{if(laast||!klar||apent())return;ark('Meny',el('p',{style:'margin-bottom:6px',id:'hvem'},'Hvem du spiller som'),figurvalg(),el('p',{},'Trykk på gulvet for å gå, og på en ting for å undersøke den. Trykk først på noe i sekken for å bruke det på en ting i rommet eller sammen med noe annet du har. Spillet lagres av seg selv.'),
   el('div',{class:'rad'},el('button',{class:'kn',type:'button',onclick:e=>{S.stille=!S.stille;Musikk.oppdater();e.target.textContent=S.stille?'Slå på lyd':'Slå av lyd';lagre()}},S.stille?'Slå på lyd':'Slå av lyd'),
   el('button',{class:'kn',type:'button',onclick:e=>{if(e.target.dataset.sikker){lukk();omstart()}else{e.target.dataset.sikker=1;e.target.textContent='Sikker? Alt slettes'}}},'Begynn på nytt')))};
