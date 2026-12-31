@@ -134,6 +134,15 @@ async function begynn(b){BANE=b;await Promise.all([...Object.entries(b.bilder).m
   S={figur:'mann',...(les()||nytt())};if(S.f.ute)S=nytt();lagNett();bygg();klar=true;zoomvis();maal();tegnSekk();tegnMynter();requestAnimationFrame(runde);utAvAppen(()=>BANE.aapning(S.tid>3))}
 function omstart(){S=nytt();Musikk.oppdater();sti=[];etter=null;retning='ned';laast=false;$('#svart').classList.remove('paa');bygg();tegnSekk();tegnMynter();maal();lagre();BANE.aapning(false)}
 $('#zoom').onclick=()=>{if(!klar||laast||apent())return;Lyd.klikk();S.zoom=!S.zoom;zoomvis();lagre()};
+// Fullskjerm. Lages her, så index.html hos one.com slipper å endres. iPhone lar ikke nettsider fylle skjermen, så der forklares det med Hjem-skjermen
+(()=>{const d=document,r=d.documentElement,inn=r.requestFullscreen||r.webkitRequestFullscreen,kan=inn&&(d.fullscreenEnabled||d.webkitFullscreenEnabled),iphone=/iPhone|iPod/.test(navigator.userAgent),er=()=>d.fullscreenElement||d.webkitFullscreenElement;
+  if(!kan&&!iphone||navigator.standalone||matchMedia('(display-mode:standalone)').matches)return;
+  const b=el('button',{id:'full',type:'button'});b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ut" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="inn" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
+  const vis=()=>{b.setAttribute('aria-pressed',!!er());b.setAttribute('aria-label',b.title=er()?'Lukk fullskjerm':'Fullskjerm')};
+  b.onclick=()=>{if(!klar||laast||apent())return;Lyd.klikk();
+    if(!kan)return ark('Fullskjerm',el('p',{},'iPhone lar ikke nettsider fylle hele skjermen, men det går fra Hjem-skjermen.'),el('p',{},'Trykk på Del i Safari, velg «Legg til på Hjem-skjerm», og åpne spillet derfra. Da begynner det på nytt.'));
+    const p=er()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):inn.call(r);p?.catch?.(()=>si('Nettleseren tillot ikke fullskjerm.'))};
+  for(const e of['fullscreenchange','webkitfullscreenchange'])d.addEventListener(e,()=>{vis();if(klar)maal()});vis();$('#zoom').before(b)})();
 $('#hint').onclick=()=>{if(!laast&&klar&&!apent())BANE.hint()};
 $('#meny').onclick=()=>{if(laast||!klar||apent())return;ark('Meny',el('p',{style:'margin-bottom:6px',id:'hvem'},'Hvem du spiller som'),figurvalg(),el('p',{},'Trykk på gulvet for å gå, og på ting for å undersøke dem. Trykk først på noe i sekken for å bruke det på en ting i rommet eller sammen med noe annet du har. Spillet lagres av seg selv.'),
   el('div',{class:'rad'},el('button',{class:'kn',type:'button',onclick:e=>{S.stille=!S.stille;Musikk.oppdater();e.target.textContent=S.stille?'Slå på lyd':'Slå av lyd';lagre()}},S.stille?'Slå på lyd':'Slå av lyd'),

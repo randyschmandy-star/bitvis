@@ -133,3 +133,7 @@ a.kn{display:inline-flex;align-items:center;color:#fff;text-decoration:none}
 #mynter{--m:28px;position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 54px)}#mynter .mynter{gap:4px}
 #ark .mynter{--m:clamp(38px,11vw,52px);gap:8px;margin:4px 0 16px}
 @media(max-width:700px),(max-height:480px){#mynter{--m:22px;top:calc(max(12px,env(safe-area-inset-top)) + 50px)}}
+/* Fullskjerm */
+#full{display:grid;place-items:center;padding:8px 11px}#full .inn,#full[aria-pressed=true] .ut{display:none}#full[aria-pressed=true] .inn{display:inline}#full[aria-pressed=true]{border-color:var(--rav);color:var(--rav)}
+/* Smal skjerm: beskjeden står under knappene, til venstre for myntene */
+@media(max-width:500px){#topp{flex-wrap:wrap;gap:8px}#topp nav{order:1;margin-left:auto}#melding{order:2;max-width:calc(100% - 168px)}}
