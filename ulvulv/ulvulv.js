@@ -115,7 +115,7 @@ aapning(igjen){if(igjen)return si('Velkommen tilbake. Du er fortsatt innelåst.'
   $('#ark').className='frihet';
   $('#ark').replaceChildren(el('div',{class:'frihetsbrev start'},el('img',{class:'merkelogo',src:'img/ulvulv.webp',alt:'UlvUlv'}),el('h1',{},'Innelåst på UlvUlv Scene'),
     el('p',{},'Det kunngjøres herved at du sovnet i sofaen, og at de andre har gått hjem. Klokken er over tre, strømmen er borte, og ytterdøra er låst.'),
-    el('p',{},'Trykk på gulvet for å gå, og på en ting for å undersøke den. Det du finner, legger seg i sekken nederst.'),
+    el('p',{},'Trykk på gulvet for å gå, og på ting for å undersøke dem. Det du finner, legger seg i sekken nederst.'),
     el('p',{class:'hvem',id:'hvem'},'Hvem vil du være?'),figurvalg()),kn('Se deg rundt',a,'hoved'));$('#ark').scrollTop=0;$('#slor').hidden=false},
 hint(){const n=HINT.find(h=>!h[0]());if(!n)return;const vis=()=>ark('Hint',...n.slice(1,1+S.hint).map(t=>el('p',{},t)),...(S.hint<n.length-1?[el('div',{class:'rad'},kn(S.hint===0?'Gi meg et hint':S.hint===n.length-2?'Vis løsningen':'Et hint til',()=>{S.hint++;S.brukt++;lagre();vis()},'hoved'))]:[]),el('p',{style:'margin-top:12px'},`Hint brukt: ${S.brukt}`));vis()}
 });

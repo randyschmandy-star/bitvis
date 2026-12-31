@@ -110,14 +110,19 @@ nav button,.kn{min-height:46px;padding:8px 18px;background:var(--flate);border:1
 #ark .frihetsbrev .gitt{font-size:18px;margin-bottom:0}
 @media(max-width:700px){.frihetsbrev{font-size:18px}}
 @media(max-height:480px){#ark.frihet{width:min(700px,100%)}.frihetsbrev{font-size:16px;line-height:1.35;padding:20px 44px;margin-bottom:8px}.merkelogo{float:left;width:150px;margin:4px 20px 8px 0}#ark .frihetsbrev h1{margin-bottom:6px;font-size:34px}#ark .frihetsbrev p{max-width:none;margin-bottom:4px}.frihetsbrev dl{clear:both;margin:8px 0;padding:4px 0}.frihetsbrev dl div{display:flex;gap:10px;align-items:baseline}.frihetsbrev dd{font-size:26px}}
-/* Valg av figur: på startarket og i menyen */
-.figurer{display:flex;gap:14px;margin-bottom:14px}
-.figur{display:grid;justify-items:center;gap:4px;width:112px;padding:8px 8px 6px;background:var(--natt);border:2px solid var(--kant);border-radius:4px}
-.figur i{display:block;width:68px;aspect-ratio:170/300;background-size:1500% 100%}
-.figur[aria-pressed=true]{border-color:var(--rav);background:#3b2c1e}
+/* Valg av figur: den valgte står i full farge med en blekkstrek under navnet, den andre er blek */
+.figurer{display:flex;gap:22px;margin-bottom:14px}
+.figur{--strek:var(--rav);display:grid;justify-items:center;gap:4px;min-width:96px;padding:4px 8px 10px;background:none;border:0;border-radius:4px}
+.figur i{display:block;width:68px;aspect-ratio:170/300;background-size:1500% 100%;opacity:.38;filter:grayscale(.8);transition:opacity .2s,filter .2s}
+.figur span{position:relative;opacity:.75}
+.figur[aria-pressed=true] i{opacity:1;filter:none}
+.figur[aria-pressed=true] span{opacity:1;color:var(--strek)}
+.figur[aria-pressed=true] span::after{content:'';position:absolute;left:-10px;right:-10px;bottom:-7px;height:7px;background:var(--strek);-webkit-mask:var(--penn);mask:var(--penn)}
+.figur{--penn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5C18 2 34 2.500 52 3.500S84 5 99 2C86 6.500 68 6.500 50 5.800S16 5 1 5Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+@media(hover:hover){.figur:hover i{opacity:1;filter:none}}
 .frihetsbrev .figurer{justify-content:center;margin:0}
-.frihetsbrev .figur{background:#fff3;border-color:#6b482a66;font-size:19px}.frihetsbrev .figur[aria-pressed=true]{background:#fff8;border-color:#6b1d14;color:#6b1d14;box-shadow:inset 0 0 0 1px #6b1d14}
+.frihetsbrev .figur{--strek:#6b1d14;font-size:21px}
 #ark .frihetsbrev .hvem{margin:14px auto 8px;font-size:24px}
 #ark .start h1{font-size:clamp(28px,6vw,42px)}
 @media(max-height:900px){.start{padding-block:36px}.start .merkelogo{width:min(200px,70%);margin-bottom:12px}.start .figur i{width:54px}}
-@media(max-height:480px){.start{padding-block:20px}.start .merkelogo{width:120px;margin:2px 18px 4px 0}#ark .start h1{font-size:27px}#ark .frihetsbrev .hvem{display:inline-block;margin:0 14px 0 0;font-size:20px}.start .figurer{display:inline-flex;vertical-align:middle}.start .figur{grid-auto-flow:column;align-items:center;width:auto;padding:4px 14px 4px 8px}.figur i{width:40px}}
+@media(max-height:480px){.start{padding-block:20px}.start .merkelogo{width:120px;margin:2px 18px 4px 0}#ark .start h1{font-size:27px}#ark .frihetsbrev .hvem{display:inline-block;margin:0 14px 0 0;font-size:20px}.start .figurer{display:inline-flex;vertical-align:middle}.start .figur{grid-auto-flow:column;align-items:center;gap:10px;min-width:0;padding:4px 12px}.figur i{width:40px}}

@@ -117,6 +117,6 @@ async function begynn(b){BANE=b;await Promise.all([...Object.entries(b.bilder).m
 function omstart(){S=nytt();Musikk.oppdater();sti=[];etter=null;retning='ned';laast=false;$('#svart').classList.remove('paa');bygg();tegnSekk();maal();lagre();BANE.aapning(false)}
 $('#zoom').onclick=()=>{if(!klar||laast||apent())return;Lyd.klikk();S.zoom=!S.zoom;zoomvis();lagre()};
 $('#hint').onclick=()=>{if(!laast&&klar&&!apent())BANE.hint()};
-$('#meny').onclick=()=>{if(laast||!klar||apent())return;ark('Meny',el('p',{style:'margin-bottom:6px',id:'hvem'},'Hvem du spiller som'),figurvalg(),el('p',{},'Trykk på gulvet for å gå, og på en ting for å undersøke den. Trykk først på noe i sekken for å bruke det på en ting i rommet eller sammen med noe annet du har. Spillet lagres av seg selv.'),
+$('#meny').onclick=()=>{if(laast||!klar||apent())return;ark('Meny',el('p',{style:'margin-bottom:6px',id:'hvem'},'Hvem du spiller som'),figurvalg(),el('p',{},'Trykk på gulvet for å gå, og på ting for å undersøke dem. Trykk først på noe i sekken for å bruke det på en ting i rommet eller sammen med noe annet du har. Spillet lagres av seg selv.'),
   el('div',{class:'rad'},el('button',{class:'kn',type:'button',onclick:e=>{S.stille=!S.stille;Musikk.oppdater();e.target.textContent=S.stille?'Slå på lyd':'Slå av lyd';lagre()}},S.stille?'Slå på lyd':'Slå av lyd'),
   el('button',{class:'kn',type:'button',onclick:e=>{if(e.target.dataset.sikker){lukk();omstart()}else{e.target.dataset.sikker=1;e.target.textContent='Sikker? Alt slettes'}}},'Begynn på nytt')))};
