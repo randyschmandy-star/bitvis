@@ -137,3 +137,6 @@ a.kn{display:inline-flex;align-items:center;color:#fff;text-decoration:none}
 #full{display:grid;place-items:center;padding:8px 11px}#full .inn,#full[aria-pressed=true] .ut{display:none}#full[aria-pressed=true] .inn{display:inline}#full[aria-pressed=true]{border-color:var(--rav);color:var(--rav)}
 /* Smal skjerm: beskjeden står under knappene, til venstre for myntene */
 @media(max-width:500px){#topp{flex-wrap:wrap;gap:8px}#topp nav{order:1;margin-left:auto}#melding{order:2;max-width:calc(100% - 168px)}}
+/* To ting som hører sammen */
+#sekk .par{animation:par 1.4s ease-in-out infinite alternate}@keyframes par{to{border-color:var(--rav);box-shadow:0 0 12px -2px var(--rav)}}
+.kombi{display:flex;align-items:center;gap:14px;margin:4px 0 14px}.kombi .ting{width:72px;height:72px}.kombi b{font-size:28px;color:var(--rav)}

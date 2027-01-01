@@ -36,7 +36,8 @@ ting:{
   jern:{nr:9,navn:'Jernnøkkel',om:'En tung, gammel nøkkel.'},
   kort:{nr:10,navn:'Nøkkelkort',om:'Et svart nøkkelkort med ulvehode.'},
   ark:{nr:11,navn:arkNavn,les:lesArk,bareLes:true}},
-kombiner:{
+par:['fyrstikker','lys'], // blinker i sekken til de er slått sammen
+ kombiner:{
   'fyrstikker+lys':()=>{mist('fyrstikker');mist('lys');sett('lys');Lyd.funn();si('Lyset tar fyr. Nå ser du mer av rommet.')},
   'flaske+maal':()=>si('Du trenger et sted å skjenke. Baren, for eksempel.')},
 gulv:[[[158,184],[178,172],[290,163],[362,158],[372,170],[404,216],[432,212],[488,284],[530,276],[542,262],[552,280],[580,306],[586,332],[606,338],[612,362],[536,368],[330,372],[312,392],[300,392],[296,350],[150,362],[128,330],[116,306],[128,262],[140,225]],
@@ -69,7 +70,7 @@ tegn(q){const F='26,25,25';for(const[a,b,d,e]of[[0,0,30,0],[725,0,695,0],[0,0,0,
   flekk('saturation',470,195,112,'90,88,86');flekk('saturation',430,260,60,'90,88,86');for(const[x,y]of[[161,128],[549,182]]){flekk('saturation',x,y,55,'120,110,100');flekk('multiply',x,y,46,'120,112,110')}flekk('multiply',480,165,75,'130,128,135');q.globalCompositeOperation='source-over'},
 morke(){if(f('strom'))return null;const l=f('lys');return{r:l?165:78,flakk:l?3:0,farge:l?'rgba(6,7,16,.95)':'rgba(4,6,18,.965)',varm:l,andre:[[430,385,130,.45],[475,285,40,l?.12:.2]]}},
 objekter:[
-{id:'knagger',navn:'Knaggene med jakker',flate:[106,122,150,232],staa:[152,234],se:'side',trykk(){if(f('fyr'))return si('Glemte jakker. Lommene er tomme nå.');sett('fyr');finn('fyrstikker');si('Du kjenner etter i lommene på de glemte jakkene og finner en eske fyrstikker.')}},
+{id:'knagger',navn:'Knaggene med jakker',flate:[106,122,150,232],staa:[152,234],se:'side',trykk(){if(f('fyr'))return si('Glemte jakker. Lommene er tomme nå.');sett('fyr');finn('fyrstikker');si('Du kjenner etter i lommene på de glemte jakkene og finner en eske fyrstikker.');visKombiner()}},
 {id:'hylle',navn:'Hylla',flate:[72,190,118,300],staa:[126,308],se:'side',trykk:trengerLys(()=>{if(f('skru'))return si('Flasker, sprayboksene til lydmannen og en potteplante uten nøkkel i.');sett('skru');finn('skrujern');si('Bak flaskene på hylla ligger et skrujern.')})},
 {id:'knagg2',navn:'Tomme knagger',flate:[48,250,72,298],staa:[126,308],se:'side',trykk:()=>si('Tre tomme knagger.')},
 {id:'dor',navn:'Ytterdøra',flate:[178,65,290,170],staa:[278,178],se:'opp',
@@ -104,7 +105,7 @@ objekter:[
 {id:'globus',navn:'Globusen',flate:[586,262,627,332],staa:[582,324],se:'side',trykk:trengerLys(()=>{if(f('globus'))return si('Et barskap formet som en globus. Selvsagt.');gateGlobus(59,5,()=>{lukk();mist('brikke');sett('globus');finn('flaske');si('Halvkulen løfter seg. Inni står en flaske whisky.')})})},
 {id:'plante',navn:'Potteplanta',flate:[626,278,658,318],staa:[602,344],se:'side',trykk:trengerLys(()=>{if(f('potte'))return si('Planta har det fint. Jorda er gravd i.');if(!f('lette')){S.f.lette=1;return si('En agave i en leirpotte. Jorda ser nylig rørt ut.')}sett('potte');finn('messing');si('Du stikker fingrene i jorda og finner en liten messingnøkkel.')})},
 {id:'kommode',navn:'Kommoden',flate:[614,300,662,364],staa:[602,350],se:'side',trykk:trengerLys(()=>si(f('kommode')?'Tomme skuffer.':'Alle tre skuffene er låst med samme store lås.')),bruk:{jern(){mist('jern');sett('kommode');finn('ark');lesArk();si('Låsen gir etter. I øverste skuff lå et brettet ark. Du har det i sekken.')},messing(){si('Nøkkelen er for liten.')}}},
-{id:'langbord',navn:'Langbordet',flate:[462,297,564,346],staa:[492,306],se:'ned',trykk(){if(f('stake'))return si('Et langbord med plass til mange. I kveld er det bare deg.');sett('stake');finn('lys');si('Midt på bordet står en lysestake med en stump stearinlys. Du tar den med.')}},
+{id:'langbord',navn:'Langbordet',flate:[462,297,564,346],staa:[492,306],se:'ned',trykk(){if(f('stake'))return si('Et langbord med plass til mange. I kveld er det bare deg.');sett('stake');finn('lys');si('Midt på bordet står en lysestake med en stump stearinlys. Du tar den med.');visKombiner()}},
 {id:'amp',navn:'Forsterkeren',flate:[98,298,138,360],staa:[154,350],se:'side',trykk:trengerLys(()=>si(f('kabel')?'Den summer lavt.':'En gitarforsterker. Inngangen er tom.')),bruk:{kabel:()=>koble()}},
 {id:'gitar',navn:'Gitaren',flate:[76,366,126,452],staa:[140,440],se:'side',trykk:trengerLys(()=>{if(!f('kabel'))return si('En elgitar. Uten kabel til forsterkeren hører ingen den.');if(!f('strom'))return si('Gitaren er koblet til, men forsterkeren har ikke strøm.');gateGitar('EDDA',()=>{if(!f('kiste')){lukk();sett('kiste');Lyd.laas();finn('maal');si('Den siste tonen henger i rommet. Kista bak deg spretter opp, og der ligger to målebeger.')}})}),bruk:{kabel:()=>koble()}},
 {id:'pedaler',navn:'Pedalene',flate:[196,366,236,390],staa:[214,398],se:'opp',trykk:trengerLys(()=>si('Tre effektpedaler på rad.'))},
@@ -121,6 +122,8 @@ hint(){const n=HINT.find(h=>!h[0]());if(!n)return;const vis=()=>{const k=mynter(
   ...(!mer?[]:k?[el('p',{},k===1?'Du har én mynt igjen. Et hint koster én.':`Du har ${k} mynter igjen. Et hint koster én.`),el('div',{class:'rad'},kn(S.hint===0?'Gi meg et hint':S.hint===n.length-2?'Vis løsningen':'Et hint til',()=>{if(!mynter())return;S.hint++;S.brukt++;lagre();Lyd.mynt();tegnMynter();vis()},'hoved'))]
     :[el('p',{},'Alle myntene er brukt. Herfra må du klare deg selv.')]))};vis()}
 });
+// Første gang to ting hører sammen, viser spillet selv at ting kan kombineres. Koster ingen mynt
+function visKombiner(){if(!BANE.par.every(har))return;ark('Ting kan kombineres',el('div',{class:'kombi','aria-hidden':'true'},bilde('fyrstikker'),el('b',{},'+'),bilde('lys')),el('p',{},'Noen av tingene du finner, kan brukes sammen. Trykk på den ene i sekken, og så på den andre.'),el('p',{},'Prøv med fyrstikkene og lysestaken.'))}
 function sikring(){gateSikring([7,12,5,10,3,2,15],31,()=>{if(f('strom'))return;lukk();sett('strom');Lyd.laas();si('Et dunk, og lyset kommer på. Bak baren tennes det fiolette lyset.')})}
 function koble(){mist('kabel');sett('kabel');Lyd.laas();si(f('strom')?'Kabelen går fra gitaren til forsterkeren. Den begynner å summe.':'Kabelen er på plass, men forsterkeren har ikke strøm.')}
 function skjenk(){gateHell(()=>{if(har('glass'))return;lukk();mist('flaske');mist('maal');finn('glass');lagre();si('Nøyaktig 4 cl i et rent glass.')})}

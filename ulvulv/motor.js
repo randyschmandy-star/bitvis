@@ -59,13 +59,13 @@ function figurvalg(){const k=[['mann','Mann'],['kvinne','Kvinne']].map(([n,t])=>
 
 // --- sekken ---
 const bilde=n=>el('span',{class:'ting',style:`background-position-x:${BANE.ting[n].nr/11*100}%`});
-function tegnSekk(){$('#sekk').replaceChildren(...S.sekk.map(n=>el('button',{type:'button','data-ting':n,'aria-label':BANE.ting[n].navn,title:BANE.ting[n].navn,'aria-pressed':S.valgt===n,onclick:()=>velg(n)},bilde(n))))}
+function tegnSekk(){const par=BANE.par?.every(har)?BANE.par:[];$('#sekk').replaceChildren(...S.sekk.map(n=>el('button',{type:'button',...(par.includes(n)?{class:'par'}:{}),'data-ting':n,'aria-label':BANE.ting[n].navn,title:BANE.ting[n].navn,'aria-pressed':S.valgt===n,onclick:()=>velg(n)},bilde(n))))}
 function velg(n){if(laast||apent())return;Lyd.klikk();const h=S.valgt;
   const t=BANE.ting[n],se=()=>{S.valgt=null;tegnSekk();si(t.navn);t.les()};
   if(t.bareLes&&!h)return se();if(h===n){if(t.les)return se();S.valgt=null;tegnSekk();si(t.om);return}
   const k=h&&(BANE.kombiner[h+'+'+n]||BANE.kombiner[n+'+'+h]);
   if(k){S.valgt=null;k();tegnSekk();lagre();return}
-  S.valgt=n;tegnSekk();si(`${t.navn}. Trykk der du vil bruke den, eller trykk på den igjen for å se nærmere.`)}
+  S.valgt=n;tegnSekk();si(`${t.navn}. Trykk der du vil bruke den, på en annen ting i sekken for å kombinere dem, eller på den igjen for å se nærmere.`)}
 
 // --- gå: rutenett og korteste vei ---
 const R=4,NX=Math.ceil(B/R),NY=Math.ceil(H/R);let fritt;
