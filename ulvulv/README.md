@@ -21,4 +21,4 @@ Seks gullmynter (`MYNTER` i `motor.js`): hvert hint koster én, og når alle er 
 
 Åpnes spillet inne i Messenger, Facebook eller Instagram, tilbyr `utAvAppen()` å åpne det i den vanlige nettleseren. På Android prøves det automatisk én gang.
 
-Tidspresset: trykket i ølanlegget stiger i 20 minutter (`FRIST` i `ulvulv.js`). Skummet vokser ut fra baren (`skum.webp`, styrt av `skum-tid.webp`), rørene rister, og når tiden er ute, kommer et eget ark der man kan begynne på nytt eller spille ferdig uten tid. Bildene lages av `trykk.py`.
+Hasten: trykket i ølanlegget stiger (`TOPP` i `ulvulv.js` er hvor mange sekunder det tar før det er på det verste). Skummet vokser ut fra baren (`skum.webp`, styrt av `skum-tid.webp`) og rørene rister. Det finnes ingen frist: på topp blir det stående, og banen kan fortsatt løses. Bildene lages av `trykk.py`.

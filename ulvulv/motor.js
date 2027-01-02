@@ -33,7 +33,7 @@ const Lyd=(()=>{let a;
   const tone=(fr,t=0,l=.15,v=.12,type='triangle')=>{if(S?.stille)return;try{paa();const o=a.createOscillator(),g=a.createGain(),n=a.currentTime+t;o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+l);o.connect(g).connect(a.destination);o.start(n);o.stop(n+l)}catch{}};
   return{klikk(){if(S?.stille)return;try{paa();klikkBuffer(a).then(b=>{if(!b)return;const q=a.createBufferSource(),g=a.createGain();g.gain.value=KLIKKSTYRKE;q.buffer=b;q.connect(g).connect(a.destination);q.start()})}catch{}},funn:()=>{tone(392,0,.2);tone(587,.09,.3)},feil:()=>{tone(150,0,.16);tone(112,.12,.25)},dunk:(k=1)=>{tone(68,0,.3,.3*k,'sine');tone(173,0,.09,.07*k,'square');tone(410,.03,.35,.03*k,'triangle')},
     hvess(l=1,v=.05){if(S?.stille)return;try{paa();const k=a.sampleRate*l|0,b=a.createBuffer(1,k,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<k;i++)d[i]=(Math.random()*2-1)*Math.min(1,i/2000)*(1-i/k);const q=a.createBufferSource(),w=a.createBiquadFilter(),g=a.createGain();w.type='highpass';w.frequency.value=3200;g.gain.value=v;q.buffer=b;q.connect(w).connect(g).connect(a.destination);q.start()}catch{}},
-    mynt:()=>{tone(1319,0,.12,.07,'sine');tone(1976,.07,.45,.07,'sine')},brekk:()=>{[0,.12,.3].forEach((t,i)=>{tone(95-i*12,t,.14,.22,'sawtooth');tone(240+i*70,t+.02,.06,.1,'square')})},laas:()=>{tone(90,0,.07,.2,'square');tone(330,.08,.1);tone(494,.17,.4)},
+    mynt:()=>{tone(1319,0,.12,.07,'sine');tone(1976,.07,.45,.07,'sine')},laas:()=>{tone(90,0,.07,.2,'square');tone(330,.08,.1);tone(494,.17,.4)},
     seier:()=>[262,330,392,523,659].forEach((x,i)=>tone(x,i*.14,.8,.1)),
     streng(fr){if(S?.stille)return;try{paa();const n=a.sampleRate*1.6|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0),p=a.sampleRate/fr|0;for(let i=0;i<n;i++)d[i]=i<p?Math.random()*2-1:(d[i-p]+d[i-p+1])*.4985;const s=a.createBufferSource(),g=a.createGain();g.gain.value=.28;s.buffer=b;s.connect(g).connect(a.destination);s.start()}catch{}}}})();
 
@@ -125,8 +125,8 @@ function runde(t){requestAnimationFrame(runde);const dt=Math.min(.05,(t-sist)/10
     if(l<=fart){S.x=x;S.y=y;sti.shift()}else{S.x+=dx/l*fart;S.y+=dy/l*fart}steg+=dt*7;if(!sti.length){steg=0;if(!etter)lagre()}}
   if(!sti.length&&etter){const d=etter;etter=null;d()}
   if(!apent()&&!f('ute')&&!document.hidden)S.tid+=dt;
-  // Klokka for baner med frist. Den går også mens en gåte er åpen, men ikke på start- og sluttark, i menyen eller når siden er skjult
-  if(BANE.frist&&!pause&&!document.hidden&&$('#ark').className!=='frihet'&&!BANE.fristOver()){const k=S.klokke||0;S.klokke=k+dt;if((k/10|0)!==(S.klokke/10|0))lagre();if(!S.utenTid&&!laast&&S.klokke>=BANE.frist)BANE.tidenUte()}
+  // Klokka for baner der noe blir verre med tiden. Den går også mens en gåte er åpen, men ikke på start- og sluttark, i menyen eller når siden er skjult
+  if(BANE.klokke&&!pause&&!document.hidden&&!f('dor')&&$('#ark').className!=='frihet'){const k=S.klokke||0;S.klokke=k+dt;if((k/10|0)!==(S.klokke/10|0))lagre()}
   const zm=maal.grunn*(S.zoom?ZOOM:1);if(Math.abs(zm-skala)>.002){skala+=(zm-skala)*(1-Math.exp(-dt*7));kamera(sti.length?.4:1)}else{skala=zm;kamera()}
   c.setTransform(tett,0,0,tett,0,0);c.fillStyle='#1a1919';c.fillRect(0,0,innerWidth,innerHeight);
   c.setTransform(skala*tett,0,0,skala*tett,-kx*tett,-ky*tett);c.imageSmoothingQuality='high';c.drawImage(scene,0,0,B,H);
@@ -143,7 +143,7 @@ function runde(t){requestAnimationFrame(runde);const dt=Math.min(.05,(t-sist)/10
 // --- start ---
 const nytt=()=>({f:{},sekk:[],valgt:null,x:BANE.start[0],y:BANE.start[1],tid:0,hint:0,brukt:0,stille:S?.stille||false,zoom:S?.zoom||false,figur:S?.figur||'mann'});
 async function begynn(b){BANE=b;await Promise.all([...Object.entries(b.bilder).map(([n,s])=>new Promise((ja,nei)=>{const i=new Image;if(new URL(s,document.baseURI).origin!==location.origin)i.crossOrigin='anonymous';i.onload=ja;i.onerror=()=>{if(!i.crossOrigin)return nei();i.removeAttribute('crossorigin');i.src=s+'?'};i.src=s;IM[n]=i})),document.fonts.load('20px Elite').catch(()=>{})]);
-  S={figur:'mann',...(les()||nytt())};if(S.f.ute)S=nytt();lagNett();bygg();klar=true;zoomvis();maal();tegnSekk();tegnMynter();requestAnimationFrame(runde);utAvAppen(()=>S.f.tapt?BANE.tapt():BANE.aapning(S.tid>3))}
+  S={figur:'mann',...(les()||nytt())};if(S.f.ute)S=nytt();delete S.f.tapt;delete S.utenTid;lagNett();bygg();klar=true;zoomvis();maal();tegnSekk();tegnMynter();requestAnimationFrame(runde);utAvAppen(()=>BANE.aapning(S.tid>3))}
 function omstart(){S=nytt();Musikk.oppdater();sti=[];etter=null;retning='ned';laast=false;$('#svart').classList.remove('paa');bygg();tegnSekk();tegnMynter();maal();lagre();BANE.aapning(false)}
 $('#zoom').onclick=()=>{if(!klar||laast||apent())return;Lyd.klikk();S.zoom=!S.zoom;zoomvis();lagre()};
 // Fullskjerm. Lages her, så index.html hos one.com slipper å endres. iPhone lar ikke nettsider fylle skjermen, så der forklares det med Hjem-skjermen
@@ -156,6 +156,6 @@ $('#zoom').onclick=()=>{if(!klar||laast||apent())return;Lyd.klikk();S.zoom=!S.zo
     const p=er()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):inn.call(r);p?.catch?.(()=>si('Nettleseren tillot ikke fullskjerm.'))};
   for(const e of['fullscreenchange','webkitfullscreenchange'])d.addEventListener(e,()=>{vis();if(klar)maal()});vis();$('#zoom').before(b)})();
 $('#hint').onclick=()=>{if(!laast&&klar&&!apent())BANE.hint()};
-$('#meny').onclick=()=>{if(laast||!klar||apent())return;ark('Meny',el('p',{style:'margin-bottom:6px',id:'hvem'},'Hvem du spiller som'),figurvalg(),el('p',{},'Trykk på gulvet for å gå, og på ting for å undersøke dem. Trykk først på noe i sekken for å bruke det på en ting i rommet eller sammen med noe annet du har. Spillet lagres av seg selv.'),...(BANE.omTiden?[el('p',{},BANE.omTiden())]:[]),
+$('#meny').onclick=()=>{if(laast||!klar||apent())return;ark('Meny',el('p',{style:'margin-bottom:6px',id:'hvem'},'Hvem du spiller som'),figurvalg(),el('p',{},'Trykk på gulvet for å gå, og på ting for å undersøke dem. Trykk først på noe i sekken for å bruke det på en ting i rommet eller sammen med noe annet du har. Spillet lagres av seg selv.'),
   el('div',{class:'rad'},el('button',{class:'kn',type:'button',onclick:e=>{S.stille=!S.stille;Musikk.oppdater();e.target.textContent=S.stille?'Slå på lyd':'Slå av lyd';lagre()}},S.stille?'Slå på lyd':'Slå av lyd'),
   el('button',{class:'kn',type:'button',onclick:e=>{if(e.target.dataset.sikker){lukk();omstart()}else{e.target.dataset.sikker=1;e.target.textContent='Sikker? Alt slettes'}}},'Begynn på nytt')))};
