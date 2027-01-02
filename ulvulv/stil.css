@@ -153,3 +153,6 @@ a.kn{display:inline-flex;align-items:center;color:#fff;text-decoration:none}
 .tapt{background-image:url(img/skumark.webp);padding-top:clamp(56px,11vw,76px);padding-bottom:clamp(90px,19vw,132px)}
 @media(max-height:480px){.tapt{padding:30px 74px 52px}.tapt dl{gap:32px}}
 @media(prefers-reduced-motion:reduce){#trykk.fare .trykkm{animation:none}}
+#trykk span{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 174px);width:76px;text-align:center;font:700 16px/1.5 Sans,sans-serif;color:#fff;background:#141210cc;border-radius:4px}#trykk.fare span{background:#a32a1c}
+@media(max-width:700px),(max-height:480px){#trykk span{width:54px;font-size:14px;top:calc(max(12px,env(safe-area-inset-top)) + 138px)}}
+#ark .haster{color:#8a1f14;font-size:1.14em;line-height:1.25}

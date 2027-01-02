@@ -75,7 +75,10 @@ function velg(n){if(laast||apent())return;Lyd.klikk();const h=S.valgt;
 // --- gå: rutenett og korteste vei ---
 const R=4,NX=Math.ceil(B/R),NY=Math.ceil(H/R);let fritt;
 const inni=(p,x,y)=>{let i=false;for(let a=0,b=p.length-1;a<p.length;b=a++){const[xa,ya]=p[a],[xb,yb]=p[b];if((ya>y)!==(yb>y)&&x<(xb-xa)*(y-ya)/(yb-ya)+xa)i=!i}return i};
-function lagNett(){fritt=new Uint8Array(NX*NY);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=i*R+2,y=j*R+2;fritt[j*NX+i]=BANE.gulv.some(p=>inni(p,x,y))&&!BANE.hindre.some(p=>inni(p,x,y))}}
+function lagNett(){fritt=new Uint8Array(NX*NY);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=i*R+2,y=j*R+2;fritt[j*NX+i]=BANE.gulv.some(p=>inni(p,x,y))&&!BANE.hindre.some(p=>inni(p,x,y))}
+  // Bare det største sammenhengende området beholdes, så ingen trykk ender i en lomme man ikke kan nå
+  const o=new Int32Array(NX*NY),st=[0];for(let n=0;n<NX*NY;n++)if(fritt[n]&&!o[n]){const k=[n],id=st.push(0)-1;o[n]=id;while(k.length){const c=k.pop(),i=c%NX;st[id]++;for(const z of[i?c-1:-1,i<NX-1?c+1:-1,c-NX,c+NX])if(z>=0&&z<NX*NY&&fritt[z]&&!o[z]){o[z]=id;k.push(z)}}}
+  const stor=st.indexOf(Math.max(...st));for(let n=0;n<NX*NY;n++)if(o[n]!==stor)fritt[n]=0}
 const rute=(x,y)=>[Math.max(0,Math.min(NX-1,x/R|0)),Math.max(0,Math.min(NY-1,y/R|0))];
 function naermest(x,y){let b=1e9,s=null;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)if(fritt[j*NX+i]){const d=(i*R+2-x)**2+((j*R+2-y)*1.4)**2;if(d<b){b=d;s=[i,j]}}return s}
 function klarBane(a,b){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2);for(let k=0;k<=n;k++){const[i,j]=rute(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n);if(!fritt[j*NX+i])return false}return true}
@@ -116,7 +119,8 @@ function kamera(k=.1){const W=innerWidth,V=innerHeight,b=B*skala,h=H*skala,fri=V
 addEventListener('resize',()=>klar&&maal());
 const hoyde=y=>70+(y-165)/285*28;
 let sist=0;
-function runde(t){const dt=Math.min(.05,(t-sist)/1000||0);sist=t;
+// Neste bilde bestilles først, så en feil i ett bilde aldri stopper hele spillet
+function runde(t){requestAnimationFrame(runde);const dt=Math.min(.05,(t-sist)/1000||0);sist=t;
   if(sti.length){const fart=(82+S.y*.12)*dt,[x,y]=sti[0],dx=x-S.x,dy=y-S.y,l=Math.hypot(dx,dy);if(Math.abs(dx)>Math.abs(dy)*.9){retning='side';speilet=dx<0}else retning=dy<0?'opp':'ned';
     if(l<=fart){S.x=x;S.y=y;sti.shift()}else{S.x+=dx/l*fart;S.y+=dy/l*fart}steg+=dt*7;if(!sti.length){steg=0;if(!etter)lagre()}}
   if(!sti.length&&etter){const d=etter;etter=null;d()}
@@ -134,11 +138,11 @@ function runde(t){const dt=Math.min(.05,(t-sist)/1000||0);sist=t;
   const m=BANE.morke?.();if(m){const r=(m.r+Math.sin(t/130)*m.flakk)*skala/2,px=(S.x*skala-kx)/2,py=((S.y-38)*skala-ky)/2;mc.globalCompositeOperation='source-over';mc.clearRect(0,0,mork.width,mork.height);mc.fillStyle=m.farge;mc.fillRect(0,0,mork.width,mork.height);mc.globalCompositeOperation='destination-out';
     for(const[x,y,q,s]of[[px,py,r,1],...m.andre.map(([x,y,q,s])=>[(x*skala-kx)/2,(y*skala-ky)/2,q*skala/2,s])]){const g=mc.createRadialGradient(x,y,q*.15,x,y,q);g.addColorStop(0,`rgba(0,0,0,${s})`);g.addColorStop(1,'transparent');mc.fillStyle=g;mc.fillRect(0,0,mork.width,mork.height)}
     c.setTransform(1,0,0,1,0,0);c.drawImage(mork,0,0,lerret.width,lerret.height);if(m.varm){c.globalCompositeOperation='overlay';const g=c.createRadialGradient(px*2*tett,py*2*tett,0,px*2*tett,py*2*tett,r*2*tett);g.addColorStop(0,'rgba(255,160,60,.45)');g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(0,0,lerret.width,lerret.height);c.globalCompositeOperation='source-over'}}
-  requestAnimationFrame(runde)}
+  }
 
 // --- start ---
 const nytt=()=>({f:{},sekk:[],valgt:null,x:BANE.start[0],y:BANE.start[1],tid:0,hint:0,brukt:0,stille:S?.stille||false,zoom:S?.zoom||false,figur:S?.figur||'mann'});
-async function begynn(b){BANE=b;await Promise.all([...Object.entries(b.bilder).map(([n,s])=>new Promise((ja,nei)=>{const i=new Image;i.onload=ja;i.onerror=nei;i.src=s;IM[n]=i})),document.fonts.load('20px Elite')]);
+async function begynn(b){BANE=b;await Promise.all([...Object.entries(b.bilder).map(([n,s])=>new Promise((ja,nei)=>{const i=new Image;if(new URL(s,document.baseURI).origin!==location.origin)i.crossOrigin='anonymous';i.onload=ja;i.onerror=()=>{if(!i.crossOrigin)return nei();i.removeAttribute('crossorigin');i.src=s+'?'};i.src=s;IM[n]=i})),document.fonts.load('20px Elite').catch(()=>{})]);
   S={figur:'mann',...(les()||nytt())};if(S.f.ute)S=nytt();lagNett();bygg();klar=true;zoomvis();maal();tegnSekk();tegnMynter();requestAnimationFrame(runde);utAvAppen(()=>S.f.tapt?BANE.tapt():BANE.aapning(S.tid>3))}
 function omstart(){S=nytt();Musikk.oppdater();sti=[];etter=null;retning='ned';laast=false;$('#svart').classList.remove('paa');bygg();tegnSekk();tegnMynter();maal();lagre();BANE.aapning(false)}
 $('#zoom').onclick=()=>{if(!klar||laast||apent())return;Lyd.klikk();S.zoom=!S.zoom;zoomvis();lagre()};
@@ -152,6 +156,6 @@ $('#zoom').onclick=()=>{if(!klar||laast||apent())return;Lyd.klikk();S.zoom=!S.zo
     const p=er()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):inn.call(r);p?.catch?.(()=>si('Nettleseren tillot ikke fullskjerm.'))};
   for(const e of['fullscreenchange','webkitfullscreenchange'])d.addEventListener(e,()=>{vis();if(klar)maal()});vis();$('#zoom').before(b)})();
 $('#hint').onclick=()=>{if(!laast&&klar&&!apent())BANE.hint()};
-$('#meny').onclick=()=>{if(laast||!klar||apent())return;ark('Meny',el('p',{style:'margin-bottom:6px',id:'hvem'},'Hvem du spiller som'),figurvalg(),el('p',{},'Trykk på gulvet for å gå, og på ting for å undersøke dem. Trykk først på noe i sekken for å bruke det på en ting i rommet eller sammen med noe annet du har. Spillet lagres av seg selv.'),
+$('#meny').onclick=()=>{if(laast||!klar||apent())return;ark('Meny',el('p',{style:'margin-bottom:6px',id:'hvem'},'Hvem du spiller som'),figurvalg(),el('p',{},'Trykk på gulvet for å gå, og på ting for å undersøke dem. Trykk først på noe i sekken for å bruke det på en ting i rommet eller sammen med noe annet du har. Spillet lagres av seg selv.'),...(BANE.omTiden?[el('p',{},BANE.omTiden())]:[]),
   el('div',{class:'rad'},el('button',{class:'kn',type:'button',onclick:e=>{S.stille=!S.stille;Musikk.oppdater();e.target.textContent=S.stille?'Slå på lyd':'Slå av lyd';lagre()}},S.stille?'Slå på lyd':'Slå av lyd'),
   el('button',{class:'kn',type:'button',onclick:e=>{if(e.target.dataset.sikker){lukk();omstart()}else{e.target.dataset.sikker=1;e.target.textContent='Sikker? Alt slettes'}}},'Begynn på nytt')))};

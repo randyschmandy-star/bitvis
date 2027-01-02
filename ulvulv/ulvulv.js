@@ -13,21 +13,24 @@ LØSNING (RØPER ALT)
 const FRIST=20*60,MILD=.3; // sekunder, og hvor mye skum det er når man spiller uten tid
 let slutt=0,skum,tegnetT=-1,viser=0,rist=0,nesteRist=12,sistT=0;const damp=[],rolig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const trykk=()=>slutt?1:S.utenTid?MILD:Math.min(1,(S.klokke||0)/FRIST);
-const VARSEL=[[.12,'Det pipler skum fra tappekranene i baren.'],[.3,'Rørene banker i veggen. Skummet renner utover gulvet.'],[.5,'Halve tiden er gått. Du har ti minutter før anlegget ryker.'],[.75,'Fem minutter igjen. Måleren er i det røde.'],[.9,'To minutter igjen. Hele anlegget rister.']];
+const VARSEL=[[.015,'Det banker i rørene. Trykket i ølanlegget stiger, og om 20 minutter ryker det.'],[.12,'Det pipler skum fra tappekranene i baren.'],[.3,'Rørene banker i veggen. Skummet renner utover gulvet.'],[.5,'Halve tiden er gått. Du har ti minutter før anlegget ryker.'],[.75,'Fem minutter igjen. Måleren er i det røde.'],[.9,'To minutter igjen. Hele anlegget rister.']];
 const SKJOTER=[[423,132],[431,116],[500,72],[517,69],[583,110],[655,178],[444,164]];
 const lerret2=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 // Skummet tegnes inn i selve rombildet, så møblene foran spilleren får det også. skum-tid.webp sier når det når hvert punkt
 function tegnSkum(q){const g=tegnetT=trykk();
   if(g>.1&&g<.64){q.globalAlpha=Math.min(1,(g-.1)/.08,(.64-g)/.04);q.drawImage(IM.lekk,960,370);q.globalAlpha=1}
   if(g<.24)return;
-  if(!skum){const k=lerret2(B,H),z=k.getContext('2d',{willReadFrequently:true});z.drawImage(IM.skumTid,0,0);const d=z.getImageData(0,0,B,H).data;skum={k,z,t:Uint8Array.from({length:B*H},(_,i)=>d[i*4]),ut:z.createImageData(B,H),lag:lerret2(B*2,H*2)}}
+  if(!skum)try{const k=lerret2(B,H),z=k.getContext('2d',{willReadFrequently:true});z.drawImage(IM.skumTid,0,0);const d=z.getImageData(0,0,B,H).data;skum={k,z,t:Uint8Array.from({length:B*H},(_,i)=>d[i*4]),ut:z.createImageData(B,H),lag:lerret2(B*2,H*2)}}catch{skum={}}
+  // På ulvulv-scene.no kommer bildene fra GitHub. Nekter nettleseren å lese dem, tones skummet inn i stedet
+  if(!skum.t){q.globalAlpha=Math.min(1,(g-.24)/.6);q.drawImage(IM.skum,0,0);q.globalAlpha=1;return}
   const{k,z,t,ut,lag}=skum,d=ut.data,v=g*255;for(let i=0;i<B*H;i++)d[i*4+3]=Math.max(0,Math.min(255,(v-t[i])*50));z.putImageData(ut,0,0);
   const l=lag.getContext('2d');l.globalCompositeOperation='copy';l.drawImage(k,0,0,B*2,H*2);l.globalCompositeOperation='source-in';l.drawImage(IM.skum,0,0);q.drawImage(lag,0,0)}
+const igjen=()=>Math.max(0,FRIST-(S.klokke||0)),minutter=()=>{const k=Math.ceil(igjen()/60);return k<=1?'under ett minutt':k+' minutter'};
 const maaler=()=>el('div',{class:'trykkm'},el('i'));
 // Kalles for hvert bilde: måleren, rørene som rister, damp fra skjøtene, støt og beskjeder
 function trykket(c,t){const dt=Math.min(.1,(t-sistT)/1000);sistT=t;const g=trykk(),paa=!S.utenTid&&!BANE.fristOver()&&$('#ark').className!=='frihet';
   if(Math.abs(g-tegnetT)>(sti.length?.012:.004)||(tegnetT<.24)!==(g<.24))bygg();
-  const m=$('#trykk')||document.body.appendChild(el('div',{id:'trykk','aria-hidden':'true'},el('b'),maaler()));m.hidden=!!S.utenTid||f('ute')||f('tapt');
+  const m=$('#trykk')||document.body.appendChild(el('div',{id:'trykk','aria-hidden':'true'},el('b'),maaler(),el('span')));m.hidden=!!S.utenTid||f('ute')||f('tapt');const s=Math.ceil(igjen()),tekst=s>60?Math.ceil(s/60)+' min':s+' s',boks=m.lastChild;if(boks.textContent!==tekst)boks.textContent=tekst;
   const skjelv=rolig?0:(g>.3?(g-.3)*1.6:0)*(.5+.5*Math.sin(t/900))+rist*3;viser+=(g-viser)*Math.min(1,dt*3);const vinkel=-135+270*Math.min(1,viser)+(rolig?0:Math.sin(t/37)*skjelv*2.2);
   document.documentElement.style.setProperty('--g',g);document.documentElement.style.setProperty('--viser',vinkel+'deg');m.classList.toggle('fare',g>=.75);
   const r=skjelv*.5,dx=Math.sin(t/23)*r,dy=Math.cos(t/19)*r;c.drawImage(IM.ror,405+dx,60+dy,300,170);
@@ -122,7 +125,7 @@ objekter:[
 {id:'bord2',navn:'Bordet ved flightcasen',flate:[284,150,360,216],staa:[300,228],se:'opp',trykk:()=>si('Ringer etter glass. Ikke noe mønster i dem.')},
 {id:'platespiller',navn:'Platespilleren',flate:[304,226,360,290],staa:[302,290],se:'side',trykk:trengerLys(()=>f('strom')?platespiller():si('En gammel reiseplatespiller og tre plater. Tallerkenen står stille uten strøm.'))},
 {id:'sofa',navn:'Sofaen',flate:[356,212,422,296],staa:[372,308],se:'opp',trykk:trengerLys(()=>si('En grå sofa. Én av putene har et ulvehode på seg.'))},
-{id:'maaler',navn:'Trykkmåleren',flate:[410,126,435,160],staa:[442,232],se:'opp',trykk(){const k=Math.max(1,Math.ceil((FRIST-(S.klokke||0))/60));ark('Trykkmåleren på ølanlegget',maaler(),el('p',{},S.utenTid?'Trykket holder seg rolig. Du har den tiden du trenger.':`Trykket stiger hele tiden. Når viseren når enden av det røde, ryker anlegget. Det er ${k===1?'under ett minutt':'omtrent '+k+' minutter'} til.`))}},
+{id:'maaler',navn:'Trykkmåleren',flate:[410,126,435,160],staa:[442,232],se:'opp',trykk(){ark('Trykkmåleren på ølanlegget',maaler(),el('p',{},S.utenTid?'Trykket holder seg rolig. Du har den tiden du trenger.':`Trykket stiger hele tiden. Når viseren når enden av det røde, ryker anlegget. Du har ${minutter()} igjen.`))}},
 {id:'bar',navn:'Baren',flate:[431,145,527,280],staa:[456,256],se:'side',trykk:trengerLys(()=>si(f('strom')?'Baren bades i fiolett lys. Hvite ting lyser nesten av seg selv.':'Mørk bar. Rene glass står klare i skapet.')),
   bruk:{brikke:trengerStrom(()=>{sett('uv');ark('Ølbrikken i det fiolette lyset',naer('uv',el('div',{style:'left:31%;top:32%;width:38%;height:40%;display:grid;place-content:center;text-align:center;font:3.7cqi/1.35 Elite;color:#5b1fd0;text-shadow:0 0 1cqi #b48cff'},el('span',{},'Ulven finner'),el('span',{},'alltid hjem'),el('b',{style:'font:4.8cqi/1.7 Elite'},'59° N, 5° Ø'))),el('p',{},'Skriften kommer til syne i lyset fra baren.'))}),
     flaske:()=>har('maal')?skjenk():si('Det står rene glass her, men du trenger noe å måle med.'),maal:()=>har('flaske')?skjenk():si('Du har målebeger, men ingenting å måle.')}},
@@ -143,6 +146,7 @@ objekter:[
 {id:'mikrofon',navn:'Mikrofonstativet',flate:[226,312,270,395],staa:[278,396],se:'side',trykk:trengerLys(()=>ark('Settlista på stativet',papir(el('ol',{},...['Ulv i natt','Rust og regn','Siste runde'].map(t=>el('li',{},t))),el('p',{style:'margin-top:14px'},'Ekstranummer: Islands gamle diktsamling. Fire løse strenger, én for hver bokstav. Da åpner kista seg.'))))},
 {id:'kiste',navn:'Kista',flate:[220,398,286,458],staa:[208,434],se:'side',trykk:trengerLys(()=>si(f('kiste')?'Kista er tom.':'Ingen lås og intet nøkkelhull. På lokket er det risset inn en stemmegaffel.'))},
 {id:'glass',navn:'Skyvedøra i glass',flate:[333,358,536,425],staa:[420,362],se:'ned',trykk:()=>si('Skyvedøra er frosset fast. Snøen ligger høyt utenfor.')}],
+omTiden:()=>S.utenTid?'Du spiller uten tid.':`Trykket i ølanlegget stiger, og når det har gått 20 minutter, ryker det. Du har ${minutter()} igjen. Klokka står stille mens menyen er åpen.`,
 over:trykket,frist:FRIST,fristOver:()=>f('dor')||f('tapt'),
 // Når tiden er ute: anlegget ryker, og man kan begynne på nytt eller spille ferdig uten tid
 tidenUte(){lukk();laast=true;S.valgt=null;sti=[];etter=null;sett('tapt');tegnSekk();slutt=1;bygg();stot(1);Lyd.brekk();si('Anlegget ryker! Skummet fosser inn fra baren.');for(const[i,ms]of[500,1000,1500].entries())setTimeout(()=>stot(1-i*.2),ms);setTimeout(()=>$('#svart').classList.add('paa'),2600);setTimeout(()=>BANE.tapt(),3700)},
@@ -151,10 +155,11 @@ tapt(){const k=HINT.slice(0,-1),n=k.filter(h=>h[0]()).length,ut=()=>{$('#slor').
     el('p',{},'Det kunngjøres herved at ølanlegget på UlvUlv Scene ga etter, og at lokalet ble fylt med skum.'),el('p',{},'Den innelåste ble funnet om morgenen, våt til skinnet. Ytterdøra var fortsatt låst.'),
     el('dl',{},el('div',{},el('dt',{},'Oppgaver løst'),el('dd',{},`${n} av ${k.length}`)),el('div',{},el('dt',{},'Hint brukt'),el('dd',{},String(S.brukt))))),
     el('div',{class:'rad',style:'justify-content:center'},kn('Prøv på nytt',()=>{ut();omstart()},'hoved'),kn('Spill ferdig uten tid',()=>{ut();delete S.f.tapt;S.utenTid=1;$('#svart').classList.remove('paa');bygg();lagre();si('Du finner hovedkranen og får trykket ned. Nå har du den tiden du trenger.')})));$('#ark').scrollTop=0;$('#slor').hidden=false;$('#svart').classList.remove('paa')},
-aapning(igjen){if(igjen)return si('Velkommen tilbake. Du er fortsatt innelåst.');si('');const a=()=>{tell('start');lukk();si('Det er mørkt. Du skimter bare det som er rett ved deg.')};
+aapning(igjen){if(igjen)return si(S.utenTid?'Velkommen tilbake. Du er fortsatt innelåst.':`Velkommen tilbake. Trykket i ølanlegget stiger, og du har ${minutter()} igjen.`);si('');const a=()=>{tell('start');lukk();si('Det er mørkt. Du skimter bare det som er rett ved deg.')};
   $('#ark').className='frihet';
   $('#ark').replaceChildren(el('div',{class:'frihetsbrev start'},el('img',{class:'merkelogo',src:'img/ulvulv.webp',alt:'UlvUlv'}),el('h1',{},'Innelåst på UlvUlv Scene'),
-    el('p',{},'Det kunngjøres herved at du sovnet i sofaen, og at de andre har gått hjem. Strømmen er borte, ytterdøra er låst, og trykket i ølanlegget stiger. Om tjue minutter ryker det.'),
+    el('p',{},'Det kunngjøres herved at du sovnet i sofaen, og at de andre har gått hjem. Strømmen er borte, og ytterdøra er låst.'),
+    el('p',{class:'haster'},'Trykket i ølanlegget stiger. Du har 20 minutter på deg før det ryker!'),
     el('p',{},'Trykk på gulvet for å gå, og på ting for å undersøke dem. Det du finner, legger seg i sekken nederst. Du har seks gullmynter, og hver av dem kan byttes i et hint.'),
     el('p',{class:'hvem',id:'hvem'},'Hvem vil du være?'),figurvalg()),kn('Se deg rundt',a,'hoved'));$('#ark').scrollTop=0;$('#slor').hidden=false},
 hint(){const n=HINT.find(h=>!h[0]());if(!n)return;const vis=()=>{const k=mynter(),mer=S.hint<n.length-1;ark('Hint',myntrad(),...n.slice(1,1+S.hint).map(t=>el('p',{},t)),
