@@ -1,0 +1,168 @@
+@font-face{font-family:Elite;src:url(font/special-elite-latin-400-normal.woff2)}
+@font-face{font-family:Fell;src:url(font/im-fell-english-latin-400-normal.woff2)}
+@font-face{font-family:Sans;src:url(font/alegreya-sans-latin-400-normal.woff2)}
+@font-face{font-family:Sans;font-weight:700;src:url(font/alegreya-sans-latin-700-normal.woff2)}
+:root{--natt:#0b1216;--flate:#14222a;--kant:#3d5661;--krem:#e6ebe6;--rust:#2c6a78;--rav:#f0c23c;--blekk:#241a14;--papir:#eadbb9;--rute:62px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--natt);color:var(--krem);font:19px/1.35 Sans,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+canvas#rom{position:fixed;left:0;top:0;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--rav);outline-offset:2px}
+#topp{position:fixed;z-index:2;left:0;right:0;top:0;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
+#melding{margin:0;max-width:min(620px,64vw);min-height:46px;padding:10px 16px;background:#0b1216e8;border:1px solid var(--kant);border-radius:4px;text-wrap:pretty}
+#melding:empty{visibility:hidden}
+nav{display:flex;gap:8px;pointer-events:auto}
+nav button,.kn{min-height:46px;padding:8px 18px;background:var(--flate);border:1px solid var(--kant);border-radius:4px;font-weight:700}
+.kn.hoved{background:var(--rust);border-color:var(--rust);color:#fff}
+@media(hover:hover){nav button:hover,.kn:hover{border-color:var(--rav)}}
+#sekk{position:fixed;z-index:2;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;padding:6px;background:#0b1216e8;border:1px solid var(--kant);border-radius:6px}
+#sekk:empty{display:none}
+#sekk button{width:var(--rute);height:var(--rute);padding:3px;background:var(--flate);border:2px solid transparent;border-radius:4px}
+#sekk button[aria-pressed=true]{border-color:var(--rav);background:#1f3d49}
+.ting{display:block;width:100%;aspect-ratio:1;background:url(img/ting.webp) 0 0/1800% 100%}
+#slor{position:fixed;z-index:4;inset:0;display:grid;place-items:center;padding:12px;background:#0b0908d9}
+#slor[hidden]{display:none}
+#ark{position:relative;width:min(680px,100%);max-height:calc(100dvh - 24px);overflow:auto;padding:18px;background:var(--flate);border:1px solid var(--kant);border-radius:6px}
+#ark h2,#ark h1{margin:0 0 10px;padding-right:96px;font:400 26px/1.15 Elite,serif;text-wrap:balance}
+#ark h1{font-size:clamp(30px,6vw,44px);padding:0}
+#ark p{margin:0 0 12px;max-width:60ch}
+.lukk{position:absolute;right:12px;top:12px;z-index:3;min-height:44px;padding:6px 16px;background:var(--natt);border:1px solid var(--kant);border-radius:4px;font-weight:700}
+.rad{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* nærbilder: innholdet ligger i prosent av bildet */
+.naer{position:relative;width:min(100%,calc((100dvh - 190px)*1.196));margin:0 auto 12px;aspect-ratio:640/535;background-size:100% 100%;container-type:inline-size;border-radius:3px;overflow:hidden}
+.naer>*{position:absolute}
+.svar{min-height:1.4em;color:var(--rav)}
+.papir{padding:22px 24px;background:var(--papir);color:var(--blekk);font:19px/1.55 Elite,serif;border-radius:2px;margin-bottom:12px}
+.papir ol{margin:8px 0 0;padding-left:1.4em}.papir p:last-child{margin:0}
+.bryter{width:11.5%;height:24%;padding:0;background:#1a1816;border:2px solid #000;border-radius:3px}
+.bryter i{position:absolute;left:14%;right:14%;height:42%;top:52%;background:#6d6259;border-radius:2px}
+.bryter[aria-pressed=true] i{top:6%;background:var(--rav)}
+.bryter b{position:absolute;left:0;right:0;top:104%;font:4cqi/1 Elite;color:var(--krem)}
+.maaler{left:44%;top:23.5%;width:32%;text-align:center;font:7cqi/1 Elite;color:var(--rav)}
+.maaler small{display:block;font:3cqi/1 Sans;color:var(--krem)}
+.hjul{display:flex;gap:10px;justify-content:center;margin:4px 0 14px}
+.hjul>span{display:grid;justify-items:center;gap:4px}
+.hjul button{width:56px;height:44px;background:var(--natt);border:1px solid var(--kant);border-radius:4px;font-weight:700}
+.hjul output{width:56px;padding:12px 0 6px;text-align:center;font:32px/1 Elite;background:var(--papir);color:var(--blekk);border-radius:3px}
+.naer .hjul>span{gap:.4cqi}.naer .hjul{margin:0;gap:1cqi;left:31%;top:16.5%}
+
+.naer .hjul button{width:7cqi;height:6.6cqi;font-size:4cqi;line-height:1;min-width:0;padding:0;background:#141210d0}
+.naer .hjul output{width:7cqi;font-size:5.4cqi;padding:1.3cqi 0 .4cqi}
+.ledetraad{width:100%;border-collapse:collapse;font-size:19px}.ledetraad td{padding:5px 0;vertical-align:top}.ledetraad td:first-child{font:24px/1.1 Elite;letter-spacing:.18em;padding-right:18px;white-space:nowrap}
+.strenger{display:grid;gap:8px;margin-bottom:12px}
+.strenger button{position:relative;height:44px;background:#2a1a12;border:1px solid var(--kant);border-radius:3px;overflow:hidden}
+.strenger i{position:absolute;left:0;right:0;top:50%;height:var(--t);margin-top:calc(var(--t)/-2);background:linear-gradient(#fff,#8b857c)}
+.strenger .slaar i{animation:dirr .5s}
+@keyframes dirr{0%,40%,80%{transform:translateY(3px)}20%,60%{transform:translateY(-3px)}100%{transform:none}}
+.stemmer{display:flex;gap:16px;align-items:center;justify-content:space-between;font-family:Elite;margin-bottom:12px;padding:10px 14px;background:#0c0b0a;color:var(--rav);border-radius:3px;font-size:24px}
+.stemmer small{font:16px Sans;color:var(--krem)}
+.kar{display:flex;gap:18px;justify-content:center;align-items:flex-end;margin:6px 0 16px}
+.kar button{display:grid;gap:8px;justify-items:center;background:none;border:2px solid transparent;border-radius:4px;padding:8px}
+.kar button[aria-pressed=true]{border-color:var(--rav)}
+.beger{position:relative;width:86px;border:3px solid #cfcac2;border-top:0;border-radius:0 0 10px 10px;overflow:hidden;background:#ffffff14}
+.beger i{position:absolute;left:0;right:0;bottom:0;background:#c9791f;transition:height .25s}
+.globus{display:block;margin:0 auto 10px;width:min(280px,46dvh);height:min(280px,46dvh)}
+.skyver{display:grid;grid-template-columns:48px 1fr 48px;gap:8px 12px;align-items:center;margin-bottom:12px}
+.skyver label{grid-column:1/-1;font-weight:700}
+.skyver input{width:100%;height:32px;accent-color:var(--rust)}
+.skyver button{height:44px;background:var(--natt);border:1px solid var(--kant);border-radius:4px;font-weight:700}
+.taster{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;margin-bottom:12px}
+.taster button{height:54px;font:26px/1 Elite;padding-top:8px;background:var(--natt);border:1px solid var(--kant);border-radius:4px}
+.vis{font:36px/1 Elite;letter-spacing:.3em;text-align:center;color:var(--rav);min-height:44px;margin-bottom:10px}
+.tall{display:flex;gap:34px;margin:14px 0 20px}.tall b{display:block;font:400 38px/1 Elite;color:var(--rav)}
+#svart{position:fixed;inset:0;z-index:3;background:#0b0a09;opacity:0;pointer-events:none;transition:opacity 1.1s}
+#svart.paa{opacity:1}
+@media(max-width:700px),(max-height:480px){:root{--rute:46px}body{font-size:17px}#melding{padding:7px 12px;min-height:40px;max-width:62vw;line-height:1.25}nav button{min-height:44px;padding:6px 12px}#ark{padding:14px}.papir{padding:16px;font-size:17px}}
+@media(max-height:480px){#sekk{left:auto;right:max(8px,env(safe-area-inset-right));bottom:8px;transform:none;flex-flow:column wrap-reverse;max-height:calc(100dvh - 76px)}.strenger{gap:4px}.strenger button{height:34px}.taster{grid-template-columns:repeat(5,60px)}.taster button{height:44px}.kar .beger{zoom:.7}}
+@media(prefers-reduced-motion:reduce){.strenger .slaar i{animation:none}}
+.ratt{left:57%;top:40%;width:19%;height:23%;padding:0;background:none;border:0;border-radius:50%}
+@media(hover:hover){.ratt:hover{box-shadow:0 0 0 .6cqi var(--rav)}}
+/* Små skjermer: knappene i nærbildene blir for små til fingre, så de legges ut i full størrelse uten bildet */
+@media(max-width:700px),(max-height:480px){
+.naer:has(.hjul),.naer:has(.bryter){background-image:none!important;aspect-ratio:auto;width:100%;container-type:normal;overflow:visible}
+.ratt{display:none}.naer .hjul{position:static;margin:14px 0 4px;gap:6px}.naer .hjul button{width:46px;height:44px;font-size:20px;background:var(--natt)}.naer .hjul output{width:46px;font-size:30px;padding:12px 0 6px}
+.naer:has(.bryter){display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-bottom:26px;row-gap:32px}.maaler{position:static;width:100%;font-size:34px}.maaler small{font:16px Sans}
+.bryter{position:relative;inset:auto!important;width:42px!important;height:66px!important}.bryter b{font-size:18px}}
+@media(max-height:480px){.naer:has(.bryter){row-gap:8px}.maaler{width:120px;align-self:center}}
+.kn[aria-pressed=true]{border-color:var(--rav);background:#1f3d49}
+.spiller{position:relative;width:min(100%,calc((100dvh - 390px)*1.57));margin:0 auto 14px;aspect-ratio:1200/810;background:url(img/spiller.webp) 0 0/100% 100%;border-radius:3px;overflow:hidden}
+.spiller::after{content:url(img/spiller-paa.webp);position:absolute;width:0;height:0;overflow:hidden}
+.spiller.paa{background-image:url(img/spiller-paa.webp)}
+.merke{position:absolute;left:32.3%;top:50.4%;width:15.7%;aspect-ratio:1;margin:-7.85% 0 0 -7.85%;border-radius:50%;background-size:cover;display:none}
+.merke::after{content:'';position:absolute;inset:45%;border-radius:50%;background:#cfcac2;border:1px solid #111}
+.sveiv{position:absolute;left:76.03%;top:44.4%;width:15.24%;height:24.25%;padding:0;border:0;background:url(img/sveiv.webp) 0 0/100% 100%;transform-origin:50% 24.1%}
+.spiller .merke{display:none}.spiller.paa .merke{display:block;animation:snurr 1.8s linear infinite paused}.spiller.gaar .merke{animation-play-state:running}
+@keyframes snurr{to{transform:rotate(360deg)}}
+.plater{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.plate{padding:0;background:none;border:3px solid transparent;border-radius:4px;line-height:0}.plate img{width:100%;aspect-ratio:1;border-radius:2px}
+.plate[aria-pressed=true]{border-color:var(--rav)}
+@media(max-height:480px){.musikk{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:center}.spiller{width:100%;margin:0}.plater{margin:0}}
+@media(prefers-reduced-motion:reduce){.paa .merke{animation:none}}
+#topp nav{flex:none}#melding{min-width:0}
+#zoom{display:grid;place-items:center;padding:8px 11px}#zoom[aria-pressed=true]{border-color:var(--rav);color:var(--rav)}#zoom[aria-pressed=true] .pluss{display:none}
+/* Sluttbrevet: gammelt papir med UlvUlv-logoen øverst */
+#ark.frihet{width:min(600px,100%);padding:0;background:none;border:0;text-align:center}
+.frihetsbrev{display:flow-root;padding:clamp(34px,7vw,54px) clamp(34px,9vw,72px);margin-bottom:12px;background:url(img/ark-vaat.webp) 0 0/100% 100%;color:#1d2f3d;font:21px/1.45 Fell,serif}
+.merkelogo{display:block;width:min(270px,78%);margin:0 auto 20px}
+#ark .frihetsbrev h1{margin:0 0 14px;font:400 clamp(36px,8vw,52px)/1.05 Fell,serif}
+#ark .frihetsbrev p{margin:0 auto 10px;max-width:38ch;text-wrap:pretty}
+.frihetsbrev dl{display:flex;justify-content:center;gap:48px;margin:18px 0;padding:12px 0;border:solid #8a7350;border-width:1px 0}
+.frihetsbrev dt{font-size:18px}.frihetsbrev dd{margin:0;font-size:38px;line-height:1.1}
+#ark .frihetsbrev .gitt{font-size:18px;margin-bottom:0}
+@media(max-width:700px){.frihetsbrev{font-size:18px}}
+@media(max-height:480px){#ark.frihet{width:min(700px,100%)}.frihetsbrev{font-size:16px;line-height:1.35;padding:20px 44px;margin-bottom:8px}.merkelogo{float:left;width:150px;margin:4px 20px 8px 0}#ark .frihetsbrev h1{margin-bottom:6px;font-size:34px}#ark .frihetsbrev p{max-width:none;margin-bottom:4px}.frihetsbrev dl{clear:both;margin:8px 0;padding:4px 0}.frihetsbrev dl div{display:flex;gap:10px;align-items:baseline}.frihetsbrev dd{font-size:26px}}
+/* Valg av figur: den valgte står i full farge med en blekkstrek under navnet, den andre er blek */
+.figurer{display:flex;gap:22px;margin-bottom:14px}
+.figur{--strek:var(--rav);display:grid;justify-items:center;gap:4px;min-width:96px;padding:4px 8px 10px;background:none;border:0;border-radius:4px}
+.figur i{display:block;width:68px;aspect-ratio:170/300;background-size:1500% 100%;opacity:.38;filter:grayscale(.8);transition:opacity .2s,filter .2s}
+.figur span{position:relative;opacity:.75}
+.figur[aria-pressed=true] i{opacity:1;filter:none}
+.figur[aria-pressed=true] span{opacity:1;color:var(--strek)}
+.figur[aria-pressed=true] span::after{content:'';position:absolute;left:-10px;right:-10px;bottom:-7px;height:7px;background:var(--strek);-webkit-mask:var(--penn);mask:var(--penn)}
+.figur{--penn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5C18 2 34 2.500 52 3.500S84 5 99 2C86 6.500 68 6.500 50 5.800S16 5 1 5Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+@media(hover:hover){.figur:hover i{opacity:1;filter:none}}
+.frihetsbrev .figurer{justify-content:center;margin:0}
+.frihetsbrev .figur{--strek:#6b1d14;font-size:21px}
+#ark .frihetsbrev .hvem{margin:14px auto 8px;font-size:24px}
+#ark .start h1{font-size:clamp(28px,6vw,42px)}
+@media(max-height:900px){.start{padding-block:36px}.start .merkelogo{width:min(200px,70%);margin-bottom:12px}.start .figur i{width:54px}}
+@media(max-height:480px){.start{padding-block:20px}.start .merkelogo{width:120px;margin:2px 18px 4px 0}#ark .start h1{font-size:27px}#ark .frihetsbrev .hvem{display:inline-block;margin:0 14px 0 0;font-size:20px}.start .figurer{display:inline-flex;vertical-align:middle}.start .figur{grid-auto-flow:column;align-items:center;gap:10px;min-width:0;padding:4px 12px}.figur i{width:40px}}
+a.kn{display:inline-flex;align-items:center;color:#fff;text-decoration:none}
+/* Gullmyntene: under knappene øverst og i hintvinduet */
+.mynter{display:flex}.mynter i{width:var(--m);aspect-ratio:1;background:url(img/mynt.webp) 0 0/100% 100%;border-radius:50%}
+.mynter .brukt{background:#0006;box-shadow:inset 0 0 0 1.5px #8a6a3a}
+#mynter{--m:28px;position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 54px)}#mynter .mynter{gap:4px}
+#ark .mynter{--m:clamp(38px,11vw,52px);gap:8px;margin:4px 0 16px}
+@media(max-width:700px),(max-height:480px){#mynter{--m:22px;top:calc(max(12px,env(safe-area-inset-top)) + 50px)}}
+/* Fullskjerm */
+#full{display:grid;place-items:center;padding:8px 11px}#full .inn,#full[aria-pressed=true] .ut{display:none}#full[aria-pressed=true] .inn{display:inline}#full[aria-pressed=true]{border-color:var(--rav);color:var(--rav)}
+/* Smal skjerm: beskjeden står under knappene, til venstre for myntene */
+@media(max-width:500px){#topp{flex-wrap:wrap;gap:8px}#topp nav{order:1;margin-left:auto}#melding{order:2;max-width:calc(100% - 168px)}}
+/* To ting som hører sammen */
+#sekk .par{animation:par 1.4s ease-in-out infinite alternate}@keyframes par{to{border-color:var(--rav);box-shadow:0 0 12px -2px var(--rav)}}
+.kombi{display:flex;align-items:center;gap:14px;margin:4px 0 14px}.kombi .ting{width:72px;height:72px}.kombi b{font-size:28px;color:var(--rav)}
+
+
+.frihetsbrev.torr{background-image:url(img/ark-torr.webp);color:#3a2a18}.frihetsbrev{padding-bottom:clamp(60px,13vw,96px)}
+/* Bølgene på startarket siger opp og ned langs nederste kant */
+.start{position:relative}.start::after{content:'';position:absolute;left:3%;right:3%;bottom:1.6%;height:46px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='46'%3E%3Cpath d='M0 14C20 4 40 4 60 14S100 24 120 14V46H0Z' fill='%23315d6e' fill-opacity='.5'/%3E%3Cpath d='M0 26C20 34 40 34 60 26S100 18 120 26V46H0Z' fill='%23204656' fill-opacity='.65'/%3E%3C/svg%3E") 0 0/120px 46px repeat-x;animation:bolge 7s linear infinite;opacity:.75;mix-blend-mode:multiply;-webkit-mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000);mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000)}
+@keyframes bolge{to{background-position-x:120px}}
+.frihetsbrev dl{gap:30px}.frihetsbrev dd{font-size:32px}
+/* Vannstanden nede til venstre */
+#vann{position:fixed;z-index:2;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;padding:8px 14px 8px 10px;background:#0b1216e8;border:1px solid var(--kant);border-radius:4px;pointer-events:none;line-height:1.1}
+#vann i{position:relative;width:12px;height:42px;background:repeating-linear-gradient(0deg,#e6ebe6 0 1px,transparent 1px 7px),#22343d;border-radius:2px;overflow:hidden}#vann i::after{content:'';position:absolute;inset:auto 0 0;height:var(--n);background:#4fa3b5d0;transition:height .6s}
+#vann b{display:block;font:24px/1 Elite;padding-top:4px}#vann.stiger b{color:#ffb07a}#vann:empty{display:none}
+@media(max-width:900px){#vann{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 72px)}}
+@media(max-height:480px){#vann{bottom:8px;padding:5px 10px 5px 8px}#vann i{height:30px}#vann b{font-size:20px}}
+/* Gåtene */
+.naer svg{display:block;width:100%;height:100%}
+.flaggbok{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:12px 10px}.flaggbok div{display:grid;justify-items:center;font:22px/1 Elite;gap:6px}.flaggbok svg{width:54px;height:44px}
+.papir table{border-collapse:collapse;width:100%}.papir td,.papir th{padding:3px 6px 3px 0;white-space:nowrap;text-align:left;font-weight:400;border-bottom:1px solid #b9a57c}
+.skjerm{left:42%;top:29%;width:30%;height:22%;display:grid;place-content:center;text-align:center;color:#9fe0c8;font:11cqi/1 Elite}.skjerm small{font:3.4cqi/1 Sans;display:block}
+.ventiler{position:relative;aspect-ratio:1450/506;width:min(100%,calc((100dvh - 200px)*2.866));margin:6px auto 14px;background:url(img/ventiler.webp) center/100% 100%;border-radius:4px;overflow:hidden}
+.ventiler button{position:absolute;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);padding:0;background:none;border:0;border-radius:50%;filter:drop-shadow(.3em .5em .25em #000a)}.ventiler button:nth-child(1){left:12.5%}.ventiler button:nth-child(2){left:37.3%}.ventiler button:nth-child(3){left:62.4%}.ventiler button:nth-child(4){left:87.5%}.ventiler img{display:block;width:100%;height:100%;transition:transform .35s}
+.mur{display:grid;gap:3px;max-width:520px;margin:0 auto 12px;padding:10px;background:linear-gradient(#27505d,#183641);border:6px solid #77858b;border-radius:3px}.mur div{position:relative;height:clamp(34px,8dvh,52px);border-bottom:1px solid #ffffff18}
+.mur i{position:absolute;top:0;bottom:0;border-radius:14px/18px;background:radial-gradient(ellipse at 45% 25%,#d8c69c,#a88f62 75%);border:2px solid #3b2f1e}.mur .lekk::after{content:'';position:absolute;right:-5px;top:-14px;width:8px;height:150%;background:#8fd6e6;border-radius:4px}
+.hevarm{min-width:170px;min-height:64px;font-size:22px}
+@media(prefers-reduced-motion:reduce){.start::after{animation:none}.ventiler img{transition:none}}
+

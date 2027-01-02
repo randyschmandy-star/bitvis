@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Hjemsøkt på UlvUlv Scene</title>
+<meta name="claude:search" content="Et utbryterspill fra 1895 i et hjemsøkt scenelokale sett skrått ovenfra. Spilleren løser et gammelt dødsfall ved å stille ei klokke og se gjenferdene fra den kvelden. Tegnet med blekk og akvarell. Pek og klikk, rømningsrom, escape room, krim.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f1016">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hjemsøkt">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/ikon-180.png">
+<link rel="icon" href="img/ikon-192.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<canvas id="rom" aria-label="UlvUlv Scene sett ovenfra"></canvas>
+<header id="topp">
+  <p id="melding" role="status" aria-live="polite"></p>
+  <nav><button id="zoom" type="button" aria-pressed="false" aria-label="Zoom inn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15.2 15.2 21 21M7 10h6"/><path class="pluss" d="M10 7v6"/></svg></button><button id="hint" type="button">Hint</button><button id="meny" type="button">Meny</button></nav>
+</header>
+<div id="sekk" role="group" aria-label="Tingene dine"></div>
+<div id="slor" hidden><section id="ark" role="dialog" aria-modal="true"></section></div>
+<div id="svart" aria-hidden="true"></div>
+<script src="klikk.js"></script>
+<script src="motor.js"></script>
+<script src="gater.js"></script>
+<script src="hjemsokt.js"></script>
+<script>if(location.hostname.endsWith('github.io'))navigator.serviceWorker?.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
