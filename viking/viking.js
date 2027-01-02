@@ -10,7 +10,7 @@ LØSNING (RØPER ALT)
  8 Kongen på brettet. Hnefatafl løst: kvistruner under brettet: U, L, F, R. Ættene telles bakfra.
  9 Tapp U L F R i hornet: mjød. Hornet til Odin (sokkel: MIUÞ): ravnen.
 10 Slåen: F U Þ = Frøy, Odin, Tor: kalv, ravn, hammer. Så navnet på gjesten: UÞIN. */
-const PLATER=[['Nordic Afternoon','Fiona Fjord & The Fiddling Hares']];
+const PLATER=[["Five Maidens, Five Strings", "Torgny Tåre & The Driftwood Lyre"], ["The Serpent Tightens", "Orm Jernside & The Shield Wall"], ["Mead Before Midnight", "Gunnhild Gjallar & The Spilled Horns"]];
 const arkMed=(t,...x)=>ark(t,papir(...x.map(y=>y instanceof Node?y:el('p',{},y))));
 const MERKER=['kalv','ravn','hammer'];
 const futhark=(glyf,lyd)=>el('div',{class:'futhark'},...AETTER.map(([,r])=>el('div',{},...r.map(([g,l])=>el('span',{},...(glyf?[el('b',{},g)]:[]),...(lyd?[l]:[]))))));

@@ -15,7 +15,7 @@ const lesNoter=()=>arkMed('Noten',notelinje(SANG),'Lerkas vise. Slik sang hun de
 const lesBok=()=>arkMed('Apotekerens bok','Tre planter jeg aldri selger uten resept, og hvordan man finner dem igjen med dråpene mine:',liste('Hver av dem slår ut på nøyaktig to av de tre dråpene.','Revebjelle bryr seg aldri om de røde.','Belladonna lar de klare være klare.','Stormhatt rører ikke de blå.','Rent sukker slår ikke ut på noe.'),'Doktor Brun har alle tre i veska si. Jeg har bedt ham låse den.','Lerka får ti pastiller til hver konsert, og hun tar alltid én før tredje vers. E. Lie.');
 const lesTelegram=()=>arkMed('Det brente telegrammet','… KØBENHAVN 12 NOV …','… TILBYDER DEM FAST PLASS … REIS I MORGEN TIDLIG …','… SI INGENTING TIL FALCK FØR DE ER OM BORD …','Resten er aske.');
 const lesHusbok=()=>arkMed('Fru Gjerdes husbok, 13. november 1894','Åpnet dørene klokka sju. Tåke. Fullt hus likevel.',liste('Apotekeren kom til Lerka med pastiller halvannen time etter at jeg åpnet.','Doktoren sovnet i sofaen tre kvarter etter apotekeren.','Lerka begynte på den siste visen en time etter at doktoren sovnet.','Teen bar jeg inn midt mellom doktoren og visen. Ingen rørte den.'),'Siden har ingen stilt det store uret. Jeg tok av viserne selv og ga dem til Lerka i kista hennes.');
-const PLATER=[['Nordic Afternoon','Fiona Fjord & The Fiddling Hares'],['Tremolo Stabs','Sunny Strand & The Slow Waves'],['Bar Room Shuffle','Muddy Magnus & The Last Call']];
+const PLATER=[["The Lark’s Last Waltz", "Madame Mørk’s Salon Trio"], ["Frost on the Keys", "The Quiet Congregation"], ["Galop for the Dead", "Kapellmester Krull & The Midnight Pit"]];
 const rolig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // Hvem som sto hvor. n er plassen i gjenferd.webp, tekst er det de sier

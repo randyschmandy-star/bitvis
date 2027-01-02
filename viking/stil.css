@@ -199,3 +199,11 @@ a.kn{display:inline-flex;align-items:center;color:#fff;text-decoration:none}
 .steg{margin:0 0 12px;padding-left:22px}.steg li{margin:3px 0}
 
 @media(min-width:701px) and (min-height:481px) and (max-height:900px){#ark .frihetsbrev.start{border-width:62px}#ark .frihetsbrev.start p{margin-bottom:5px}.start .tegning{max-height:82px}.start .merkelogo{width:124px}}
+
+/* Slåttene på lyren */
+.plater{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,420px);margin:0 auto 12px}
+.plate{padding:0;background:none;border:3px solid transparent;border-radius:4px;line-height:0}.plate img{width:100%;aspect-ratio:1;border-radius:2px}
+.plate[aria-pressed=true]{border-color:var(--rav)}
+@media(max-height:480px){.plater{width:min(100%,300px);margin-bottom:8px}}
+.lyrebilde:has(+.loste){width:min(100%,38dvh);margin-inline:auto}
+.loste{gap:4px}.loste button{height:30px;min-height:0}@media(max-height:480px){.loste button{height:24px}}

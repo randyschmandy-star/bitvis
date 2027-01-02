@@ -27,7 +27,7 @@ function tikk(dt){const n=trinn();if(n!==sisteTrinn){const opp=sisteTrinn>=0&&n>
   if((nesteSlag-=dt)<=0){slag(n);nesteSlag=[48,38,29,21,16,13][n]*(.75+Math.random()*.5)}}
 const avis=(h,tekst,tall,...kn)=>{$('#ark').className='frihet';$('#ark').replaceChildren(el('div',{class:'frihetsbrev avis'},el('img',{class:'merkelogo',src:'img/ulvulv.webp',alt:'UlvUlv'}),el('h1',{},h),...tekst.map(t=>el('p',{},t)),el('dl',{},...tall.map(([a,b])=>el('div',{},el('dt',{},a),el('dd',{},b))))),...kn);$('#ark').scrollTop=0;$('#slor').hidden=false;$('#svart').classList.remove('paa')};
 const arkMed=(t,...x)=>ark(t,papir(...x.map(y=>el('p',{},y))));
-const PLATER=[['Nordic Afternoon','Fiona Fjord & The Fiddling Hares'],['Tremolo Stabs','Sunny Strand & The Slow Waves'],['Bar Room Shuffle','Muddy Magnus & The Last Call']];
+const PLATER=[["Six Bottles and a Back Door", "Gråbein’s Hot Six"], ["Knock Twice, Play Fast", "Fingers Falkeid"], ["Tango for a Smuggler", "Dolores Dram & Her Gentlemen"]];
 const rolig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const liste=(...x)=>el('ul',{style:'margin:0 0 14px;padding-left:1.2em'},...x.map(t=>el('li',{},t)));
 function lesOrdre(){ark('Ransakingsordren',papir(el('p',{},'Lokalet UlvUlv skal ransakes i natt. Det er mistanke om ulovlig brennevin.'),el('p',{},'Fire vitner så båten legge fra kai, alle i samme øyeblikk. Hvert av dem så på sitt eget ur:'),

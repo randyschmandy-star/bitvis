@@ -60,7 +60,7 @@ function lesBok(){ark('Notatboka',papir(
   el('p',{},'Ordet deres ble ordet vårt. Jeg satte det på låsen den dagen vi dro. Tor.')))}
 function lesKort(){ark('Morsekortet',papir(el('div',{class:'tabell'},...Object.entries(MORSE).map(([b,m])=>el('div',{},el('b',{},b),tegnene(m))))))}
 const arkMed=(t,...x)=>ark(t,papir(...x.map(y=>el('p',{},y))));
-const PLATER=[['Nordic Afternoon','Fiona Fjord & The Fiddling Hares'],['Tremolo Stabs','Sunny Strand & The Slow Waves'],['Bar Room Shuffle','Muddy Magnus & The Last Call']];
+const PLATER=[["What the Dust Left", "Iben Ash"], ["The Ceiling Gives", "Concrete Choir"], ["Waltz for Spare Parts", "The Scrapyard Survivors"]];
 const nyeLys=()=>f('strom')?'aapenLys':'aapen';
 // Støv i lufta overalt, sporer rundt baren. Faste baner regnet av tiden, så ingenting må huskes
 const rolig=matchMedia('(prefers-reduced-motion:reduce)').matches,STOV=Array.from({length:70},(_,i)=>{const r=n=>{const x=Math.sin(i*127.1+n*311.7)*43758.5453;return x-Math.floor(x)};return{spore:i<32,x:r(1),y:r(2),v:.4+r(3),s:r(4),f:r(5)*6.28}});

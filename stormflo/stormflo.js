@@ -17,7 +17,7 @@ const stiger=()=>f('igang')&&!f('pumpet')&&aapne()>0&&S.niva<1;
 let sistMelding='',meldingTid=0;
 const CM=()=>S.tak?Math.round(S.fra*(1-S.tak/TAK)):Math.round(20+(S.niva||0)*52),f1=n=>f(n)?1:0;
 const aapne=()=>3-f1('sluk')-f1('ventil')-f1('mur');
-const PLATER=[['Nordic Afternoon','Fiona Fjord & The Fiddling Hares'],['Tremolo Stabs','Sunny Strand & The Slow Waves'],['Bar Room Shuffle','Muddy Magnus & The Last Call']];
+const PLATER=[["Man the Pumps", "Salty Sivert & The Sandbags"], ["Low Pressure, High Water", "The Falling Barometer"], ["Coastal Flute", "Vinnie Vindheim & The Onshore Gale"]];
 const arkMed=(t,...x)=>ark(t,papir(...x.map(y=>el('p',{},y))));
 function lesBok(){const p=t=>el('p',{},t),ol=(...x)=>el('ol',{style:'margin:0 0 14px;padding-left:1.4em'},...x.map(t=>el('li',{},t)));ark('Loggboka',papir(
   p('Sjøen kommer tre veier: mot glassdørene, opp gjennom sluket i gulvet og baklengs i røret bak toalettet. Pumpa er bortkastet så lenge én av dem står åpen.'),

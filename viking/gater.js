@@ -51,8 +51,10 @@ const steinteppe=()=>{const n=naer('teppe');n.setAttribute('role','img');n.setAt
 const TONER=[98,130.8,146.8,196,220];
 function gateLyre(fasit,lost,ferdig){let v=[];const s=svar(),L=naer('lyre',el('div',{style:'inset:0',html:svg('0 0 640 530',TONER.map((_,i)=>`<path d="M${264+i*28} 92L${286+i*17} 405" stroke="#e9dcc0" stroke-width="${5.5-i}"/>`).join(''),'width="100%" height="100%"')}));L.classList.add('lyrebilde');
   const kb=TONER.map((fr,i)=>{const b=el('button',{type:'button','aria-label':`Streng ${i+1}`,style:`--t:${9-i*1.7}px`,onclick(){Lyd.streng(fr);b.classList.remove('slaar');void b.offsetWidth;b.classList.add('slaar');if(lost)return;v.push(i+1);if(v.length<fasit.length){s.textContent=`${v.length} av ${fasit.length} toner.`;return}if(v.join()===fasit.join()){lost=true;s.textContent='Tonene blir hengende. Bak deg knirker det i et hengsel.';setTimeout(ferdig,1300)}else{s.textContent='Strengene dør ut. Ingenting skjer.';setTimeout(Lyd.feil,500)}v=[]}},el('i'),el('small',{},String(i+1)));return b});
-  const sl=kn('',()=>{S.plate=S.plate?0:1;lagre();Musikk.oppdater();vis()});const vis=()=>{sl.textContent=S.plate?'Stopp slåtten':'Spill en slått';sl.setAttribute('aria-pressed',!!S.plate)};vis();
-  ark('Lyren',L,el('div',{class:'strenger'},...kb),...(lost?[el('div',{class:'rad'},sl)]:[el('p',{},'I treet er det skåret: «Fem jomfruer ved sundet, én tone hver. Den høyeste synger dypest. Den som står nærmest soloppgangen, begynner.»')]),s)}
+  // Etter gåten velger man mellom tre slåtter. Trykk på samme bilde igjen for å stoppe
+  const sl=PLATER.map(([t,a],i)=>el('button',{type:'button',class:'plate','aria-label':`${t}, ${a}`,onclick(){Lyd.klikk();Musikk.velg(S.plate===i+1?0:i+1);vis()}},el('img',{src:`img/plate${i+1}.webp`,alt:''})));
+  const vis=()=>{const p=S.plate||0;sl.forEach((b,i)=>b.setAttribute('aria-pressed',p===i+1));s.textContent=!p?'Velg en slått.':S.stille?`${PLATER[p-1][0]} er valgt, men lyden er slått av i menyen.`:`${PLATER[p-1][0]} med ${PLATER[p-1][1]}. Trykk på bildet igjen for å stoppe.`};if(lost)vis();
+  ark('Lyren',L,el('div',{class:lost?'strenger loste':'strenger'},...kb),...(lost?[el('div',{class:'plater'},...sl)]:[el('p',{},'I treet er det skåret: «Fem jomfruer ved sundet, én tone hver. Den høyeste synger dypest. Den som står nærmest soloppgangen, begynner.»')]),s)}
 
 // Tønnene: tapp av fire tønner i riktig rekkefølge
 const TONNER=['ᛦ','ᚠ','ᛚ','ᚢ'];
