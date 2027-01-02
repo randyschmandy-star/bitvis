@@ -20,3 +20,5 @@ Spillet ligger på https://randyschmandy-star.github.io/bitvis/ulvulv/. Siden p�
 Seks gullmynter (`MYNTER` i `motor.js`): hvert hint koster én, og når alle er brukt, gis det ikke flere hint. Mynten tegnes av `mynt.py`.
 
 Åpnes spillet inne i Messenger, Facebook eller Instagram, tilbyr `utAvAppen()` å åpne det i den vanlige nettleseren. På Android prøves det automatisk én gang.
+
+Tidspresset: trykket i ølanlegget stiger i 20 minutter (`FRIST` i `ulvulv.js`). Skummet vokser ut fra baren (`skum.webp`, styrt av `skum-tid.webp`), rørene rister, og når tiden er ute, kommer et eget ark der man kan begynne på nytt eller spille ferdig uten tid. Bildene lages av `trykk.py`.

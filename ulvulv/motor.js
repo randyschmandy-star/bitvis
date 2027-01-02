@@ -12,7 +12,7 @@ const les=()=>{try{return JSON.parse(localStorage.getItem(BANE.id))}catch{return
 function sett(n){S.f[n]=1;S.hint=0;bygg();lagre()}
 function finn(n){if(!har(n)){S.sekk.push(n);S.hint=0;Lyd.funn();tegnSekk();lagre()}}
 function mist(n){S.sekk=S.sekk.filter(x=>x!==n);if(S.valgt===n)S.valgt=null;tegnSekk();lagre()}
-const si=t=>{$('#melding').textContent=t};
+let siTid=0;const si=t=>{siTid=performance.now();$('#melding').textContent=t};
 
 // --- telling: sier fra til ulvulv-scene.no når et spill startes og fullføres. Ingenting om spilleren sendes. Prøvekjøring telles ikke ---
 function tell(h,mer={}){try{if(!/(^|\.)ulvulv-scene\.no$|\.github\.io$/.test(location.hostname)||localStorage.getItem('ulvulv-ikke-tell'))return;navigator.sendBeacon('https://ulvulv-scene.no/fanget/teller.php',new URLSearchParams({h,...mer}))}catch{}}
@@ -31,7 +31,9 @@ function utAvAppen(videre){if(!APPEN)return videre();const hvor=ANDROID?'nettles
 const Lyd=(()=>{let a;
   const paa=()=>{a??=new(window.AudioContext||window.webkitAudioContext)();if(a.state==='suspended')a.resume();return a};
   const tone=(fr,t=0,l=.15,v=.12,type='triangle')=>{if(S?.stille)return;try{paa();const o=a.createOscillator(),g=a.createGain(),n=a.currentTime+t;o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+l);o.connect(g).connect(a.destination);o.start(n);o.stop(n+l)}catch{}};
-  return{klikk(){if(S?.stille)return;try{paa();klikkBuffer(a).then(b=>{if(!b)return;const q=a.createBufferSource(),g=a.createGain();g.gain.value=KLIKKSTYRKE;q.buffer=b;q.connect(g).connect(a.destination);q.start()})}catch{}},funn:()=>{tone(392,0,.2);tone(587,.09,.3)},feil:()=>{tone(150,0,.16);tone(112,.12,.25)},mynt:()=>{tone(1319,0,.12,.07,'sine');tone(1976,.07,.45,.07,'sine')},laas:()=>{tone(90,0,.07,.2,'square');tone(330,.08,.1);tone(494,.17,.4)},
+  return{klikk(){if(S?.stille)return;try{paa();klikkBuffer(a).then(b=>{if(!b)return;const q=a.createBufferSource(),g=a.createGain();g.gain.value=KLIKKSTYRKE;q.buffer=b;q.connect(g).connect(a.destination);q.start()})}catch{}},funn:()=>{tone(392,0,.2);tone(587,.09,.3)},feil:()=>{tone(150,0,.16);tone(112,.12,.25)},dunk:(k=1)=>{tone(68,0,.3,.3*k,'sine');tone(173,0,.09,.07*k,'square');tone(410,.03,.35,.03*k,'triangle')},
+    hvess(l=1,v=.05){if(S?.stille)return;try{paa();const k=a.sampleRate*l|0,b=a.createBuffer(1,k,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<k;i++)d[i]=(Math.random()*2-1)*Math.min(1,i/2000)*(1-i/k);const q=a.createBufferSource(),w=a.createBiquadFilter(),g=a.createGain();w.type='highpass';w.frequency.value=3200;g.gain.value=v;q.buffer=b;q.connect(w).connect(g).connect(a.destination);q.start()}catch{}},
+    mynt:()=>{tone(1319,0,.12,.07,'sine');tone(1976,.07,.45,.07,'sine')},brekk:()=>{[0,.12,.3].forEach((t,i)=>{tone(95-i*12,t,.14,.22,'sawtooth');tone(240+i*70,t+.02,.06,.1,'square')})},laas:()=>{tone(90,0,.07,.2,'square');tone(330,.08,.1);tone(494,.17,.4)},
     seier:()=>[262,330,392,523,659].forEach((x,i)=>tone(x,i*.14,.8,.1)),
     streng(fr){if(S?.stille)return;try{paa();const n=a.sampleRate*1.6|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0),p=a.sampleRate/fr|0;for(let i=0;i<n;i++)d[i]=i<p?Math.random()*2-1:(d[i-p]+d[i-p+1])*.4985;const s=a.createBufferSource(),g=a.createGain();g.gain.value=.28;s.buffer=b;s.connect(g).connect(a.destination);s.start()}catch{}}}})();
 
@@ -42,14 +44,17 @@ const Musikk=(()=>{const a=new Audio;a.loop=true;a.preload='none';let nr=0,dempe
   return{oppdater,velg(p){S.plate=p;lagre();oppdater()},demp(d){dempet=d;oppdater()},el:a}})();
 
 // --- vinduer ---
-let forFokus;
-function ark(tittel,...inn){forFokus=document.activeElement;$('#ark').replaceChildren(el('button',{class:'lukk',type:'button',onclick:lukk},'Lukk'),el('h2',{},tittel),...inn);$('#slor').hidden=false;$('#ark').scrollTop=0;$('.lukk')?.focus({preventScroll:true})}
-function lukk(){Musikk.demp(false);$('#slor').hidden=true;$('#ark').replaceChildren();$('#ark').className='';forFokus?.focus?.({preventScroll:true})}
+let forFokus,pause=false; // pause: klokka står mens menyen er åpen
+function ark(tittel,...inn){pause=tittel==='Meny'||tittel==='Fullskjerm';forFokus=document.activeElement;$('#ark').replaceChildren(el('button',{class:'lukk',type:'button',onclick:lukk},'Lukk'),el('h2',{},tittel),...inn);$('#slor').hidden=false;$('#ark').scrollTop=0;$('.lukk')?.focus({preventScroll:true})}
+function lukk(){pause=false;Musikk.demp(false);$('#slor').hidden=true;$('#ark').replaceChildren();$('#ark').className='';forFokus?.focus?.({preventScroll:true})}
 const apent=()=>!$('#slor').hidden;
-$('#slor').addEventListener('click',e=>{if(e.target===$('#slor')&&$('#ark .lukk'))lukk()});
+// Et trykk som begynte i rommet og åpnet vinduet, skal ikke også lukke det eller trykke på noe i det. detail 0 er tastatur
+let slorNed=null;addEventListener('pointerdown',e=>{slorNed=$('#slor').contains(e.target)?e.target:null},true);
+$('#slor').addEventListener('click',e=>{if(e.detail&&!slorNed){e.stopPropagation();e.preventDefault()}},true);
+$('#slor').addEventListener('click',e=>{if(e.target===$('#slor')&&slorNed===$('#slor')&&$('#ark .lukk'))lukk()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ark .lukk'))lukk()});
 
-// --- gullmynter: hver mynt kan byttes i ett hint ---
+// --- gullmynter: hver mynt kan byttes i et hint ---
 const MYNTER=6,mynter=()=>Math.max(0,MYNTER-S.brukt);
 const myntrad=()=>{const k=mynter();return el('div',{class:'mynter',role:'img','aria-label':`${k} av ${MYNTER} gullmynter igjen`},...Array.from({length:MYNTER},(_,i)=>el('i',i<k?{}:{class:'brukt'})))};
 function tegnMynter(){if(!$('#mynter'))$('#topp').append(el('div',{id:'mynter'}));$('#mynter').replaceChildren(myntrad())}
@@ -116,6 +121,8 @@ function runde(t){const dt=Math.min(.05,(t-sist)/1000||0);sist=t;
     if(l<=fart){S.x=x;S.y=y;sti.shift()}else{S.x+=dx/l*fart;S.y+=dy/l*fart}steg+=dt*7;if(!sti.length){steg=0;if(!etter)lagre()}}
   if(!sti.length&&etter){const d=etter;etter=null;d()}
   if(!apent()&&!f('ute')&&!document.hidden)S.tid+=dt;
+  // Klokka for baner med frist. Den går også mens en gåte er åpen, men ikke på start- og sluttark, i menyen eller når siden er skjult
+  if(BANE.frist&&!pause&&!document.hidden&&$('#ark').className!=='frihet'&&!BANE.fristOver()){const k=S.klokke||0;S.klokke=k+dt;if((k/10|0)!==(S.klokke/10|0))lagre();if(!S.utenTid&&!laast&&S.klokke>=BANE.frist)BANE.tidenUte()}
   const zm=maal.grunn*(S.zoom?ZOOM:1);if(Math.abs(zm-skala)>.002){skala+=(zm-skala)*(1-Math.exp(-dt*7));kamera(sti.length?.4:1)}else{skala=zm;kamera()}
   c.setTransform(tett,0,0,tett,0,0);c.fillStyle='#1a1919';c.fillRect(0,0,innerWidth,innerHeight);
   c.setTransform(skala*tett,0,0,skala*tett,-kx*tett,-ky*tett);c.imageSmoothingQuality='high';c.drawImage(scene,0,0,B,H);
@@ -123,6 +130,7 @@ function runde(t){const dt=Math.min(.05,(t-sist)/1000||0);sist=t;
     c.fillStyle='#0005';c.beginPath();c.ellipse(S.x,S.y-1,h*.17,h*.055,0,0,7);c.fill();
     c.save();c.translate(S.x,S.y+1);if(speilet&&retning==='side')c.scale(-1,1);c.drawImage(IM[S.figur],n*170,0,170,300,-b/2,-h,b,h);c.restore();
     for(const o of BANE.foran)if(o.bit&&S.y<strek(o.l,S.x))c.drawImage(o.bit,o.bx,o.by,o.bit.width/X,o.bit.height/X)}
+  BANE.over?.(c,t);
   const m=BANE.morke?.();if(m){const r=(m.r+Math.sin(t/130)*m.flakk)*skala/2,px=(S.x*skala-kx)/2,py=((S.y-38)*skala-ky)/2;mc.globalCompositeOperation='source-over';mc.clearRect(0,0,mork.width,mork.height);mc.fillStyle=m.farge;mc.fillRect(0,0,mork.width,mork.height);mc.globalCompositeOperation='destination-out';
     for(const[x,y,q,s]of[[px,py,r,1],...m.andre.map(([x,y,q,s])=>[(x*skala-kx)/2,(y*skala-ky)/2,q*skala/2,s])]){const g=mc.createRadialGradient(x,y,q*.15,x,y,q);g.addColorStop(0,`rgba(0,0,0,${s})`);g.addColorStop(1,'transparent');mc.fillStyle=g;mc.fillRect(0,0,mork.width,mork.height)}
     c.setTransform(1,0,0,1,0,0);c.drawImage(mork,0,0,lerret.width,lerret.height);if(m.varm){c.globalCompositeOperation='overlay';const g=c.createRadialGradient(px*2*tett,py*2*tett,0,px*2*tett,py*2*tett,r*2*tett);g.addColorStop(0,'rgba(255,160,60,.45)');g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(0,0,lerret.width,lerret.height);c.globalCompositeOperation='source-over'}}
@@ -131,7 +139,7 @@ function runde(t){const dt=Math.min(.05,(t-sist)/1000||0);sist=t;
 // --- start ---
 const nytt=()=>({f:{},sekk:[],valgt:null,x:BANE.start[0],y:BANE.start[1],tid:0,hint:0,brukt:0,stille:S?.stille||false,zoom:S?.zoom||false,figur:S?.figur||'mann'});
 async function begynn(b){BANE=b;await Promise.all([...Object.entries(b.bilder).map(([n,s])=>new Promise((ja,nei)=>{const i=new Image;i.onload=ja;i.onerror=nei;i.src=s;IM[n]=i})),document.fonts.load('20px Elite')]);
-  S={figur:'mann',...(les()||nytt())};if(S.f.ute)S=nytt();lagNett();bygg();klar=true;zoomvis();maal();tegnSekk();tegnMynter();requestAnimationFrame(runde);utAvAppen(()=>BANE.aapning(S.tid>3))}
+  S={figur:'mann',...(les()||nytt())};if(S.f.ute)S=nytt();lagNett();bygg();klar=true;zoomvis();maal();tegnSekk();tegnMynter();requestAnimationFrame(runde);utAvAppen(()=>S.f.tapt?BANE.tapt():BANE.aapning(S.tid>3))}
 function omstart(){S=nytt();Musikk.oppdater();sti=[];etter=null;retning='ned';laast=false;$('#svart').classList.remove('paa');bygg();tegnSekk();tegnMynter();maal();lagre();BANE.aapning(false)}
 $('#zoom').onclick=()=>{if(!klar||laast||apent())return;Lyd.klikk();S.zoom=!S.zoom;zoomvis();lagre()};
 // Fullskjerm. Lages her, så index.html hos one.com slipper å endres. iPhone lar ikke nettsider fylle skjermen, så der forklares det med Hjem-skjermen

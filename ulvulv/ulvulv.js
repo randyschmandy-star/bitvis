@@ -8,6 +8,36 @@ LØSNING (RØPER ALT)
  8 Flightcasen: 614, gir kabel. Kabel på forsterkeren, gitaren: E D D A. Kista: målebeger.
  9 Whisky på baren med beger: 4 cl. Glasset på skjenken: portrettet åpner seg.
 10 Safen: alder i speilets rekkefølge, 38 48 24. Nøkkelkort og jernnøkkel. Kommoden: ark. Kortet på døra, kode 2631. */
+
+// --- Trykket i ølanlegget: tidspresset. Endre FRIST for å gi mer eller mindre tid. BANE.tidenUte og BANE.tapt er det som skjer når den er ute ---
+const FRIST=20*60,MILD=.3; // sekunder, og hvor mye skum det er når man spiller uten tid
+let slutt=0,skum,tegnetT=-1,viser=0,rist=0,nesteRist=12,sistT=0;const damp=[],rolig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const trykk=()=>slutt?1:S.utenTid?MILD:Math.min(1,(S.klokke||0)/FRIST);
+const VARSEL=[[.12,'Det pipler skum fra tappekranene i baren.'],[.3,'Rørene banker i veggen. Skummet renner utover gulvet.'],[.5,'Halve tiden er gått. Du har ti minutter før anlegget ryker.'],[.75,'Fem minutter igjen. Måleren er i det røde.'],[.9,'To minutter igjen. Hele anlegget rister.']];
+const SKJOTER=[[423,132],[431,116],[500,72],[517,69],[583,110],[655,178],[444,164]];
+const lerret2=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+// Skummet tegnes inn i selve rombildet, så møblene foran spilleren får det også. skum-tid.webp sier når det når hvert punkt
+function tegnSkum(q){const g=tegnetT=trykk();
+  if(g>.1&&g<.64){q.globalAlpha=Math.min(1,(g-.1)/.08,(.64-g)/.04);q.drawImage(IM.lekk,960,370);q.globalAlpha=1}
+  if(g<.24)return;
+  if(!skum){const k=lerret2(B,H),z=k.getContext('2d',{willReadFrequently:true});z.drawImage(IM.skumTid,0,0);const d=z.getImageData(0,0,B,H).data;skum={k,z,t:Uint8Array.from({length:B*H},(_,i)=>d[i*4]),ut:z.createImageData(B,H),lag:lerret2(B*2,H*2)}}
+  const{k,z,t,ut,lag}=skum,d=ut.data,v=g*255;for(let i=0;i<B*H;i++)d[i*4+3]=Math.max(0,Math.min(255,(v-t[i])*50));z.putImageData(ut,0,0);
+  const l=lag.getContext('2d');l.globalCompositeOperation='copy';l.drawImage(k,0,0,B*2,H*2);l.globalCompositeOperation='source-in';l.drawImage(IM.skum,0,0);q.drawImage(lag,0,0)}
+const maaler=()=>el('div',{class:'trykkm'},el('i'));
+// Kalles for hvert bilde: måleren, rørene som rister, damp fra skjøtene, støt og beskjeder
+function trykket(c,t){const dt=Math.min(.1,(t-sistT)/1000);sistT=t;const g=trykk(),paa=!S.utenTid&&!BANE.fristOver()&&$('#ark').className!=='frihet';
+  if(Math.abs(g-tegnetT)>(sti.length?.012:.004)||(tegnetT<.24)!==(g<.24))bygg();
+  const m=$('#trykk')||document.body.appendChild(el('div',{id:'trykk','aria-hidden':'true'},el('b'),maaler()));m.hidden=!!S.utenTid||f('ute')||f('tapt');
+  const skjelv=rolig?0:(g>.3?(g-.3)*1.6:0)*(.5+.5*Math.sin(t/900))+rist*3;viser+=(g-viser)*Math.min(1,dt*3);const vinkel=-135+270*Math.min(1,viser)+(rolig?0:Math.sin(t/37)*skjelv*2.2);
+  document.documentElement.style.setProperty('--g',g);document.documentElement.style.setProperty('--viser',vinkel+'deg');m.classList.toggle('fare',g>=.75);
+  const r=skjelv*.5,dx=Math.sin(t/23)*r,dy=Math.cos(t/19)*r;c.drawImage(IM.ror,405+dx,60+dy,300,170);
+  c.save();c.translate(423+dx,142.7+dy);c.rotate(vinkel*Math.PI/180);c.strokeStyle=g>.75?'#b3201a':'#2a1c12';c.lineWidth=.9;c.beginPath();c.moveTo(0,1.2);c.lineTo(0,-3.7);c.stroke();c.restore();
+  if(paa&&(nesteRist-=dt)<=0){nesteRist=(34-27*g)*(.7+Math.random()*.6);if(g>.14){stot(.25+g*.75)}}
+  rist*=Math.exp(-dt*3.2);if(rist<.01)rist=0;const ut=rolig||rist<.12?0:rist*5;lerret.style.transform=ut?`translate(${Math.sin(t/17)*ut}px,${Math.cos(t/13)*ut}px)`:'';
+  for(let i=damp.length;i--;){const p=damp[i];p.l+=dt;if(p.l>p.m){damp.splice(i,1);continue}if(p.l<=0)continue;const u=p.l/p.m;c.fillStyle=`rgba(244,238,220,${.4*(1-u)*Math.min(1,u*6)})`;c.beginPath();c.arc(p.x+p.v*p.l,p.y-p.l*16,1.5+u*8,0,7);c.fill()}
+  if(paa&&!apent()&&!laast&&t-siTid>5000){const k=VARSEL.filter(v=>g>=v[0]).length;if(k>(S.varsel||0)){S.varsel=k;si(VARSEL[k-1][1]);stot(.5+g/2);lagre()}}}
+function stot(k){rist=Math.max(rist,k);Lyd.dunk(k*.8);if(k>.4)Lyd.hvess(.5+k,.05*k);if(!rolig)for(let n=Math.ceil(k*3);n--;){const[x,y]=SKJOTER[Math.random()*SKJOTER.length|0];for(let i=0;i<7;i++)damp.push({x,y,v:(Math.random()-.5)*16,l:-i*.05,m:.7+Math.random()*.7})}}
+
 const morkt=()=>!f('strom'),lysPaa=()=>f('lys')||f('strom');
 const trengerLys=g=>()=>lysPaa()?g():si('Her er det for mørkt til å se noe. Du trenger en lyskilde.');
 const trengerStrom=g=>()=>f('strom')?g():si('Dødt. Det er ingen strøm.');
@@ -22,7 +52,7 @@ const PLATER=[['Nordic Afternoon','Fiona Fjord & The Fiddling Hares'],['Tremolo 
 
 begynn({
 id:'ulvulv-1',start:[400,345],
-bilder:{rom:'img/rom.webp',aapen:'img/aapen.webp',mann:'img/mann.webp',kvinne:'img/kvinne.webp',maske:'img/maske.webp',maskeAapen:'img/maske-aapen.webp'},
+bilder:{rom:'img/rom.webp',aapen:'img/aapen.webp',mann:'img/mann.webp',kvinne:'img/kvinne.webp',maske:'img/maske.webp',maskeAapen:'img/maske-aapen.webp',ror:'img/ror.webp',skum:'img/skum.webp',skumTid:'img/skum-tid.webp',lekk:'img/lekk.webp'},
 ting:{
   fyrstikker:{nr:0,navn:'Fyrstikker',om:'Noen få fyrstikker igjen i esken.'},
   lys:{nr:1,navn:'Lysestake',om:'En lysestake i messing med en stump stearinlys.'},
@@ -65,7 +95,7 @@ foran:[{l:[[160,186],[174,186]],p:[[146,112],[177,112],[177,140],[168,150],[176,
   {l:[[222,445],[285,430]],p:[[217,396],[290,396],[290,440],[238,462],[217,450]],naar:()=>!f('kiste')},{l:[[222,445],[285,430]],p:[[217,384],[294,382],[296,398],[290,440],[238,462],[217,450]],naar:()=>f('kiste')}],
 lapper:[{flate:[178,64,291,171],naar:()=>f('dor')},{flate:[297,98,358,166],naar:()=>f('kasse')},{flate:[218,386,294,460],naar:()=>f('kiste')},{flate:[226,232,255,274],naar:()=>f('skuff')},{flate:[553,145,603,228],naar:()=>f('portrett')},{flate:[576,255,642,336],naar:()=>f('globus')}],
 // Uten strøm: lampene og barlyset slukkes ved å tone ned fargen der de lyser
-tegn(q){const F='26,25,25';for(const[a,b,d,e]of[[0,0,30,0],[725,0,695,0],[0,0,0,12],[0,515,0,500]]){const g=q.createLinearGradient(a*2,b*2,d*2,e*2);g.addColorStop(0,`rgb(${F})`);g.addColorStop(1,`rgba(${F},0)`);q.fillStyle=g;q.fillRect(0,0,1450,1030)}
+tegn(q){tegnSkum(q);const F='26,25,25';for(const[a,b,d,e]of[[0,0,30,0],[725,0,695,0],[0,0,0,12],[0,515,0,500]]){const g=q.createLinearGradient(a*2,b*2,d*2,e*2);g.addColorStop(0,`rgb(${F})`);g.addColorStop(1,`rgba(${F},0)`);q.fillStyle=g;q.fillRect(0,0,1450,1030)}
   if(f('strom'))return;const flekk=(m,x,y,r,farge)=>{q.globalCompositeOperation=m;const g=q.createRadialGradient(x*2,y*2,r,x*2,y*2,r*2);g.addColorStop(0,`rgba(${farge},1)`);g.addColorStop(1,`rgba(${farge},0)`);q.fillStyle=g;q.fillRect(0,0,1450,1030)};
   flekk('saturation',470,195,112,'90,88,86');flekk('saturation',430,260,60,'90,88,86');for(const[x,y]of[[161,128],[549,182]]){flekk('saturation',x,y,55,'120,110,100');flekk('multiply',x,y,46,'120,112,110')}flekk('multiply',480,165,75,'130,128,135');q.globalCompositeOperation='source-over'},
 morke(){if(f('strom'))return null;const l=f('lys');return{r:l?165:78,flakk:l?3:0,farge:l?'rgba(6,7,16,.95)':'rgba(4,6,18,.965)',varm:l,andre:[[430,385,130,.45],[475,285,40,l?.12:.2]]}},
@@ -92,6 +122,7 @@ objekter:[
 {id:'bord2',navn:'Bordet ved flightcasen',flate:[284,150,360,216],staa:[300,228],se:'opp',trykk:()=>si('Ringer etter glass. Ikke noe mønster i dem.')},
 {id:'platespiller',navn:'Platespilleren',flate:[304,226,360,290],staa:[302,290],se:'side',trykk:trengerLys(()=>f('strom')?platespiller():si('En gammel reiseplatespiller og tre plater. Tallerkenen står stille uten strøm.'))},
 {id:'sofa',navn:'Sofaen',flate:[356,212,422,296],staa:[372,308],se:'opp',trykk:trengerLys(()=>si('En grå sofa. Én av putene har et ulvehode på seg.'))},
+{id:'maaler',navn:'Trykkmåleren',flate:[410,126,435,160],staa:[442,232],se:'opp',trykk(){const k=Math.max(1,Math.ceil((FRIST-(S.klokke||0))/60));ark('Trykkmåleren på ølanlegget',maaler(),el('p',{},S.utenTid?'Trykket holder seg rolig. Du har den tiden du trenger.':`Trykket stiger hele tiden. Når viseren når enden av det røde, ryker anlegget. Det er ${k===1?'under ett minutt':'omtrent '+k+' minutter'} til.`))}},
 {id:'bar',navn:'Baren',flate:[431,145,527,280],staa:[456,256],se:'side',trykk:trengerLys(()=>si(f('strom')?'Baren bades i fiolett lys. Hvite ting lyser nesten av seg selv.':'Mørk bar. Rene glass står klare i skapet.')),
   bruk:{brikke:trengerStrom(()=>{sett('uv');ark('Ølbrikken i det fiolette lyset',naer('uv',el('div',{style:'left:31%;top:32%;width:38%;height:40%;display:grid;place-content:center;text-align:center;font:3.7cqi/1.35 Elite;color:#5b1fd0;text-shadow:0 0 1cqi #b48cff'},el('span',{},'Ulven finner'),el('span',{},'alltid hjem'),el('b',{style:'font:4.8cqi/1.7 Elite'},'59° N, 5° Ø'))),el('p',{},'Skriften kommer til syne i lyset fra baren.'))}),
     flaske:()=>har('maal')?skjenk():si('Det står rene glass her, men du trenger noe å måle med.'),maal:()=>har('flaske')?skjenk():si('Du har målebeger, men ingenting å måle.')}},
@@ -112,11 +143,19 @@ objekter:[
 {id:'mikrofon',navn:'Mikrofonstativet',flate:[226,312,270,395],staa:[278,396],se:'side',trykk:trengerLys(()=>ark('Settlista på stativet',papir(el('ol',{},...['Ulv i natt','Rust og regn','Siste runde'].map(t=>el('li',{},t))),el('p',{style:'margin-top:14px'},'Ekstranummer: Islands gamle diktsamling. Fire løse strenger, én for hver bokstav. Da åpner kista seg.'))))},
 {id:'kiste',navn:'Kista',flate:[220,398,286,458],staa:[208,434],se:'side',trykk:trengerLys(()=>si(f('kiste')?'Kista er tom.':'Ingen lås og intet nøkkelhull. På lokket er det risset inn en stemmegaffel.'))},
 {id:'glass',navn:'Skyvedøra i glass',flate:[333,358,536,425],staa:[420,362],se:'ned',trykk:()=>si('Skyvedøra er frosset fast. Snøen ligger høyt utenfor.')}],
+over:trykket,frist:FRIST,fristOver:()=>f('dor')||f('tapt'),
+// Når tiden er ute: anlegget ryker, og man kan begynne på nytt eller spille ferdig uten tid
+tidenUte(){lukk();laast=true;S.valgt=null;sti=[];etter=null;sett('tapt');tegnSekk();slutt=1;bygg();stot(1);Lyd.brekk();si('Anlegget ryker! Skummet fosser inn fra baren.');for(const[i,ms]of[500,1000,1500].entries())setTimeout(()=>stot(1-i*.2),ms);setTimeout(()=>$('#svart').classList.add('paa'),2600);setTimeout(()=>BANE.tapt(),3700)},
+tapt(){const k=HINT.slice(0,-1),n=k.filter(h=>h[0]()).length,ut=()=>{$('#slor').hidden=true;$('#ark').className='';slutt=0;rist=0;viser=0};laast=false;$('#ark').className='frihet';
+  $('#ark').replaceChildren(el('div',{class:'frihetsbrev start tapt'},el('img',{class:'merkelogo',src:'img/ulvulv.webp',alt:'UlvUlv'}),el('h1',{},'Anlegget røk'),
+    el('p',{},'Det kunngjøres herved at ølanlegget på UlvUlv Scene ga etter, og at lokalet ble fylt med skum.'),el('p',{},'Den innelåste ble funnet om morgenen, våt til skinnet. Ytterdøra var fortsatt låst.'),
+    el('dl',{},el('div',{},el('dt',{},'Oppgaver løst'),el('dd',{},`${n} av ${k.length}`)),el('div',{},el('dt',{},'Hint brukt'),el('dd',{},String(S.brukt))))),
+    el('div',{class:'rad',style:'justify-content:center'},kn('Prøv på nytt',()=>{ut();omstart()},'hoved'),kn('Spill ferdig uten tid',()=>{ut();delete S.f.tapt;S.utenTid=1;$('#svart').classList.remove('paa');bygg();lagre();si('Du finner hovedkranen og får trykket ned. Nå har du den tiden du trenger.')})));$('#ark').scrollTop=0;$('#slor').hidden=false;$('#svart').classList.remove('paa')},
 aapning(igjen){if(igjen)return si('Velkommen tilbake. Du er fortsatt innelåst.');si('');const a=()=>{tell('start');lukk();si('Det er mørkt. Du skimter bare det som er rett ved deg.')};
   $('#ark').className='frihet';
   $('#ark').replaceChildren(el('div',{class:'frihetsbrev start'},el('img',{class:'merkelogo',src:'img/ulvulv.webp',alt:'UlvUlv'}),el('h1',{},'Innelåst på UlvUlv Scene'),
-    el('p',{},'Det kunngjøres herved at du sovnet i sofaen, og at de andre har gått hjem. Klokken er over tre, strømmen er borte, og ytterdøra er låst.'),
-    el('p',{},'Trykk på gulvet for å gå, og på ting for å undersøke dem. Det du finner, legger seg i sekken nederst. Du har seks gullmynter, og hver av dem kan byttes i ett hint.'),
+    el('p',{},'Det kunngjøres herved at du sovnet i sofaen, og at de andre har gått hjem. Strømmen er borte, ytterdøra er låst, og trykket i ølanlegget stiger. Om tjue minutter ryker det.'),
+    el('p',{},'Trykk på gulvet for å gå, og på ting for å undersøke dem. Det du finner, legger seg i sekken nederst. Du har seks gullmynter, og hver av dem kan byttes i et hint.'),
     el('p',{class:'hvem',id:'hvem'},'Hvem vil du være?'),figurvalg()),kn('Se deg rundt',a,'hoved'));$('#ark').scrollTop=0;$('#slor').hidden=false},
 hint(){const n=HINT.find(h=>!h[0]());if(!n)return;const vis=()=>{const k=mynter(),mer=S.hint<n.length-1;ark('Hint',myntrad(),...n.slice(1,1+S.hint).map(t=>el('p',{},t)),
   ...(!mer?[]:k?[el('p',{},k===1?'Du har én mynt igjen. Et hint koster én.':`Du har ${k} mynter igjen. Et hint koster én.`),el('div',{class:'rad'},kn(S.hint===0?'Gi meg et hint':S.hint===n.length-2?'Vis løsningen':'Et hint til',()=>{if(!mynter())return;S.hint++;S.brukt++;lagre();Lyd.mynt();tegnMynter();vis()},'hoved'))]
@@ -127,7 +166,7 @@ function visKombiner(){if(!BANE.par.every(har))return;ark('Ting kan kombineres',
 function sikring(){gateSikring([7,12,5,10,3,2,15],31,()=>{if(f('strom'))return;lukk();sett('strom');Lyd.laas();si('Et dunk, og lyset kommer på. Bak baren tennes det fiolette lyset.')})}
 function koble(){mist('kabel');sett('kabel');Lyd.laas();si(f('strom')?'Kabelen går fra gitaren til forsterkeren. Den begynner å summe.':'Kabelen er på plass, men forsterkeren har ikke strøm.')}
 function skjenk(){gateHell(()=>{if(har('glass'))return;lukk();mist('flaske');mist('maal');finn('glass');lagre();si('Nøyaktig 4 cl i et rent glass.')})}
-function seier(){lukk();laast=true;sett('dor');Lyd.seier();tell('ferdig',{tid:Math.round(S.tid),hint:S.brukt});si('Døra går opp.');gaa(236,176,()=>{retning='opp';setTimeout(()=>$('#svart').classList.add('paa'),500);setTimeout(()=>{S.f.ute=1;lagre();const m=Math.floor(S.tid/60),s=Math.floor(S.tid%60);
+function seier(){lukk();laast=true;sett('dor');Lyd.seier();tell('ferdig',{tid:Math.round(Math.max(S.tid,S.klokke||0)),hint:S.brukt});si('Døra går opp.');gaa(236,176,()=>{retning='opp';setTimeout(()=>$('#svart').classList.add('paa'),500);setTimeout(()=>{S.f.ute=1;lagre();const tid=Math.max(S.tid,S.klokke||0),m=Math.floor(tid/60),s=Math.floor(tid%60);
   $('#ark').className='frihet';
   $('#ark').replaceChildren(el('div',{class:'frihetsbrev'},el('img',{class:'merkelogo',src:'img/ulvulv.webp',alt:'UlvUlv'}),el('h1',{},'Du kom deg ut'),
     el('p',{},'Det kunngjøres herved at den som satt innelåst på UlvUlv Scene, ved egen kløkt har åpnet ytterdøra og vunnet sin frihet.'),el('p',{},'Du er hjertelig velkommen igjen ved en annen anledning.'),

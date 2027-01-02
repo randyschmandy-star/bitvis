@@ -140,3 +140,16 @@ a.kn{display:inline-flex;align-items:center;color:#fff;text-decoration:none}
 /* To ting som hører sammen */
 #sekk .par{animation:par 1.4s ease-in-out infinite alternate}@keyframes par{to{border-color:var(--rav);box-shadow:0 0 12px -2px var(--rav)}}
 .kombi{display:flex;align-items:center;gap:14px;margin:4px 0 14px}.kombi .ting{width:72px;height:72px}.kombi b{font-size:28px;color:var(--rav)}
+/* Trykket i ølanlegget: stripe øverst og måler under myntene */
+#trykk{position:fixed;z-index:3;inset:0 0 auto;pointer-events:none}
+#trykk b{display:block;height:5px;background:linear-gradient(90deg,#5f9a5c,#d9b53c 50%,#d8402c 85%);clip-path:inset(0 calc(100% - var(--g,0)*100%) 0 0);filter:drop-shadow(0 0 3px #0008)}#trykk::before{content:'';position:absolute;inset:0 0 auto;height:5px;background:#000a;z-index:-1}
+.trykkm{position:relative;aspect-ratio:1;background:url(img/maaler.webp) 0 0/100% 100%;border-radius:50%}
+.trykkm i{position:absolute;left:50%;bottom:50%;width:3.4%;height:33%;margin-left:-1.7%;transform-origin:50% 100%;transform:rotate(var(--viser,-135deg));background:#2a1c12;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.trykkm::after{content:'';position:absolute;inset:45.6%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e7c98a,#7b5a22);box-shadow:0 0 0 1px #2a1c12}
+#trykk .trykkm{position:absolute;width:76px;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 92px);filter:drop-shadow(0 2px 5px #000a)}
+#trykk.fare .trykkm{animation:fare 1s ease-in-out infinite alternate}@keyframes fare{to{filter:drop-shadow(0 0 10px #e0432c)}}
+#ark .trykkm{width:min(280px,46dvh,70%);margin:4px auto 16px}
+@media(max-width:700px),(max-height:480px){#trykk .trykkm{width:54px;top:calc(max(12px,env(safe-area-inset-top)) + 80px)}}
+.tapt{background-image:url(img/skumark.webp);padding-top:clamp(56px,11vw,76px);padding-bottom:clamp(90px,19vw,132px)}
+@media(max-height:480px){.tapt{padding:30px 74px 52px}.tapt dl{gap:32px}}
+@media(prefers-reduced-motion:reduce){#trykk.fare .trykkm{animation:none}}
